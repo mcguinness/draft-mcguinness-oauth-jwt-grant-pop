@@ -515,11 +515,13 @@ Table of Contents
    method for an audience that does not verify it, based on
    configuration, an established trust relationship, or metadata
    (Section 7.1).  Because a grant carries one cnf claim for all of its
-   audiences, the issuing authorization server MUST NOT decline a method
-   for that reason unless it would decline that method for every
-   audience of the grant (Section 9.1).  This does not limit
-   restrictions that the profile or the issuing authorization server's
-   policy imposes for other reasons.  Section 3.2.2 and Section 3.2.3
+   audiences, the issuing authorization server MUST NOT decline a
+   method, or omit a certificate binding that Section 3.2.3 permits,
+   because an audience does not verify it, unless it would do so for
+   each audience of the grant considered separately (Section 9.1).  This
+   does not limit restrictions that the profile or the issuing
+   authorization server's policy imposes for other reasons, or the
+   conditions of Section 3.2.3.  Section 3.2.2 and Section 3.2.3
    determine whether the request permits binding with a permitted
    confirmation method, and Table 2 summarizes the outcome.
 
@@ -951,7 +953,11 @@ Table of Contents
    A resource authorization server MUST reject, with the invalid_grant
    error code, a JWT presented as an authorization grant whose typ value
    is at+jwt or application/at+jwt, which identify a JWT access token
-   (Section 2.1 of [RFC9068]).
+   (Section 2.1 of [RFC9068]).  It compares the typ value as a media
+   type, case-insensitively and as if application/ were prepended to a
+   value that contains no / (Section 4.1.9 of [RFC7515]).  For a Nested
+   JWT, it applies this check to the inner JWT (Section 3.11 of
+   [RFC8725]).
 
    If the profile of the authorization grant requires binding and the
    grant has no cnf claim, the resource authorization server MUST reject
@@ -1509,8 +1515,9 @@ Table of Contents
       resource authorization server does not verify a confirmation
       method can decline that method for it, but for a grant with
       several audiences only if it would decline the method for every
-      audience (Section 3.2).  Otherwise, declining a method because one
-      audience does not verify it could leave the grant unbound at every
+      audience; the same applies to omitting a certificate binding
+      (Section 3.2).  Otherwise, declining a method because one audience
+      does not verify it could leave the grant unbound at every
       audience, including those that verify it.  The cost is that an
       audience that cannot verify the selected method can reject the
       grant.
@@ -1833,6 +1840,10 @@ Table of Contents
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6749>.
+
+   [RFC7515]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web
+              Signature (JWS)", RFC 7515, DOI 10.17487/RFC7515, May
+              2015, <https://www.rfc-editor.org/rfc/rfc7515>.
 
    [RFC7519]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web Token
               (JWT)", RFC 7519, DOI 10.17487/RFC7519, May 2015,
