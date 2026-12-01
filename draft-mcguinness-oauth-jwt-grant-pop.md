@@ -475,9 +475,8 @@ If the profile of the authorization grant requires binding and the grant has no 
 If the grant contains a `cnf` claim, a resource authorization server that supports this specification MUST also ensure the following, whichever grant type the request uses, and MUST otherwise reject the request with the indicated error code ({{errors}}):
 
 1. For the `cnf` claim:
-   * it is a JSON object that contains exactly one confirmation member; otherwise, `invalid_grant`;
-   * that member is `jkt`, `jwk`, or `x5t#S256`; otherwise, `invalid_grant`; and
-   * the resource authorization server supports its confirmation method; otherwise, `invalid_grant`.
+   * it is a JSON object that contains exactly one confirmation member; otherwise, `invalid_grant`; and
+   * the resource authorization server supports its confirmation method, which is `jkt`, `jwk`, `x5t#S256`, or another method for which the server implements a specification that defines how to verify possession in a JWT authorization grant; otherwise, `invalid_grant`.
 2. For a `jkt` or `jwk` member:
    * the request contains a DPoP proof; otherwise, `invalid_grant`;
    * the DPoP proof is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}; and
@@ -485,6 +484,8 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
 3. For an `x5t#S256` member:
    * the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key; otherwise, `invalid_grant`; and
    * the SHA-256 thumbprint of the DER encoding of that certificate equals the `x5t#S256` value ({{Section 3.1 of RFC8705}}); otherwise, `invalid_grant`.
+
+Items 2 and 3 apply to the members that this specification defines. A specification that defines another member MUST also define the key or certificate to which tokens issued for such a grant can be bound, in place of {{binding-outcomes}}.
 
 If several checks fail, {{errors}} determines which error to return.
 
@@ -517,7 +518,7 @@ The client then repeats the request with the same grant and a DPoP proof that co
 
 For a key-bound authorization grant, {{Section 5 of RFC9449}} and {{Section 3 of RFC8705}} determine the binding of the tokens that the resource authorization server issues, except as this section and {{refresh}} restrict it. This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}).
 
-When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and indicate the binding as defined in {{Section 5 of RFC9449}} or {{Section 3 of RFC8705}}; it binds a refresh token as {{refresh}} requires. For a key-bound grant, it MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits. A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}} or, for a refresh request, in {{refresh-processing}}.
+When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and indicate the binding as defined in {{Section 5 of RFC9449}} or {{Section 3 of RFC8705}}; it binds a refresh token as {{refresh}} requires. For a key-bound grant, it MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits or, for another confirmation method, that the specification defining it permits ({{processing}}). A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}} or, for a refresh request, in {{refresh-processing}}.
 
 | Authorization grant's confirmation member | Proof in the request | Permitted key or certificate when the token is bound |
 |---|---|---|
@@ -618,7 +619,7 @@ The issuing authorization server continues with `invalid_request`, then `invalid
 This specification defines the following authorization server metadata parameter ({{Section 2 of RFC8414}}):
 
 `jwt_grant_cnf_methods_supported`:
-: RECOMMENDED for a resource authorization server that supports this specification; REQUIRED if its `grant_types_supported` metadata parameter contains the `jwt-pop` grant type. A nonempty JSON array of Confirmation Method Values from the "JWT Confirmation Methods" registry ({{Section 6.2 of RFC7800}}) that lists each confirmation method, among `jkt`, `jwk`, and `x5t#S256`, whose binding the authorization server verifies in a JWT authorization grant ({{processing}}), whatever the grant type of the request or the profile of the authorization grant. Listing one confirmation method does not indicate support for another; in particular, `jkt` does not indicate `jwk`.
+: RECOMMENDED for a resource authorization server that supports this specification; REQUIRED if its `grant_types_supported` metadata parameter contains the `jwt-pop` grant type. A nonempty JSON array of Confirmation Method Values from the "JWT Confirmation Methods" registry ({{Section 6.2 of RFC7800}}) that lists each confirmation method, such as `jkt`, `jwk`, or `x5t#S256`, whose binding the authorization server verifies in a JWT authorization grant ({{processing}}), whatever the grant type of the request or the profile of the authorization grant. Listing one confirmation method does not indicate support for another; in particular, `jkt` does not indicate `jwk`.
 
 A resource authorization server that supports the `jwt-pop` grant type SHOULD include it in the `grant_types_supported` metadata parameter. The `jwt-pop` value alone indicates no confirmation method.
 
