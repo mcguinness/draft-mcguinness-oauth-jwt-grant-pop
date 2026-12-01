@@ -514,12 +514,12 @@ The client then repeats the request with the same grant and a DPoP proof that co
 
 For a key-bound authorization grant, {{Section 5 of RFC9449}} and {{Section 3 of RFC8705}} determine the binding of the tokens that the resource authorization server issues, except as this section and {{refresh}} restrict it. This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}).
 
-When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and indicate the binding as defined in {{Section 5 of RFC9449}} or {{Section 3 of RFC8705}}; it binds a refresh token as {{refresh}} requires. For a key-bound grant, it MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits. A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}).
+When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and indicate the binding as defined in {{Section 5 of RFC9449}} or {{Section 3 of RFC8705}}; it binds a refresh token as {{refresh}} requires. For a key-bound grant, it MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits. A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}} or, for a refresh request, in {{refresh-processing}}.
 
 | Authorization grant's confirmation member | Proof in the request | Permitted key or certificate when the token is bound |
 |---|---|---|
 | `jkt` or `jwk` | DPoP proof, with or without a TLS client certificate | Authorization grant's key, which is the key of the DPoP proof |
-| `x5t#S256` | TLS client certificate, without a valid DPoP proof or at a resource authorization server that does not support DPoP | Authorization grant's certificate |
+| `x5t#S256` | TLS client certificate, with no DPoP proof or at a resource authorization server that does not support DPoP | Authorization grant's certificate |
 | `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof |
 {: #binding-outcomes title="Permitted Binding of Tokens Issued for a Key-Bound Authorization Grant"}
 
