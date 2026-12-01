@@ -215,7 +215,7 @@ The following is an example of a `jwk` member that matches a `jkt` member with t
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
-This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server decides whether to issue a JWT for use as an authorization grant from its policy, its configuration for `audience` and `resource`, and the requested token type (`requested_token_type`), which a profile can define. {{cnf-param}} applies to any token issued through Token Exchange. For other issuance interfaces, see {{other-issuance}}.
+This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server decides whether to issue a JWT for use as an authorization grant from its policy, its configuration for `audience` and `resource`, and the requested token type (`requested_token_type`), which a profile can define. For other issuance interfaces, see {{other-issuance}}.
 
 ## Token Exchange Request {#te-request}
 
