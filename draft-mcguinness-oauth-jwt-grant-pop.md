@@ -544,7 +544,7 @@ A binding to a key or certificate is in addition to the binding to the client th
 
 When a client presents a refresh token that the resource authorization server bound to a key or certificate under {{refresh}}, the resource authorization server treats that key or certificate as the authorization grant's; for a refresh token bound to both a key and a certificate, it treats the certificate as the authorization grant's and also requires a DPoP proof signed with the key. It MUST verify each binding as items 2 and 3 of {{processing}} do, with the same error codes, and MUST bind the tokens that it issues in response as {{token-response}} and {{refresh}} require. The presented refresh token keeps its binding, even when the tokens issued in response, including a replacement refresh token, are bound to the key of a DPoP proof ({{binding-outcomes}}).
 
-When a client presents a refresh token that the resource authorization server bound only to the client under {{refresh}}, the resource authorization server MUST reject the request with the `invalid_grant` error code unless the client authenticates using mutual TLS ({{Section 2 of RFC8705}}).
+When a client presents a refresh token that the resource authorization server bound only to the client under {{refresh}}, the resource authorization server MUST reject the request with the `invalid_client` error code if client authentication is missing or fails ({{Section 5.2 of RFC6749}}), and with the `invalid_grant` error code if the client authenticates by a method other than mutual TLS ({{Section 2 of RFC8705}}).
 
 ### Proofs in a Refresh Request {#refresh-proofs}
 
@@ -610,7 +610,7 @@ When two or more of the errors listed below apply, the authorization server MUST
 2. `unauthorized_client`, if the client authenticated and is not permitted to use the grant type of the request ({{Section 5.2 of RFC6749}}); and
 3. `invalid_dpop_proof` or `use_dpop_nonce`.
 
-The issuing authorization server continues with `invalid_request`, then `invalid_target`. The resource authorization server continues with `invalid_grant`, then `unauthorized_client` for a client identified from the authorization grant ({{client-metadata}}), then `invalid_client` for a request without client authentication that {{client-auth}} rejects.
+The issuing authorization server continues with `invalid_request`, then `invalid_target`. The resource authorization server continues with `invalid_grant`, then `unauthorized_client` for a client identified from the authorization grant ({{client-metadata}}), then `invalid_client` for a request without client authentication that {{client-auth}} or {{refresh-processing}} rejects.
 
 # Metadata {#metadata}
 
