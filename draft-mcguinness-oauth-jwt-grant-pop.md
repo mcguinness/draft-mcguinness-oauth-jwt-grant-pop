@@ -309,7 +309,7 @@ The issuing authorization server SHOULD NOT bind the grant to a TLS client certi
 
 Binding is required if the grant's profile requires it. The issuing authorization server MAY also require binding by policy or by the client's registration. A requirement for binding ensures that an issued grant is bound, not that each authorization server in the grant's audience verifies the binding ({{non-enforcing-consumers}}).
 
-{{issuer-outcomes}} shows the outcome of a Token Exchange request for a JWT authorization grant that passes items 1 and 2 of {{issuer-processing}}; a request with an invalid DPoP proof fails item 1. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives (item 3 of {{issuer-processing}}). The other cells summarize {{binding-request}} and {{cert-binding}}.
+{{issuer-outcomes}} shows the outcome of item 3 of {{issuer-processing}} for a Token Exchange request for a JWT authorization grant. A grant is issued only if the request also passes items 1 and 2, and a request with an invalid DPoP proof fails item 1. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives. The other cells summarize {{binding-request}} and {{cert-binding}}.
 
 | Request contains | Binding not required | Binding required |
 |---|---|---|
