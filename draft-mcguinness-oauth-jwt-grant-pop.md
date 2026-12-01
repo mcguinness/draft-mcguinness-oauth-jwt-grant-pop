@@ -520,10 +520,10 @@ When the authorization grant is key-bound, the resource authorization server SHO
 |---|---|---|
 | `jkt` or `jwk` | DPoP proof, with or without a TLS client certificate | Authorization grant's key, which is the key of the DPoP proof |
 | `x5t#S256` | TLS client certificate, with no DPoP proof or at a resource authorization server that does not support DPoP | Authorization grant's certificate |
-| `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof |
+| `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client, the key of the DPoP proof, with or without the certificate ({{Section 5 of RFC9449}}) |
 {: #binding-outcomes title="Permitted Binding of Tokens Issued for a Key-Bound Authorization Grant"}
 
-{{binding-outcomes}} lists the key or certificate to which an issued token can be bound, not whether the token is bound: the access token can be unbound, and {{refresh}} determines whether a refresh token is bound. In the case of its last row, {{Section 5 of RFC9449}} also requires a refresh token issued to a public client to be bound to the key of the DPoP proof; {{refresh}} departs from that section for a refresh token issued to a confidential client.
+{{binding-outcomes}} lists the key or certificate to which an issued token can be bound, not whether the token is bound: the access token can be unbound, and {{refresh}} determines whether a refresh token is bound.
 
 ## Refresh Tokens {#refresh}
 
