@@ -712,6 +712,8 @@ When a client or an issuing authorization server uses metadata to learn which co
 * that `aud` value; or
 * an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}). When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal the `aud` value. That equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
 
+An issuing authorization server retrieves metadata only for audiences that its configuration accepts, so that a client cannot direct it to arbitrary URLs.
+
 ## Grant Type Substitution {#grant-type-substitution}
 
 A separate grant type for key-bound authorization grants does not by itself prevent substitution: a party holding a stolen key-bound grant can present it with the `jwt-bearer` grant type. A resource authorization server that supports this specification therefore verifies the binding of every JWT authorization grant that contains a `cnf` claim, whichever grant type the request uses ({{processing}}).
