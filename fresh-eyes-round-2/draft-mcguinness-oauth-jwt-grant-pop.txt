@@ -510,11 +510,12 @@ Table of Contents
    The issuing authorization server determines which confirmation
    methods are permitted independently of the proofs in the request.  By
    default, a profile permits either confirmation method (item 2 of
-   Section 8).  Its policy can decline a method for an audience that
-   does not verify it, based on configuration, an established trust
-   relationship, or metadata (Section 7.1).  Section 3.2.2 and
-   Section 3.2.3 determine whether the request permits binding with a
-   permitted confirmation method, and Table 2 summarizes the outcome.
+   Section 8).  The issuing authorization server's policy can decline a
+   method for an audience that does not verify it, based on
+   configuration, an established trust relationship, or metadata
+   (Section 7.1).  Section 3.2.2 and Section 3.2.3 determine whether the
+   request permits binding with a permitted confirmation method, and
+   Table 2 summarizes the outcome.
 
 3.2.1.  Bound Subject and Actor Tokens
 
@@ -1128,6 +1129,12 @@ Table of Contents
    Section 5.3 and Section 5.4 require.  The binding of the presented
    refresh token does not change, even when the issued tokens are bound
    to the key of a DPoP proof (Table 3).
+
+   When a client presents a refresh token that the resource
+   authorization server bound only to the client under Section 5.4, the
+   resource authorization server MUST reject the request with the
+   invalid_grant error code unless the client authenticates using mutual
+   TLS (Section 2 of [RFC8705]).
 
 5.4.2.  Proofs in a Refresh Request
 
