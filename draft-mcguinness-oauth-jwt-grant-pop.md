@@ -109,7 +109,7 @@ This specification involves three separate bindings: that of a `subject_token` o
 
 * {{JWT-DPOP-GRANT}} defines the `jwt-dpop` grant type. This specification proposes to replace that document, subject to its author's agreement ({{open-issues}}). The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS. Clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}, which lists the other differences.
 * {{TE-CNF}} specifies the use of the `cnf` response parameter in Token Exchange. This specification incorporates that use ({{cnf-param}}) and replaces {{TE-CNF}}. {{RFC9201}} registers the parameter for the Authentication and Authorization for Constrained Environments (ACE) framework.
-* {{ID-JAG}} defines sender-constraining rules for the Identity Assertion JWT Authorization Grant. This specification generalizes those rules. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts between the two documents.
+* {{ID-JAG}} defines sender-constraining rules for the Identity Assertion JWT Authorization Grant. This specification generalizes those rules. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts with that document and with {{ID-CHAINING}}.
 
 ## Conventions and Terminology
 
@@ -865,7 +865,7 @@ A client that detects a downgrade from the grant's `cnf` claim ({{Section 9.11.1
 
 ## Conflicts
 
-Each conflict could be resolved by a change to either document (item 2 of {{open-issues}}):
+Each conflict could be resolved by a change to this specification or to the other document (item 2 of {{open-issues}}):
 
 * Certificate binding with a DPoP proof. {{Section 9.11 of ID-JAG}} lets the IdP Authorization Server's local policy choose a certificate binding when a request carries both a DPoP proof and a TLS client certificate, whereas under this specification the issuing authorization server binds only to the key of the DPoP proof ({{binding-request}}, {{proof-replay}}).
 * Required `jwt-bearer` registration. {{Section 8 of ID-JAG}} requires a client that supports that profile to include `jwt-bearer` in its `grant_types` client metadata value, which prevents a Resource Authorization Server from limiting the client to key-bound grants ({{client-metadata}}).
