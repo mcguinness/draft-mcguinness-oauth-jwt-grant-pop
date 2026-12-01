@@ -485,7 +485,7 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
    * the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key; otherwise, `invalid_grant`; and
    * the SHA-256 thumbprint of the DER encoding of that certificate equals the `x5t#S256` value ({{Section 3.1 of RFC8705}}); otherwise, `invalid_grant`.
 
-Items 2 and 3 apply to the members that this specification defines. A specification that defines another member MUST also define the key or certificate to which tokens issued for such a grant can be bound, in place of {{binding-outcomes}}.
+Items 2 and 3 apply to the members that this specification defines. For another confirmation method, the resource authorization server MUST verify possession as the specification that defines it describes, and MUST otherwise reject the request with the error code that specification gives or, if it gives none, `invalid_grant`. A specification that defines another member MUST also define the key or certificate to which tokens issued for such a grant can be bound, in place of {{binding-outcomes}}.
 
 If several checks fail, {{errors}} determines which error to return.
 
