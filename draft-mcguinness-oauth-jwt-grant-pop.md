@@ -321,7 +321,7 @@ Binding is required if the grant's profile requires it. The issuing authorizatio
 | Neither a DPoP proof nor a TLS client certificate | Unbound | `invalid_dpop_proof` if `jkt` is permitted; `invalid_request` if `x5t#S256` is permitted, `jkt` is not, and the server would bind the grant to the client's TLS client certificate, if the request had one, as {{cert-binding}} describes; otherwise `invalid_target` |
 {: #issuer-outcomes title="Outcome of a Request for a JWT Authorization Grant"}
 
-A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. In an error response with the `invalid_dpop_proof` error code, the issuing authorization server MAY include a DPoP-Nonce HTTP header field ({{Section 8.2 of RFC9449}}) so that the repeated request can include the nonce and need not first be rejected with `use_dpop_nonce`.
+A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. In an error response with the `invalid_dpop_proof` error code, the issuing authorization server can include a DPoP-Nonce HTTP header field ({{Section 8.2 of RFC9449}}) so that the repeated request can include the nonce and need not first be rejected with `use_dpop_nonce`.
 
 The following is an example of the error response to a Token Exchange request that contains no DPoP proof, when binding is required and `jkt` is a permitted confirmation method for the authorization grant:
 
