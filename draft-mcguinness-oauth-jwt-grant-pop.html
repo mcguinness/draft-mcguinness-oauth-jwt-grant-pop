@@ -1693,7 +1693,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </li>
         </ol>
 <p id="section-3.2-4">If several checks fail, <a href="#errors" class="auto internal xref">Section 6</a> determines which error to return. When it rejects a request for a JWT authorization grant, the issuing authorization server <span class="bcp14">MUST NOT</span> treat the <code>subject_token</code> or <code>actor_token</code> as used, for example by rotating a refresh token (<a href="#single-use" class="auto internal xref">Section 9.5</a>).<a href="#section-3.2-4" class="pilcrow">¶</a></p>
-<p id="section-3.2-5">The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. Its policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata (<a href="#as-metadata" class="auto internal xref">Section 7.1</a>). <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> determine whether the request permits binding with a permitted confirmation method.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-5">The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. Its policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata (<a href="#as-metadata" class="auto internal xref">Section 7.1</a>). <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> determine whether the request permits binding with a permitted confirmation method, and <a href="#issuer-outcomes" class="auto internal xref">Table 2</a> summarizes the outcome.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
 <div id="bound-subject">
 <section id="section-3.2.1">
           <h4 id="name-bound-subject-and-actor-tok">
@@ -1751,51 +1751,51 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 <a href="#section-3.2.4" class="section-number selfRef">3.2.4. </a><a href="#name-required-binding" class="section-name selfRef">Required Binding</a>
           </h4>
 <p id="section-3.2.4-1">Binding is required if the grant's profile requires it. The issuing authorization server <span class="bcp14">MAY</span> also require binding by policy or by the client's registration. A requirement for binding ensures that an issued grant is bound, not that each authorization server in the grant's audience verifies the binding (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>).<a href="#section-3.2.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.2.4-2">If the issuing authorization server does not apply a required binding, it rejects the Token Exchange request with the error code from <a href="#required-binding-errors" class="auto internal xref">Table 2</a> (item 3 of <a href="#issuer-processing" class="auto internal xref">Section 3.2</a>).<a href="#section-3.2.4-2" class="pilcrow">¶</a></p>
-<span id="name-error-codes-when-a-required"></span><div id="required-binding-errors">
+<p id="section-3.2.4-2"><a href="#issuer-outcomes" class="auto internal xref">Table 2</a> shows the outcome of item 3 of <a href="#issuer-processing" class="auto internal xref">Section 3.2</a> for a Token Exchange request for a JWT authorization grant. A grant is issued only if the request also passes items 1 and 2, and a request with an invalid DPoP proof fails item 1. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives. The other cells summarize <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>.<a href="#section-3.2.4-2" class="pilcrow">¶</a></p>
+<span id="name-outcome-of-a-request-for-a-"></span><div id="issuer-outcomes">
 <table class="center" id="table-2">
             <caption>
 <a href="#table-2" class="selfRef">Table 2</a>:
-<a href="#name-error-codes-when-a-required" class="selfRef">Error Codes When a Required Binding Is Not Applied</a>
+<a href="#name-outcome-of-a-request-for-a-" class="selfRef">Outcome of a Request for a JWT Authorization Grant</a>
             </caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Request contains</th>
-                <th class="text-left" rowspan="1" colspan="1">Conditions</th>
-                <th class="text-left" rowspan="1" colspan="1">Error code</th>
+                <th class="text-left" rowspan="1" colspan="1">Binding not required</th>
+                <th class="text-left" rowspan="1" colspan="1">Binding required</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">No DPoP proof</td>
+                <td class="text-left" rowspan="1" colspan="1">A valid DPoP proof; <code>jkt</code> permitted</td>
+                <td class="text-left" rowspan="1" colspan="1">Bound to the key of the DPoP proof</td>
+                <td class="text-left" rowspan="1" colspan="1">Bound to the key of the DPoP proof</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">A valid DPoP proof; <code>jkt</code> not permitted</td>
+                <td class="text-left" rowspan="1" colspan="1">Unbound</td>
                 <td class="text-left" rowspan="1" colspan="1">
-                  <code>jkt</code> is a permitted confirmation method for the grant</td>
-                <td class="text-left" rowspan="1" colspan="1">
-                  <code>invalid_dpop_proof</code>
-</td>
+                  <code>invalid_target</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>)</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">A TLS client certificate and no DPoP proof</td>
+                <td class="text-left" rowspan="1" colspan="1">Bound to the certificate if the server chooses a certificate binding, as <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> permits; otherwise unbound</td>
+                <td class="text-left" rowspan="1" colspan="1">Bound to the certificate if the server chooses a certificate binding, as <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> permits; otherwise <code>invalid_dpop_proof</code> if <code>jkt</code> is permitted, and <code>invalid_target</code> if not</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Neither a DPoP proof nor a TLS client certificate</td>
+                <td class="text-left" rowspan="1" colspan="1">Unbound</td>
                 <td class="text-left" rowspan="1" colspan="1">
-                  <code>x5t#S256</code> is a permitted confirmation method for the grant and <code>jkt</code> is not, and the issuing authorization server would bind the grant to the client's TLS client certificate, if the request had one, as <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> describes</td>
-                <td class="text-left" rowspan="1" colspan="1">
-                  <code>invalid_request</code>
+                  <code>invalid_dpop_proof</code> if <code>jkt</code> is permitted; <code>invalid_request</code> if <code>x5t#S256</code> is permitted, <code>jkt</code> is not, and the server would bind the grant to the client's TLS client certificate, if the request had one, as <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a> describes; otherwise <code>invalid_target</code>
 </td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Any other case</td>
-                <td class="text-left" rowspan="1" colspan="1">Any</td>
-                <td class="text-left" rowspan="1" colspan="1">
-                  <code>invalid_target</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>)</td>
               </tr>
             </tbody>
           </table>
 </div>
-<p id="section-3.2.4-4">The last row covers, for example, a request for a grant for which no confirmation method is permitted, and a request that contains a DPoP proof when <code>jkt</code> is not a permitted confirmation method for the grant (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>).<a href="#section-3.2.4-4" class="pilcrow">¶</a></p>
-<p id="section-3.2.4-5">A client that receives the <code>invalid_dpop_proof</code> error code under the first row can repeat the request with a DPoP proof, and one that receives <code>invalid_request</code> under the second row can repeat it over a mutual-TLS connection with its TLS client certificate. In an error response with the <code>invalid_dpop_proof</code> error code, the issuing authorization server <span class="bcp14">MAY</span> include a DPoP-Nonce HTTP header field (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-8.2" class="relref">Section 8.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) so that the repeated request can include the nonce and need not first be rejected with <code>use_dpop_nonce</code>.<a href="#section-3.2.4-5" class="pilcrow">¶</a></p>
-<p id="section-3.2.4-6">The following is an example of the error response to a Token Exchange request that contains no DPoP proof, when binding is required and <code>jkt</code> is a permitted confirmation method for the authorization grant:<a href="#section-3.2.4-6" class="pilcrow">¶</a></p>
+<p id="section-3.2.4-4">A client that receives the <code>invalid_dpop_proof</code> error code for a required binding can repeat the request with a DPoP proof, and one that receives <code>invalid_request</code> for a required binding can repeat it over a mutual-TLS connection with its TLS client certificate. In an error response with the <code>invalid_dpop_proof</code> error code, the issuing authorization server <span class="bcp14">MAY</span> include a DPoP-Nonce HTTP header field (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-8.2" class="relref">Section 8.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) so that the repeated request can include the nonce and need not first be rejected with <code>use_dpop_nonce</code>.<a href="#section-3.2.4-4" class="pilcrow">¶</a></p>
+<p id="section-3.2.4-5">The following is an example of the error response to a Token Exchange request that contains no DPoP proof, when binding is required and <code>jkt</code> is a permitted confirmation method for the authorization grant:<a href="#section-3.2.4-5" class="pilcrow">¶</a></p>
 <span id="name-error-response-for-a-reques"></span><figure id="figure-7">
-            <div class="lang-http-message sourcecode" id="section-3.2.4-7.1">
+            <div class="lang-http-message sourcecode" id="section-3.2.4-6.1">
 <pre>
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
@@ -1854,31 +1854,28 @@ Cache-Control: no-store
         <h3 id="name-client-processing-of-the-re">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-client-processing-of-the-re" class="section-name selfRef">Client Processing of the Response</a>
         </h3>
-<p id="section-3.3-1">Whatever the value of the <code>token_type</code> response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request, or (b) it presented a TLS client certificate and requires a key-bound grant:<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-3.3-2">
-<li id="section-3.3-2.1">
-            <p id="section-3.3-2.1.1">If the <code>cnf</code> response parameter is present and is not a JSON object that contains exactly one confirmation member, the client <span class="bcp14">MUST</span> discard the issued token.<a href="#section-3.3-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-3.3-2.2">
-            <p id="section-3.3-2.2.1">The client determines the binding from the <code>cnf</code> parameter and, if it can read the issued token, from the token's <code>cnf</code> claim. If neither is present, the authorization grant is not bound, and a client that requires a key-bound grant <span class="bcp14">MUST</span> discard it.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-3.3-2.3">
-            <p id="section-3.3-2.3.1">The client <span class="bcp14">MUST</span> verify the following, and <span class="bcp14">MUST</span> discard the issued token if any check fails:<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">Whatever the value of the <code>token_type</code> response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request, or (b) it presented a TLS client certificate and requires a key-bound grant.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">The client determines the binding from the <code>cnf</code> response parameter (<a href="#cnf-param" class="auto internal xref">Section 4</a>) and, if it can read the issued token, from the token's <code>cnf</code> claim; if neither is present, the authorization grant is not bound. A client that cannot read the token, for example because it is encrypted, relies on the <code>cnf</code> response parameter. The client compares confirmation members as described in <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>, and a confirmation member that it does not recognize does not match.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">A client in case (a) or case (b) <span class="bcp14">MUST</span> discard the issued token if:<a href="#section-3.3-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.3-2.3.2.1">
-                <p id="section-3.3-2.3.2.1.1">if the <code>cnf</code> parameter is present and the client can read the authorization grant, the grant contains a <code>cnf</code> claim;<a href="#section-3.3-2.3.2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.3-4.1">
+            <p id="section-3.3-4.1.1">the <code>cnf</code> response parameter is present and is not a JSON object that contains exactly one confirmation member;<a href="#section-3.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-3.3-2.3.2.2">
-                <p id="section-3.3-2.3.2.2.1">the <code>cnf</code> claim, if readable, contains exactly one confirmation member; and<a href="#section-3.3-2.3.2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.3-4.2">
+            <p id="section-3.3-4.2.1">the <code>cnf</code> response parameter is present, the client can read the token, and the token contains no <code>cnf</code> claim;<a href="#section-3.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-3.3-2.3.2.3">
-                <p id="section-3.3-2.3.2.3.1">the confirmation member of the <code>cnf</code> parameter, if present, and of the <code>cnf</code> claim, if readable, each match the client's own key or certificate (<a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>): after a DPoP binding request, the public key of its DPoP proof; otherwise, its TLS client certificate. A confirmation member that the client does not recognize does not match.<a href="#section-3.3-2.3.2.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.3-4.3">
+            <p id="section-3.3-4.3.1">the token's <code>cnf</code> claim is readable and does not contain exactly one confirmation member;<a href="#section-3.3-4.3.1" class="pilcrow">¶</a></p>
 </li>
-            </ul>
+          <li class="normal" id="section-3.3-4.4">
+            <p id="section-3.3-4.4.1">a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match, after a DPoP binding request, the public key of the client's DPoP proof or, otherwise, the client's TLS client certificate; or<a href="#section-3.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
-        </ol>
-<p id="section-3.3-3">A client that did not send a DPoP binding request but receives a <code>cnf</code> response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it <span class="bcp14">MUST</span> discard the issued token.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
-<p id="section-3.3-4">For the response in <a href="#ex-te-response" class="auto internal xref">Figure 8</a>, the client verifies that the <code>jkt</code> value in the <code>cnf</code> response parameter equals the JWK SHA-256 Thumbprint of its DPoP public key.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.3-4.5">
+            <p id="section-3.3-4.5.1">neither the <code>cnf</code> response parameter nor a readable <code>cnf</code> claim is present, and the client requires a key-bound grant.<a href="#section-3.3-4.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.3-5">A client that did not send a DPoP binding request but receives a <code>cnf</code> response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it <span class="bcp14">MUST</span> discard the issued token.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.3-6">For the response in <a href="#ex-te-response" class="auto internal xref">Figure 8</a>, the client verifies that the <code>jkt</code> value in the <code>cnf</code> response parameter equals the JWK SHA-256 Thumbprint of its DPoP public key.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="other-issuance">
@@ -2115,16 +2112,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-access-token-response" class="section-name selfRef">Access Token Response</a>
         </h3>
 <p id="section-5.3-1">For a key-bound authorization grant, <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> determine the binding of the tokens that the resource authorization server issues, except as this section and <a href="#refresh" class="auto internal xref">Section 5.4</a> restrict it. This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a <code>requested_cnf</code> claim (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-chaining-17#appendix-B.3" class="relref">Appendix B.3</a> of [<a href="#ID-CHAINING" class="cite xref">ID-CHAINING</a>]</span>).<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">When the authorization grant is key-bound, the resource authorization server <span class="bcp14">SHOULD</span> bind the access token that it issues, and indicate the binding as defined in <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> or <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>. For a key-bound grant, it <span class="bcp14">MUST NOT</span> bind the access token, or a refresh token that it issues, to a key or certificate other than the following:<a href="#section-5.3-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.3-3.1">
-            <p id="section-5.3-3.1.1">for a DPoP-bound authorization grant, the grant's key, which is the key of the DPoP proof; or<a href="#section-5.3-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.3-3.2">
-            <p id="section-5.3-3.2.1">for a certificate-bound authorization grant, the grant's certificate or, if the resource authorization server supports DPoP and the request contains a valid DPoP proof, the public key of that proof.<a href="#section-5.3-3.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.3-4">A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it (<a href="#proof-replay" class="auto internal xref">Section 9.4</a>). <a href="#binding-outcomes" class="auto internal xref">Table 3</a> summarizes these rules. It lists the key or certificate to which an issued token can be bound, not whether the token is bound: the access token can be unbound, and <a href="#refresh" class="auto internal xref">Section 5.4</a> determines whether a refresh token is bound.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">When the authorization grant is key-bound, the resource authorization server <span class="bcp14">SHOULD</span> bind the access token that it issues, and indicate the binding as defined in <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> or <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>; it binds a refresh token as <a href="#refresh" class="auto internal xref">Section 5.4</a> requires. For a key-bound grant, it <span class="bcp14">MUST NOT</span> bind the access token, or a refresh token that it issues, to a key or certificate other than one that <a href="#binding-outcomes" class="auto internal xref">Table 3</a> permits. A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it (<a href="#proof-replay" class="auto internal xref">Section 9.4</a>). <a href="#binding-outcomes" class="auto internal xref">Table 3</a> applies to a request that passes the checks in <a href="#processing" class="auto internal xref">Section 5.2</a> or, for a refresh request, in <a href="#refresh-processing" class="auto internal xref">Section 5.4.1</a>.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <span id="name-permitted-binding-of-tokens"></span><div id="binding-outcomes">
 <table class="center" id="table-3">
           <caption>
@@ -2144,26 +2132,26 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
                 <code>jkt</code> or <code>jwk</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">DPoP proof, with or without a TLS client certificate</td>
-              <td class="text-left" rowspan="1" colspan="1">Authorization grant's key</td>
+              <td class="text-left" rowspan="1" colspan="1">Authorization grant's key, which is the key of the DPoP proof</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>x5t#S256</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">TLS client certificate only</td>
+              <td class="text-left" rowspan="1" colspan="1">TLS client certificate, with no DPoP proof or at a resource authorization server that does not support DPoP</td>
               <td class="text-left" rowspan="1" colspan="1">Authorization grant's certificate</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>x5t#S256</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">TLS client certificate and DPoP proof</td>
-              <td class="text-left" rowspan="1" colspan="1">Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client by a resource authorization server that supports DPoP, key of the DPoP proof</td>
+              <td class="text-left" rowspan="1" colspan="1">TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP</td>
+              <td class="text-left" rowspan="1" colspan="1">Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client, the key of the DPoP proof, with or without the certificate (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>)</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-5.3-6">The last row of <a href="#binding-outcomes" class="auto internal xref">Table 3</a> follows <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> for a refresh token issued to a public client; <a href="#refresh" class="auto internal xref">Section 5.4</a> departs from that section for a refresh token issued to a confidential client.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+<p id="section-5.3-4"><a href="#binding-outcomes" class="auto internal xref">Table 3</a> lists the key or certificate to which an issued token can be bound, not whether the token is bound: the access token can be unbound, and <a href="#refresh" class="auto internal xref">Section 5.4</a> determines whether a refresh token is bound.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="refresh">
@@ -2498,36 +2486,24 @@ Cache-Control: no-store
 <a href="#section-9.4" class="section-number selfRef">9.4. </a><a href="#name-dpop-proof-replay" class="section-name selfRef">DPoP Proof Replay</a>
         </h3>
 <p id="section-9.4-1">The DPoP replay protections (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) and server-provided nonces (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">Section 8</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) apply at the token endpoints of both the issuing and the resource authorization server. A DPoP proof sent to one cannot be replayed at the other when their token endpoint URIs do not match under the comparison rules of <span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, because the <code>htu</code> claim identifies the endpoint. Those rules ignore query and fragment parts, so token endpoint URIs that differ only in their query components (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) do not provide this separation.<a href="#section-9.4-1" class="pilcrow">¶</a></p>
-<p id="section-9.4-2">A DPoP proof does not cover the authorization grant it accompanies or the TLS connection that carries it. An attacker that captures a grant together with a DPoP proof for its key can replay both, over its own TLS connection, within the window in which the resource authorization server accepts the proof. What the attacker obtains depends on the binding of the issued tokens:<a href="#section-9.4-2" class="pilcrow">¶</a></p>
+<p id="section-9.4-2">At a token endpoint, a DPoP proof does not cover the authorization grant, <code>subject_token</code>, or <code>actor_token</code> that it accompanies, or the TLS connection that carries it. An attacker that captures an access token request with a DPoP-bound grant, or a Token Exchange request that proves possession of a DPoP-bound <code>subject_token</code> or <code>actor_token</code>, can replay the request with its DPoP proof, over its own TLS connection, within the window in which the receiving server accepts the proof and, if that server rejects a reused <code>jti</code> value, before the client's request. At the issuing authorization server, the attacker also has to satisfy any client authentication that the server requires: it can replay a client secret, or a client assertion that the server accepts more than once, or authenticate as its own client if the server lets that client exchange the token (<a href="#pop-identity" class="auto internal xref">Section 9.6</a>). What the attacker obtains depends on the binding of what the server issues:<a href="#section-9.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.4-3.1">
-            <p id="section-9.4-3.1.1">An access token or refresh token bound to the authorization grant's key is of no use to the attacker.<a href="#section-9.4-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-9.4-3.1.1">A token or grant bound to the key of the captured DPoP proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>).<a href="#section-9.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.4-3.2">
-            <p id="section-9.4-3.2.1">An access token bound to a TLS client certificate that the attacker presents would be usable; <a href="#token-response" class="auto internal xref">Section 5.3</a> forbids that binding. The reverse case is safe: for a certificate-bound authorization grant, the mutual-TLS handshake shows that a DPoP proof comes from the holder of the grant's certificate, so <a href="#token-response" class="auto internal xref">Section 5.3</a> lets the issued tokens be bound to the key of that proof.<a href="#section-9.4-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-9.4-3.2.1">A token or grant bound to a TLS client certificate that the attacker presents would be usable, and such a grant would be usable at every resource authorization server in its audience. This is one reason that the issuing authorization server binds a grant only to the key of the DPoP proof (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>), and why the resource authorization server does not bind tokens issued for a DPoP-bound grant to a certificate (<a href="#token-response" class="auto internal xref">Section 5.3</a>). The reverse is safe: for a certificate-bound grant, the mutual-TLS handshake shows that the DPoP proof comes from the holder of the grant's certificate, so <a href="#token-response" class="auto internal xref">Section 5.3</a> lets the issued tokens be bound to the key of that proof.<a href="#section-9.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.4-3.3">
             <p id="section-9.4-3.3.1">A refresh token bound only to a client as which the attacker authenticates would be usable, at the first refresh or a later one. <a href="#refresh" class="auto internal xref">Section 5.4</a> therefore requires the resource authorization server to bind every refresh token issued for a key-bound authorization grant, and every replacement, to a key or certificate, unless it verifies that the grant identifies the authenticated client; an attacker that authenticates as its own client cannot meet that condition.<a href="#section-9.4-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.4-3.4">
-            <p id="section-9.4-3.4.1">An unbound access token is usable.<a href="#section-9.4-3.4.1" class="pilcrow">¶</a></p>
+            <p id="section-9.4-3.4.1">An unbound access token, or an unbound authorization grant (<a href="#subject-token-theft" class="auto internal xref">Section 9.7</a>), is usable. The issuing authorization server issues an unbound grant when <code>jkt</code> is not a permitted confirmation method and binding is not required (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>).<a href="#section-9.4-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-9.4-4">A resource authorization server that issues unbound access tokens for DPoP-bound authorization grants <span class="bcp14">SHOULD</span> reject a DPoP proof whose <code>jti</code> value it has already accepted at its token endpoint within that window (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). A server-provided nonce (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">Section 8</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) shortens the window but does not by itself detect reuse, because a client can use the same nonce more than once. Neither measure denies an unbound access token to an attacker whose request arrives before the client's; only binding the access token does.<a href="#section-9.4-4" class="pilcrow">¶</a></p>
-<p id="section-9.4-5">A captured request can also be replayed at the issuing authorization server. An attacker that captures a Token Exchange request that proves possession of a DPoP-bound <code>subject_token</code> or <code>actor_token</code> can replay the token and the DPoP proof over its own mutual-TLS connection. It has to do so within the window in which the issuing authorization server accepts the proof and, if that server rejects a reused <code>jti</code> value, before the client's request. It also has to satisfy any client authentication that the issuing authorization server requires: it can replay a client secret, or a client assertion that the server accepts more than once, or authenticate as its own client if the server lets that client exchange the token (<a href="#pop-identity" class="auto internal xref">Section 9.6</a>). What the attacker obtains depends on the binding of the issued authorization grant:<a href="#section-9.4-5" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-9.4-6.1">
-            <p id="section-9.4-6.1.1">A grant bound to the key of the DPoP proof is of no use to the attacker at a resource authorization server that verifies the binding, although it is usable at one that does not (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>).<a href="#section-9.4-6.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-9.4-6.2">
-            <p id="section-9.4-6.2.1">A grant bound to the attacker's TLS client certificate would be usable at every resource authorization server in its audience. This is one reason the issuing authorization server binds the grant only to the key of the DPoP proof (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>).<a href="#section-9.4-6.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-9.4-6.3">
-            <p id="section-9.4-6.3.1">An unbound grant, which the issuing authorization server issues when <code>jkt</code> is not a permitted confirmation method and binding is not required (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>), is usable (<a href="#subject-token-theft" class="auto internal xref">Section 9.7</a>).<a href="#section-9.4-6.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-9.4-7">An issuing authorization server that issues unbound authorization grants in response to requests that prove possession of a DPoP-bound <code>subject_token</code> or <code>actor_token</code> <span class="bcp14">SHOULD</span> likewise reject a DPoP proof whose <code>jti</code> value it has already accepted at its token endpoint within the window in which it accepts the proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-9.4-7" class="pilcrow">¶</a></p>
-<p id="section-9.4-8">When neither the <code>subject_token</code> nor the <code>actor_token</code> requires proof of possession of a DPoP key, binding the grant only to the key of the DPoP proof adds no protection against an attacker that can meet the other requirements of the exchange, because that attacker can request a grant bound to its own key.<a href="#section-9.4-8" class="pilcrow">¶</a></p>
+<p id="section-9.4-5">An issuing authorization server that issues unbound authorization grants in response to requests that prove possession of a DPoP-bound <code>subject_token</code> or <code>actor_token</code> <span class="bcp14">SHOULD</span> likewise reject a DPoP proof whose <code>jti</code> value it has already accepted at its token endpoint within the window in which it accepts the proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-9.4-5" class="pilcrow">¶</a></p>
+<p id="section-9.4-6">When neither the <code>subject_token</code> nor the <code>actor_token</code> requires proof of possession of a DPoP key, binding the grant only to the key of the DPoP proof adds no protection against an attacker that can meet the other requirements of the exchange, because that attacker can request a grant bound to its own key.<a href="#section-9.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="single-use">

@@ -509,7 +509,7 @@ Table of Contents
    it, based on configuration, an established trust relationship, or
    metadata (Section 7.1).  Section 3.2.2 and Section 3.2.3 determine
    whether the request permits binding with a permitted confirmation
-   method.
+   method, and Table 2 summarizes the outcome.
 
 3.2.1.  Bound Subject and Actor Tokens
 
@@ -604,45 +604,57 @@ Table of Contents
    issued grant is bound, not that each authorization server in the
    grant's audience verifies the binding (Section 9.1).
 
-   If the issuing authorization server does not apply a required
-   binding, it rejects the Token Exchange request with the error code
-   from Table 2 (item 3 of Section 3.2).
+   Table 2 shows the outcome of item 3 of Section 3.2 for a Token
+   Exchange request for a JWT authorization grant.  A grant is issued
+   only if the request also passes items 1 and 2, and a request with an
+   invalid DPoP proof fails item 1.  In the table, "permitted" means a
+   permitted confirmation method for the grant.  If the issuing
+   authorization server does not apply a required binding, it rejects
+   the request with the error code that the table gives.  The other
+   cells summarize Section 3.2.2 and Section 3.2.3.
 
-    +=============+=============================+====================+
-    | Request     | Conditions                  | Error code         |
-    | contains    |                             |                    |
-    +=============+=============================+====================+
-    | No DPoP     | jkt is a permitted          | invalid_dpop_proof |
-    | proof       | confirmation method for the |                    |
-    |             | grant                       |                    |
-    +-------------+-----------------------------+--------------------+
-    | Neither a   | x5t#S256 is a permitted     | invalid_request    |
-    | DPoP proof  | confirmation method for the |                    |
-    | nor a TLS   | grant and jkt is not, and   |                    |
-    | client      | the issuing authorization   |                    |
-    | certificate | server would bind the grant |                    |
-    |             | to the client's TLS client  |                    |
-    |             | certificate, if the request |                    |
-    |             | had one, as Section 3.2.3   |                    |
-    |             | describes                   |                    |
-    +-------------+-----------------------------+--------------------+
-    | Any other   | Any                         | invalid_target     |
-    | case        |                             | (Section 2.2.2 of  |
-    |             |                             | [RFC8693])         |
-    +-------------+-----------------------------+--------------------+
+   +=============+====================+================================+
+   | Request     | Binding not        | Binding required               |
+   | contains    | required           |                                |
+   +=============+====================+================================+
+   | A valid     | Bound to the key   | Bound to the key of the DPoP   |
+   | DPoP proof; | of the DPoP proof  | proof                          |
+   | jkt         |                    |                                |
+   | permitted   |                    |                                |
+   +-------------+--------------------+--------------------------------+
+   | A valid     | Unbound            | invalid_target (Section 2.2.2  |
+   | DPoP proof; |                    | of [RFC8693])                  |
+   | jkt not     |                    |                                |
+   | permitted   |                    |                                |
+   +-------------+--------------------+--------------------------------+
+   | A TLS       | Bound to the       | Bound to the certificate if    |
+   | client      | certificate if     | the server chooses a           |
+   | certificate | the server         | certificate binding, as        |
+   | and no DPoP | chooses a          | Section 3.2.3 permits;         |
+   | proof       | certificate        | otherwise invalid_dpop_proof   |
+   |             | binding, as        | if jkt is permitted, and       |
+   |             | Section 3.2.3      | invalid_target if not          |
+   |             | permits;           |                                |
+   |             | otherwise unbound  |                                |
+   +-------------+--------------------+--------------------------------+
+   | Neither a   | Unbound            | invalid_dpop_proof if jkt is   |
+   | DPoP proof  |                    | permitted; invalid_request if  |
+   | nor a TLS   |                    | x5t#S256 is permitted, jkt is  |
+   | client      |                    | not, and the server would bind |
+   | certificate |                    | the grant to the client's TLS  |
+   |             |                    | client certificate, if the     |
+   |             |                    | request had one, as            |
+   |             |                    | Section 3.2.3 describes;       |
+   |             |                    | otherwise invalid_target       |
+   +-------------+--------------------+--------------------------------+
 
-       Table 2: Error Codes When a Required Binding Is Not Applied
+        Table 2: Outcome of a Request for a JWT Authorization Grant
 
-   The last row covers, for example, a request for a grant for which no
-   confirmation method is permitted, and a request that contains a DPoP
-   proof when jkt is not a permitted confirmation method for the grant
-   (Section 3.2.2).
-
-   A client that receives the invalid_dpop_proof error code under the
-   first row can repeat the request with a DPoP proof, and one that
-   receives invalid_request under the second row can repeat it over a
-   mutual-TLS connection with its TLS client certificate.  In an error
-   response with the invalid_dpop_proof error code, the issuing
+   A client that receives the invalid_dpop_proof error code for a
+   required binding can repeat the request with a DPoP proof, and one
+   that receives invalid_request for a required binding can repeat it
+   over a mutual-TLS connection with its TLS client certificate.  In an
+   error response with the invalid_dpop_proof error code, the issuing
    authorization server MAY include a DPoP-Nonce HTTP header field
    (Section 8.2 of [RFC9449]) so that the repeated request can include
    the nonce and need not first be rejected with use_dpop_nonce.
@@ -711,32 +723,34 @@ Table of Contents
    that will present the issued token as a JWT authorization grant
    processes the Token Exchange response as follows if (a) it sent a
    DPoP binding request, or (b) it presented a TLS client certificate
-   and requires a key-bound grant:
+   and requires a key-bound grant.
 
-   1.  If the cnf response parameter is present and is not a JSON object
-       that contains exactly one confirmation member, the client MUST
-       discard the issued token.
+   The client determines the binding from the cnf response parameter
+   (Section 4) and, if it can read the issued token, from the token's
+   cnf claim; if neither is present, the authorization grant is not
+   bound.  A client that cannot read the token, for example because it
+   is encrypted, relies on the cnf response parameter.  The client
+   compares confirmation members as described in Section 2.2, and a
+   confirmation member that it does not recognize does not match.
 
-   2.  The client determines the binding from the cnf parameter and, if
-       it can read the issued token, from the token's cnf claim.  If
-       neither is present, the authorization grant is not bound, and a
-       client that requires a key-bound grant MUST discard it.
+   A client in case (a) or case (b) MUST discard the issued token if:
 
-   3.  The client MUST verify the following, and MUST discard the issued
-       token if any check fails:
+   *  the cnf response parameter is present and is not a JSON object
+      that contains exactly one confirmation member;
 
-       *  if the cnf parameter is present and the client can read the
-          authorization grant, the grant contains a cnf claim;
+   *  the cnf response parameter is present, the client can read the
+      token, and the token contains no cnf claim;
 
-       *  the cnf claim, if readable, contains exactly one confirmation
-          member; and
+   *  the token's cnf claim is readable and does not contain exactly one
+      confirmation member;
 
-       *  the confirmation member of the cnf parameter, if present, and
-          of the cnf claim, if readable, each match the client's own key
-          or certificate (Section 2.2): after a DPoP binding request,
-          the public key of its DPoP proof; otherwise, its TLS client
-          certificate.  A confirmation member that the client does not
-          recognize does not match.
+   *  a confirmation member of the cnf response parameter or of a
+      readable cnf claim does not match, after a DPoP binding request,
+      the public key of the client's DPoP proof or, otherwise, the
+      client's TLS client certificate; or
+
+   *  neither the cnf response parameter nor a readable cnf claim is
+      present, and the client requires a key-bound grant.
 
    A client that did not send a DPoP binding request but receives a cnf
    response parameter presents the token with the corresponding proof if
@@ -1016,55 +1030,50 @@ Table of Contents
    When the authorization grant is key-bound, the resource authorization
    server SHOULD bind the access token that it issues, and indicate the
    binding as defined in Section 5 of [RFC9449] or Section 3 of
-   [RFC8705].  For a key-bound grant, it MUST NOT bind the access token,
-   or a refresh token that it issues, to a key or certificate other than
-   the following:
+   [RFC8705]; it binds a refresh token as Section 5.4 requires.  For a
+   key-bound grant, it MUST NOT bind the access token, or a refresh
+   token that it issues, to a key or certificate other than one that
+   Table 3 permits.  A TLS client certificate presented with a DPoP-
+   bound authorization grant therefore does not determine the binding,
+   even when the client authenticates with it (Section 9.4).  Table 3
+   applies to a request that passes the checks in Section 5.2 or, for a
+   refresh request, in Section 5.4.1.
 
-   *  for a DPoP-bound authorization grant, the grant's key, which is
-      the key of the DPoP proof; or
+     +===============+===================+===========================+
+     | Authorization | Proof in the      | Permitted key or          |
+     | grant's       | request           | certificate when the      |
+     | confirmation  |                   | token is bound            |
+     | member        |                   |                           |
+     +===============+===================+===========================+
+     | jkt or jwk    | DPoP proof, with  | Authorization grant's     |
+     |               | or without a TLS  | key, which is the key of  |
+     |               | client            | the DPoP proof            |
+     |               | certificate       |                           |
+     +---------------+-------------------+---------------------------+
+     | x5t#S256      | TLS client        | Authorization grant's     |
+     |               | certificate, with | certificate               |
+     |               | no DPoP proof or  |                           |
+     |               | at a resource     |                           |
+     |               | authorization     |                           |
+     |               | server that does  |                           |
+     |               | not support DPoP  |                           |
+     +---------------+-------------------+---------------------------+
+     | x5t#S256      | TLS client        | Authorization grant's     |
+     |               | certificate and a | certificate or key of the |
+     |               | valid DPoP proof, | DPoP proof; for a refresh |
+     |               | at a resource     | token issued to a public  |
+     |               | authorization     | client, the key of the    |
+     |               | server that       | DPoP proof, with or       |
+     |               | supports DPoP     | without the certificate   |
+     |               |                   | (Section 5 of [RFC9449])  |
+     +---------------+-------------------+---------------------------+
 
-   *  for a certificate-bound authorization grant, the grant's
-      certificate or, if the resource authorization server supports DPoP
-      and the request contains a valid DPoP proof, the public key of
-      that proof.
+        Table 3: Permitted Binding of Tokens Issued for a Key-Bound
+                            Authorization Grant
 
-   A TLS client certificate presented with a DPoP-bound authorization
-   grant therefore does not determine the binding, even when the client
-   authenticates with it (Section 9.4).  Table 3 summarizes these rules.
-   It lists the key or certificate to which an issued token can be
+   Table 3 lists the key or certificate to which an issued token can be
    bound, not whether the token is bound: the access token can be
    unbound, and Section 5.4 determines whether a refresh token is bound.
-
-   +===============+=============+====================================+
-   | Authorization | Proof in    | Permitted key or certificate when  |
-   | grant's       | the request | the token is bound                 |
-   | confirmation  |             |                                    |
-   | member        |             |                                    |
-   +===============+=============+====================================+
-   | jkt or jwk    | DPoP proof, | Authorization grant's key          |
-   |               | with or     |                                    |
-   |               | without a   |                                    |
-   |               | TLS client  |                                    |
-   |               | certificate |                                    |
-   +---------------+-------------+------------------------------------+
-   | x5t#S256      | TLS client  | Authorization grant's certificate  |
-   |               | certificate |                                    |
-   |               | only        |                                    |
-   +---------------+-------------+------------------------------------+
-   | x5t#S256      | TLS client  | Authorization grant's certificate  |
-   |               | certificate | or key of the DPoP proof; for a    |
-   |               | and DPoP    | refresh token issued to a public   |
-   |               | proof       | client by a resource authorization |
-   |               |             | server that supports DPoP, key of  |
-   |               |             | the DPoP proof                     |
-   +---------------+-------------+------------------------------------+
-
-       Table 3: Permitted Binding of Tokens Issued for a Key-Bound
-                           Authorization Grant
-
-   The last row of Table 3 follows Section 5 of [RFC9449] for a refresh
-   token issued to a public client; Section 5.4 departs from that
-   section for a refresh token issued to a confidential client.
 
 5.4.  Refresh Tokens
 
@@ -1547,23 +1556,38 @@ Table of Contents
    differ only in their query components (Section 3.2 of [RFC6749]) do
    not provide this separation.
 
-   A DPoP proof does not cover the authorization grant it accompanies or
-   the TLS connection that carries it.  An attacker that captures a
-   grant together with a DPoP proof for its key can replay both, over
-   its own TLS connection, within the window in which the resource
-   authorization server accepts the proof.  What the attacker obtains
-   depends on the binding of the issued tokens:
+   At a token endpoint, a DPoP proof does not cover the authorization
+   grant, subject_token, or actor_token that it accompanies, or the TLS
+   connection that carries it.  An attacker that captures an access
+   token request with a DPoP-bound grant, or a Token Exchange request
+   that proves possession of a DPoP-bound subject_token or actor_token,
+   can replay the request with its DPoP proof, over its own TLS
+   connection, within the window in which the receiving server accepts
+   the proof and, if that server rejects a reused jti value, before the
+   client's request.  At the issuing authorization server, the attacker
+   also has to satisfy any client authentication that the server
+   requires: it can replay a client secret, or a client assertion that
+   the server accepts more than once, or authenticate as its own client
+   if the server lets that client exchange the token (Section 9.6).
+   What the attacker obtains depends on the binding of what the server
+   issues:
 
-   *  An access token or refresh token bound to the authorization
-      grant's key is of no use to the attacker.
+   *  A token or grant bound to the key of the captured DPoP proof is of
+      no use to the attacker, except a grant presented to a resource
+      authorization server that does not verify the binding
+      (Section 9.1).
 
-   *  An access token bound to a TLS client certificate that the
-      attacker presents would be usable; Section 5.3 forbids that
-      binding.  The reverse case is safe: for a certificate-bound
-      authorization grant, the mutual-TLS handshake shows that a DPoP
-      proof comes from the holder of the grant's certificate, so
-      Section 5.3 lets the issued tokens be bound to the key of that
-      proof.
+   *  A token or grant bound to a TLS client certificate that the
+      attacker presents would be usable, and such a grant would be
+      usable at every resource authorization server in its audience.
+      This is one reason that the issuing authorization server binds a
+      grant only to the key of the DPoP proof (Section 3.2.2), and why
+      the resource authorization server does not bind tokens issued for
+      a DPoP-bound grant to a certificate (Section 5.3).  The reverse is
+      safe: for a certificate-bound grant, the mutual-TLS handshake
+      shows that the DPoP proof comes from the holder of the grant's
+      certificate, so Section 5.3 lets the issued tokens be bound to the
+      key of that proof.
 
    *  A refresh token bound only to a client as which the attacker
       authenticates would be usable, at the first refresh or a later
@@ -1574,7 +1598,10 @@ Table of Contents
       authenticated client; an attacker that authenticates as its own
       client cannot meet that condition.
 
-   *  An unbound access token is usable.
+   *  An unbound access token, or an unbound authorization grant
+      (Section 9.7), is usable.  The issuing authorization server issues
+      an unbound grant when jkt is not a permitted confirmation method
+      and binding is not required (Section 3.2.2).
 
    A resource authorization server that issues unbound access tokens for
    DPoP-bound authorization grants SHOULD reject a DPoP proof whose jti
@@ -1585,33 +1612,6 @@ Table of Contents
    Neither measure denies an unbound access token to an attacker whose
    request arrives before the client's; only binding the access token
    does.
-
-   A captured request can also be replayed at the issuing authorization
-   server.  An attacker that captures a Token Exchange request that
-   proves possession of a DPoP-bound subject_token or actor_token can
-   replay the token and the DPoP proof over its own mutual-TLS
-   connection.  It has to do so within the window in which the issuing
-   authorization server accepts the proof and, if that server rejects a
-   reused jti value, before the client's request.  It also has to
-   satisfy any client authentication that the issuing authorization
-   server requires: it can replay a client secret, or a client assertion
-   that the server accepts more than once, or authenticate as its own
-   client if the server lets that client exchange the token
-   (Section 9.6).  What the attacker obtains depends on the binding of
-   the issued authorization grant:
-
-   *  A grant bound to the key of the DPoP proof is of no use to the
-      attacker at a resource authorization server that verifies the
-      binding, although it is usable at one that does not (Section 9.1).
-
-   *  A grant bound to the attacker's TLS client certificate would be
-      usable at every resource authorization server in its audience.
-      This is one reason the issuing authorization server binds the
-      grant only to the key of the DPoP proof (Section 3.2.2).
-
-   *  An unbound grant, which the issuing authorization server issues
-      when jkt is not a permitted confirmation method and binding is not
-      required (Section 3.2.2), is usable (Section 9.7).
 
    An issuing authorization server that issues unbound authorization
    grants in response to requests that prove possession of a DPoP-bound
