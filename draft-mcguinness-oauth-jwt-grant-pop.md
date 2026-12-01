@@ -315,7 +315,7 @@ Binding is required if the grant's profile requires it. The issuing authorizatio
 |---|---|---|
 | A valid DPoP proof; `jkt` permitted | Bound to the key of the DPoP proof | Bound to the key of the DPoP proof |
 | A valid DPoP proof; `jkt` not permitted | Unbound | `invalid_target` ({{Section 2.2.2 of RFC8693}}) |
-| A TLS client certificate and no DPoP proof | Bound to the certificate if the server applies {{cert-binding}}; otherwise unbound | Bound to the certificate if the server applies {{cert-binding}}; otherwise `invalid_dpop_proof` if `jkt` is permitted, and `invalid_target` if not |
+| A TLS client certificate and no DPoP proof | Bound to the certificate if the server chooses a certificate binding, as {{cert-binding}} permits; otherwise unbound | Bound to the certificate if the server chooses a certificate binding, as {{cert-binding}} permits; otherwise `invalid_dpop_proof` if `jkt` is permitted, and `invalid_target` if not |
 | Neither a DPoP proof nor a TLS client certificate | Unbound | `invalid_dpop_proof` if `jkt` is permitted; `invalid_request` if `x5t#S256` is permitted, `jkt` is not, and the server would bind the grant to the client's TLS client certificate, if the request had one, as {{cert-binding}} describes; otherwise `invalid_target` |
 {: #issuer-outcomes title="Outcome of a Request for a JWT Authorization Grant"}
 
