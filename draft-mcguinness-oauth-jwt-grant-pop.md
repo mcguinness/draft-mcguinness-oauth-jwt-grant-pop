@@ -407,13 +407,13 @@ For an access token, a `token_type` of `DPoP` shows a DPoP binding ({{Section 5 
 
 ## Access Token Request {#token-request}
 
-The client presents a key-bound authorization grant in an access token request ({{Section 4.1 of RFC7521}}) and chooses the grant type in this order:
+The client presents a key-bound authorization grant in an access token request ({{Section 4.1 of RFC7521}}). It chooses among the grant types that the profile of the grant and any client registration that applies to the request permit ({{client-metadata}}), in this order of preference:
 
-1. `jwt-pop` ({{jwt-pop}}): the client SHOULD use it if the resource authorization server advertises it ({{as-metadata}}) and the client's registration permits it ({{client-metadata}}).
-2. `jwt-dpop` ({{legacy-jwt-dpop}}): otherwise, for a grant with a `jkt` member, the client SHOULD use it under the same two conditions.
-3. `jwt-bearer`: the client can use this grant type if its registration permits it. A server that implements only {{JWT-DPOP-GRANT}} rejects a grant with a `jkt` member presented this way.
+1. `jwt-pop` ({{jwt-pop}}), if the resource authorization server advertises it ({{as-metadata}}).
+2. `jwt-dpop` ({{legacy-jwt-dpop}}): otherwise, for a grant with a `jkt` member, the client SHOULD use it if the resource authorization server advertises it.
+3. `jwt-bearer`, otherwise. A server that implements only {{JWT-DPOP-GRANT}} rejects a grant with a `jkt` member presented this way.
 
-If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another grant type, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}). A resource authorization server that supports this specification does not record a grant as used when it rejects a request ({{processing}}).
+If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}). A resource authorization server that supports this specification does not record a grant as used when it rejects a request ({{processing}}).
 
 The client proves possession of the key or certificate identified by the authorization grant's `cnf` claim:
 
