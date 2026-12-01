@@ -538,7 +538,7 @@ A binding to a key or certificate is in addition to the binding to the client th
 
 ### Processing a Refresh Request {#refresh-processing}
 
-When a client presents a refresh token that the resource authorization server bound to a key or certificate under {{refresh}}, the resource authorization server treats that key or certificate as the authorization grant's. It MUST verify the binding as items 2 and 3 of {{processing}} do, with the same error codes, and MUST bind the tokens that it issues in response as {{token-response}} and {{refresh}} require. The binding of the presented refresh token does not change, even when the issued tokens are bound to the key of a DPoP proof ({{binding-outcomes}}).
+When a client presents a refresh token that the resource authorization server bound to a key or certificate under {{refresh}}, the resource authorization server treats that key or certificate as the authorization grant's; for a refresh token bound to both a key and a certificate, it treats the certificate as the authorization grant's and also requires a DPoP proof signed with the key. It MUST verify each binding as items 2 and 3 of {{processing}} do, with the same error codes, and MUST bind the tokens that it issues in response as {{token-response}} and {{refresh}} require. The binding of the presented refresh token does not change, even when the issued tokens are bound to the key of a DPoP proof ({{binding-outcomes}}).
 
 ### Proofs in a Refresh Request {#refresh-proofs}
 
