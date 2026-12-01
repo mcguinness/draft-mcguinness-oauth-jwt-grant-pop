@@ -39,6 +39,7 @@ normative:
   RFC6749:
   RFC7519:
   RFC7521:
+  RFC7515:
   RFC7523:
   RFC7591:
   RFC7638:
@@ -469,7 +470,7 @@ A resource authorization server validates a JWT authorization grant as defined i
 
 When the profile of a grant defines a `typ` value, a resource authorization server SHOULD reject, with the `invalid_grant` error code, a grant that does not carry it, and MUST do so when the profile states that its validation rules rely on that value to distinguish its grants from other kinds of JWTs (item 1 of {{profiles}}, {{cross-jwt}}).
 
-A resource authorization server MUST reject, with the `invalid_grant` error code, a JWT presented as an authorization grant whose `typ` value is `at+jwt` or `application/at+jwt`, which identify a JWT access token ({{Section 2.1 of RFC9068}}).
+A resource authorization server MUST reject, with the `invalid_grant` error code, a JWT presented as an authorization grant whose `typ` value is `at+jwt` or `application/at+jwt`, which identify a JWT access token ({{Section 2.1 of RFC9068}}). It compares the `typ` value as a media type, case-insensitively and as if `application/` were prepended to a value that contains no `/` ({{Section 4.1.9 of RFC7515}}). For a Nested JWT, it applies this check to the inner JWT ({{Section 3.11 of RFC8725}}).
 
 If the profile of the authorization grant requires binding and the grant has no `cnf` claim, the resource authorization server MUST reject the request with the `invalid_grant` error code.
 
