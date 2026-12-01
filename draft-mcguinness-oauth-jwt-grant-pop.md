@@ -374,7 +374,8 @@ A client in case (a) or case (b) MUST discard the issued token if:
 * the `cnf` response parameter is present and is not a JSON object that contains exactly one confirmation member;
 * the `cnf` response parameter is present, the client can read the token, and the token contains no `cnf` claim;
 * the token's `cnf` claim is readable and does not contain exactly one confirmation member;
-* a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match, after a DPoP binding request, the public key of the client's DPoP proof or, otherwise, the client's TLS client certificate; or
+* the client sent a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the public key of its DPoP proof;
+* the client did not send a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match its TLS client certificate; or
 * neither the `cnf` response parameter nor a readable `cnf` claim is present, and the client requires a key-bound grant.
 
 A client that did not send a DPoP binding request but receives a `cnf` response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it MUST discard the issued token.
