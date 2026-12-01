@@ -456,8 +456,6 @@ The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy gran
 * SHOULD, if it supports `jwt-dpop`, include that value in its `grant_types_supported` metadata parameter; and
 * processes a `jwt-dpop` request by the rules for `jwt-pop` ({{jwt-pop}}), and MUST also reject it with the `invalid_grant` error code if the confirmation member of the grant's `cnf` claim is not `jkt`.
 
-An issuing authorization server that implements {{JWT-DPOP-GRANT}} can rely on that `grant_types_supported` value to determine that the resource authorization server verifies DPoP-bound authorization grants.
-
 This specification differs from {{JWT-DPOP-GRANT}} as follows:
 
 * An issuing authorization server binds an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}.
