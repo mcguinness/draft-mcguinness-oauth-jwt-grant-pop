@@ -903,9 +903,9 @@ Table of Contents
 5.1.2.  Legacy DPoP-Bound Grant Type
 
    The jwt-dpop grant type, first defined in [JWT-DPOP-GRANT], is a
-   legacy grant type for existing clients; a new client uses jwt-pop,
-   and withdrawing support for jwt-dpop breaks clients that are
-   registered for it.  A resource authorization server:
+   legacy grant type; Section 5.1 describes when a client uses it, and
+   withdrawing support for it breaks clients that are registered for it.
+   A resource authorization server:
 
    *  MAY support jwt-dpop;
 
@@ -998,9 +998,16 @@ Table of Contents
           otherwise, invalid_grant.
 
    Items 2 and 3 apply to the members that this specification defines.
-   A specification that defines another member MUST also define the key
-   or certificate to which tokens issued for such a grant can be bound,
-   in place of Table 3.
+   For another confirmation method, the resource authorization server
+   MUST verify possession as the specification that defines it
+   describes, and MUST otherwise reject the request with the error code
+   that specification gives or, if it gives none, invalid_grant.  A
+   specification that defines another member MUST also define the key or
+   certificate to which tokens issued for such a grant can be bound, in
+   place of Table 3, and, if it permits a refresh token to be bound to
+   its method, how the client proves possession when it presents that
+   refresh token, how the server verifies it, and the error codes
+   (Section 5.4.1).
 
    If several checks fail, Section 6 determines which error to return.
 
@@ -1141,12 +1148,13 @@ Table of Contents
    the authorization grant's; for a refresh token bound to both a key
    and a certificate, it treats the certificate as the authorization
    grant's and also requires a DPoP proof signed with the key.  It MUST
-   verify each binding as items 2 and 3 of Section 5.2 do, with the same
-   error codes, and MUST bind the tokens that it issues in response as
-   Section 5.3 and Section 5.4 require.  The presented refresh token
-   keeps its binding, even when the tokens issued in response, including
-   a replacement refresh token, are bound to the key of a DPoP proof
-   (Table 3).
+   verify each binding as items 2 and 3 of Section 5.2 do or, for
+   another confirmation method, as the specification that defines it
+   describes, with the same error codes, and MUST bind the tokens that
+   it issues in response as Section 5.3 and Section 5.4 require.  The
+   presented refresh token keeps its binding, even when the tokens
+   issued in response, including a replacement refresh token, are bound
+   to the key of a DPoP proof (Table 3).
 
    When a client presents a refresh token that the resource
    authorization server bound only to the client under Section 5.4, the
@@ -2001,7 +2009,9 @@ A.1.  Identity Assertion JWT Authorization Grant
        implement.  A Resource Authorization Server verifies each method
        that it lists in its jwt_grant_cnf_methods_supported metadata
        parameter (Section 7.1).  A DPoP-bound grant is presented with
-       the jwt-dpop grant type (Section 4.4 of [ID-JAG], Section 5.1.2).
+       the jwt-dpop grant type (Section 4.4 of [ID-JAG], Section 5.1.2),
+       which this profile requires in place of the default preference
+       for jwt-pop (Section 5.1).
 
    3.  Binding policy: optional.  With a valid DPoP proof, the IdP
        Authorization Server binds the grant to the DPoP key, unless its
@@ -2048,11 +2058,6 @@ A.2.  Conflicts
       grant_types client metadata value, which prevents a Resource
       Authorization Server from limiting the client to key-bound grants
       (Section 7.2).
-
-   *  jwt-dpop for a DPoP-bound grant.  Section 4.4 of [ID-JAG] presents
-      a DPoP-bound grant with the jwt-dpop grant type, which this
-      specification keeps for existing clients; a new client uses jwt-
-      pop (Section 5.1, Section 5.1.2).
 
    *  Key in a requested_cnf claim.  [ID-CHAINING] defines no profile of
       this specification, so the defaults in Section 8 apply.  The
