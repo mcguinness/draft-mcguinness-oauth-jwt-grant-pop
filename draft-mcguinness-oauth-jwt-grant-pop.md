@@ -161,9 +161,11 @@ An issuing authorization server binds an authorization grant by including in it 
 * `jkt` ({{Section 6.1 of RFC9449}}), in a DPoP-bound authorization grant, contains the JWK SHA-256 Thumbprint {{RFC7638}} of the client's public key.
 * `x5t#S256` ({{Section 3.1 of RFC8705}}), in a certificate-bound authorization grant, contains the SHA-256 thumbprint of the DER encoding of the client's certificate.
 
-The `cnf` claim of an authorization grant that an issuing authorization server binds MUST contain exactly one of these members. Requiring exactly one member is narrower than {{Section 3.1 of RFC7800}}, which requires only that a `cnf` claim "represent only a single proof-of-possession key".
+The `cnf` claim of an authorization grant that an issuing authorization server binds MUST contain exactly one confirmation member: one of these, or the member of another confirmation method that a specification defines for key-bound authorization grants. Requiring exactly one member is narrower than {{Section 3.1 of RFC7800}}, which requires only that a `cnf` claim "represent only a single proof-of-possession key".
 
 A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.
+
+A specification that defines another confirmation method for key-bound authorization grants MUST define how the issuing authorization server establishes possession of the key or certificate and binds the grant with that method; how the client requests that binding, checks it in the response, and proves possession when it redeems the grant; and how the resource authorization server verifies that proof. {{processing}} states what else such a specification defines. {{binding-request}} and {{client-processing}} still apply, so a client requests a binding with another confirmation method without a DPoP proof and, if it requires a key-bound grant, without presenting a TLS client certificate.
 
 The following is an example of the claims of a DPoP-bound authorization grant:
 
@@ -265,7 +267,7 @@ The DPoP proof in that request carries the example public key ({{cnf-comparison}
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
-An issuing authorization server that supports this specification MUST support at least one of the `jkt` and `x5t#S256` confirmation methods, and MUST NOT bind an authorization grant other than as described in this section.
+An issuing authorization server that supports this specification MUST support at least one of the `jkt` and `x5t#S256` confirmation methods, and MUST NOT bind an authorization grant other than as described in this section or, with another confirmation method, as the specification that defines that method describes ({{cnf-claim}}).
 
 For a Token Exchange request for a JWT authorization grant, the issuing authorization server MUST also ensure the following, and MUST otherwise reject the request with the indicated error code ({{errors}}):
 
@@ -419,6 +421,7 @@ The client proves possession of the key or certificate identified by the authori
 
 * For a `jkt` or `jwk` member, the client MUST include a DPoP proof ({{Section 4 of RFC9449}}) signed with that key in the DPoP HTTP header field of the request.
 * For an `x5t#S256` member, the client MUST send the request over a mutual-TLS connection that uses that certificate, to the token endpoint, using its mutual-TLS endpoint alias where the resource authorization server publishes one ({{Section 5 of RFC8705}}).
+* For another confirmation method, the client proves possession as the specification that defines that method describes ({{cnf-claim}}).
 
 ### Proof-of-Possession Grant Type {#jwt-pop}
 
