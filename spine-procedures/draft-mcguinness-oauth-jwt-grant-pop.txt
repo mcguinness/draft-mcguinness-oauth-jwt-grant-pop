@@ -1039,29 +1039,34 @@ Table of Contents
    applies to a request that passes the checks in Section 5.2 or, for a
    refresh request, in Section 5.4.1.
 
-   +===============+===============================+===================+
-   | Authorization | Proof in the request          | Permitted key or  |
-   | grant's       |                               | certificate when  |
-   | confirmation  |                               | the token is      |
-   | member        |                               | bound             |
-   +===============+===============================+===================+
-   | jkt or jwk    | DPoP proof, with or           | Authorization     |
-   |               | without a TLS client          | grant's key,      |
-   |               | certificate                   | which is the key  |
-   |               |                               | of the DPoP proof |
-   +---------------+-------------------------------+-------------------+
-   | x5t#S256      | TLS client certificate,       | Authorization     |
-   |               | with no DPoP proof or at      | grant's           |
-   |               | a resource authorization      | certificate       |
-   |               | server that does not          |                   |
-   |               | support DPoP                  |                   |
-   +---------------+-------------------------------+-------------------+
-   | x5t#S256      | TLS client certificate        | Authorization     |
-   |               | and a valid DPoP proof,       | grant's           |
-   |               | at a resource                 | certificate or    |
-   |               | authorization server          | key of the DPoP   |
-   |               | that supports DPoP            | proof             |
-   +---------------+-------------------------------+-------------------+
+     +===============+===================+===========================+
+     | Authorization | Proof in the      | Permitted key or          |
+     | grant's       | request           | certificate when the      |
+     | confirmation  |                   | token is bound            |
+     | member        |                   |                           |
+     +===============+===================+===========================+
+     | jkt or jwk    | DPoP proof, with  | Authorization grant's     |
+     |               | or without a TLS  | key, which is the key of  |
+     |               | client            | the DPoP proof            |
+     |               | certificate       |                           |
+     +---------------+-------------------+---------------------------+
+     | x5t#S256      | TLS client        | Authorization grant's     |
+     |               | certificate, with | certificate               |
+     |               | no DPoP proof or  |                           |
+     |               | at a resource     |                           |
+     |               | authorization     |                           |
+     |               | server that does  |                           |
+     |               | not support DPoP  |                           |
+     +---------------+-------------------+---------------------------+
+     | x5t#S256      | TLS client        | Authorization grant's     |
+     |               | certificate and a | certificate or key of the |
+     |               | valid DPoP proof, | DPoP proof; for a refresh |
+     |               | at a resource     | token issued to a public  |
+     |               | authorization     | client, the key of the    |
+     |               | server that       | DPoP proof, with or       |
+     |               | supports DPoP     | without the certificate   |
+     |               |                   | (Section 5 of [RFC9449])  |
+     +---------------+-------------------+---------------------------+
 
         Table 3: Permitted Binding of Tokens Issued for a Key-Bound
                             Authorization Grant
@@ -1069,10 +1074,6 @@ Table of Contents
    Table 3 lists the key or certificate to which an issued token can be
    bound, not whether the token is bound: the access token can be
    unbound, and Section 5.4 determines whether a refresh token is bound.
-   In the case of its last row, Section 5 of [RFC9449] also requires a
-   refresh token issued to a public client to be bound to the key of the
-   DPoP proof; Section 5.4 departs from that section for a refresh token
-   issued to a confidential client.
 
 5.4.  Refresh Tokens
 
@@ -1555,20 +1556,21 @@ Table of Contents
    differ only in their query components (Section 3.2 of [RFC6749]) do
    not provide this separation.
 
-   A DPoP proof does not cover the grant or token that it accompanies,
-   or the TLS connection that carries it.  An attacker that captures an
-   access token request with a DPoP-bound grant, or a Token Exchange
-   request that proves possession of a DPoP-bound subject_token or
-   actor_token, can replay the request with its DPoP proof, over its own
-   TLS connection, within the window in which the receiving server
-   accepts the proof and, if that server rejects a reused jti value,
-   before the client's request.  At the issuing authorization server,
-   the attacker also has to satisfy any client authentication that the
-   server requires: it can replay a client secret, or a client assertion
-   that the server accepts more than once, or authenticate as its own
-   client if the server lets that client exchange the token
-   (Section 9.6).  What the attacker obtains depends on the binding of
-   what the server issues:
+   At a token endpoint, a DPoP proof does not cover the authorization
+   grant, subject_token, or actor_token that it accompanies, or the TLS
+   connection that carries it.  An attacker that captures an access
+   token request with a DPoP-bound grant, or a Token Exchange request
+   that proves possession of a DPoP-bound subject_token or actor_token,
+   can replay the request with its DPoP proof, over its own TLS
+   connection, within the window in which the receiving server accepts
+   the proof and, if that server rejects a reused jti value, before the
+   client's request.  At the issuing authorization server, the attacker
+   also has to satisfy any client authentication that the server
+   requires: it can replay a client secret, or a client assertion that
+   the server accepts more than once, or authenticate as its own client
+   if the server lets that client exchange the token (Section 9.6).
+   What the attacker obtains depends on the binding of what the server
+   issues:
 
    *  A token or grant bound to the key of the captured DPoP proof is of
       no use to the attacker, except a grant presented to a resource
