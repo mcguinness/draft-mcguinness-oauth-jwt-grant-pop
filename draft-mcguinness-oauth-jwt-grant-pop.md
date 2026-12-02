@@ -165,7 +165,7 @@ The `cnf` claim of an authorization grant that an issuing authorization server b
 
 A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.
 
-A specification that defines another confirmation method for key-bound authorization grants MUST define how the issuing authorization server establishes possession of the key or certificate, binds the grant with that method, and otherwise responds to a request for that binding ({{required-binding}}); how the client requests that binding, checks it in the response, and proves possession when it redeems the grant; and how the resource authorization server verifies that proof. {{processing}} states what else such a specification defines. {{binding-request}} and {{client-processing}} still apply, so a client requests a binding with another confirmation method without a DPoP proof and, if it requires a key-bound grant, without presenting a TLS client certificate.
+A specification that defines another confirmation method for key-bound authorization grants MUST define how the issuing authorization server establishes possession of the key or certificate, binds the grant with that method, and otherwise responds to a request for that binding ({{required-binding}}); how the client requests that binding, checks it in the response, and proves possession when it redeems the grant; and how the resource authorization server verifies that proof. {{processing}} states what else such a specification defines. {{binding-request}} still applies, so a client requests a binding with another confirmation method in a request that contains no DPoP proof.
 
 The following is an example of the claims of a DPoP-bound authorization grant:
 
@@ -369,17 +369,18 @@ Cache-Control: no-store
 
 ## Client Processing of the Response {#client-processing}
 
-Whatever the value of the `token_type` response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request, or (b) it presented a TLS client certificate and requires a key-bound grant.
+Whatever the value of the `token_type` response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request; (b) it presented a TLS client certificate, requested no binding with another confirmation method, and requires a key-bound grant; or (c) it requested a binding with another confirmation method in a request that contained no DPoP proof ({{cnf-claim}}).
 
 The client determines the binding from the `cnf` response parameter ({{cnf-param}}) and, if it can read the issued token, from the token's `cnf` claim; if neither is present, the authorization grant is not bound. A client that cannot read the token, for example because it is encrypted, relies on the `cnf` response parameter. The client compares confirmation members as described in {{cnf-comparison}}, and a confirmation member that it does not recognize does not match.
 
-A client in case (a) or case (b) MUST discard the issued token if:
+A client in case (a), (b), or (c) MUST discard the issued token if:
 
 * the `cnf` response parameter is present and is not a JSON object that contains exactly one confirmation member;
 * the `cnf` response parameter is present, the client can read the token, and the token contains no `cnf` claim;
 * the token's `cnf` claim is readable and does not contain exactly one confirmation member;
 * the client sent a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the public key of its DPoP proof;
-* the client did not send a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match its TLS client certificate; or
+* the client is in case (c), and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines;
+* the client sent neither a DPoP binding request nor a request for a binding with another confirmation method, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match its TLS client certificate; or
 * neither the `cnf` response parameter nor a readable `cnf` claim is present, and the client requires a key-bound grant.
 
 Any client that did not send a DPoP binding request but receives a `cnf` response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it MUST discard the issued token.
