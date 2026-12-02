@@ -1050,7 +1050,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 4 June 2027</td>
+<td class="center">Expires 5 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,12 +1063,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-jwt-grant-pop-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-01" class="published">1 December 2026</time>
+<time datetime="2026-12-02" class="published">2 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-04">4 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1118,7 +1118,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1533,7 +1533,7 @@ appear in all capitals, as shown here.<a href="#section-1.3-1" class="pilcrow">�
         </ul>
 <p id="section-2.1-3">The <code>cnf</code> claim of an authorization grant that an issuing authorization server binds <span class="bcp14">MUST</span> contain exactly one confirmation member: one of these, or the member of another confirmation method that a specification defines for key-bound authorization grants. Requiring exactly one member is narrower than <span><a href="https://rfc-editor.org/rfc/rfc7800#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>, which requires only that a <code>cnf</code> claim "represent only a single proof-of-possession key".<a href="#section-2.1-3" class="pilcrow">¶</a></p>
 <p id="section-2.1-4">A resource authorization server <span class="bcp14">MAY</span> also accept a <code>jwk</code> member (<span><a href="https://rfc-editor.org/rfc/rfc7800#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
-<p id="section-2.1-5">A specification that defines another confirmation method for key-bound authorization grants <span class="bcp14">MUST</span> define how the issuing authorization server establishes possession of the key or certificate and binds the grant with that method; how the client requests that binding, checks it in the response, and proves possession when it redeems the grant; and how the resource authorization server verifies that proof. <a href="#processing" class="auto internal xref">Section 5.2</a> states what else such a specification defines. <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#client-processing" class="auto internal xref">Section 3.3</a> still apply, so a client requests a binding with another confirmation method without a DPoP proof and, if it requires a key-bound grant, without presenting a TLS client certificate.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
+<p id="section-2.1-5">A specification that defines another confirmation method for key-bound authorization grants <span class="bcp14">MUST</span> define how the issuing authorization server establishes possession of the key or certificate, binds the grant with that method, and otherwise responds to a request for that binding (<a href="#required-binding" class="auto internal xref">Section 3.2.4</a>); how the client requests that binding, checks it in the response, and proves possession when it redeems the grant; and how the resource authorization server verifies that proof. <a href="#processing" class="auto internal xref">Section 5.2</a> states what else such a specification defines. <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> still applies, so a client requests a binding with another confirmation method in a request that contains no DPoP proof.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
 <p id="section-2.1-6">The following is an example of the claims of a DPoP-bound authorization grant:<a href="#section-2.1-6" class="pilcrow">¶</a></p>
 <span id="name-claims-of-a-dpop-bound-auth"></span><div id="ex-grant">
 <figure id="figure-2">
@@ -1752,7 +1752,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 <a href="#section-3.2.4" class="section-number selfRef">3.2.4. </a><a href="#name-required-binding" class="section-name selfRef">Required Binding</a>
           </h4>
 <p id="section-3.2.4-1">Binding is required if the grant's profile requires it. The issuing authorization server <span class="bcp14">MAY</span> also require binding by policy or by the client's registration. A requirement for binding ensures that an issued grant is bound, not that each authorization server in the grant's audience verifies the binding (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>).<a href="#section-3.2.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.2.4-2"><a href="#issuer-outcomes" class="auto internal xref">Table 2</a> shows the outcome of item 3 of <a href="#issuer-processing" class="auto internal xref">Section 3.2</a> for a Token Exchange request for a JWT authorization grant. A grant is issued only if the request also passes items 1 and 2, and a request with an invalid DPoP proof fails item 1. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives. The other cells summarize <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>.<a href="#section-3.2.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.2.4-2"><a href="#issuer-outcomes" class="auto internal xref">Table 2</a> shows the outcome of item 3 of <a href="#issuer-processing" class="auto internal xref">Section 3.2</a> for a Token Exchange request for a JWT authorization grant. A grant is issued only if the request also passes items 1 and 2, and a request with an invalid DPoP proof fails item 1. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives. The other cells summarize <a href="#binding-request" class="auto internal xref">Section 3.2.2</a> and <a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>. The table covers the <code>jkt</code> and <code>x5t#S256</code> confirmation methods. For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the outcome in place of the rows for a request without a DPoP proof. A request that contains a DPoP proof is a DPoP binding request, to which the first two rows apply even if it also requests a binding with another confirmation method (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>).<a href="#section-3.2.4-2" class="pilcrow">¶</a></p>
 <span id="name-outcome-of-a-request-for-a-"></span><div id="issuer-outcomes">
 <table class="center" id="table-2">
             <caption>
@@ -1855,9 +1855,9 @@ Cache-Control: no-store
         <h3 id="name-client-processing-of-the-re">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-client-processing-of-the-re" class="section-name selfRef">Client Processing of the Response</a>
         </h3>
-<p id="section-3.3-1">Whatever the value of the <code>token_type</code> response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request, or (b) it presented a TLS client certificate and requires a key-bound grant.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">Whatever the value of the <code>token_type</code> response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request; (b) it presented a TLS client certificate, requested no binding with another confirmation method, and requires a key-bound grant; or (c) it requested a binding with another confirmation method in a request that contained no DPoP proof (<a href="#cnf-claim" class="auto internal xref">Section 2.1</a>).<a href="#section-3.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.3-2">The client determines the binding from the <code>cnf</code> response parameter (<a href="#cnf-param" class="auto internal xref">Section 4</a>) and, if it can read the issued token, from the token's <code>cnf</code> claim; if neither is present, the authorization grant is not bound. A client that cannot read the token, for example because it is encrypted, relies on the <code>cnf</code> response parameter. The client compares confirmation members as described in <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>, and a confirmation member that it does not recognize does not match.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.3-3">A client in case (a) or case (b) <span class="bcp14">MUST</span> discard the issued token if:<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">A client in case (a), (b), or (c) <span class="bcp14">MUST</span> discard the issued token if:<a href="#section-3.3-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.3-4.1">
             <p id="section-3.3-4.1.1">the <code>cnf</code> response parameter is present and is not a JSON object that contains exactly one confirmation member;<a href="#section-3.3-4.1.1" class="pilcrow">¶</a></p>
@@ -1872,10 +1872,13 @@ Cache-Control: no-store
             <p id="section-3.3-4.4.1">the client sent a DPoP binding request, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the public key of its DPoP proof;<a href="#section-3.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-4.5">
-            <p id="section-3.3-4.5.1">the client did not send a DPoP binding request, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match its TLS client certificate; or<a href="#section-3.3-4.5.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-4.5.1">the client is in case (c), and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines;<a href="#section-3.3-4.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-4.6">
-            <p id="section-3.3-4.6.1">neither the <code>cnf</code> response parameter nor a readable <code>cnf</code> claim is present, and the client requires a key-bound grant.<a href="#section-3.3-4.6.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-4.6.1">the client sent neither a DPoP binding request nor a request for a binding with another confirmation method, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match its TLS client certificate; or<a href="#section-3.3-4.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.3-4.7">
+            <p id="section-3.3-4.7.1">neither the <code>cnf</code> response parameter nor a readable <code>cnf</code> claim is present, and the client requires a key-bound grant.<a href="#section-3.3-4.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.3-5">Any client that did not send a DPoP binding request but receives a <code>cnf</code> response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it <span class="bcp14">MUST</span> discard the issued token.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
@@ -2044,7 +2047,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
 <p id="section-5.2-1">A resource authorization server validates a JWT authorization grant as defined in <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, as updated by <span><a href="https://rfc-editor.org/rfc/rfc10070#section-4" class="relref">Section 4</a> of [<a href="#RFC10070" class="cite xref">RFC10070</a>]</span>, and as the profile of the grant defines.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <p id="section-5.2-2">When the profile of a grant defines a <code>typ</code> value, a resource authorization server <span class="bcp14">SHOULD</span> reject, with the <code>invalid_grant</code> error code, a grant that does not carry it, and <span class="bcp14">MUST</span> do so when the profile states that its validation rules rely on that value to distinguish its grants from other kinds of JWTs (item 1 of <a href="#profiles" class="auto internal xref">Section 8</a>, <a href="#cross-jwt" class="auto internal xref">Section 9.3</a>).<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 <p id="section-5.2-3">A resource authorization server <span class="bcp14">MUST</span> reject, with the <code>invalid_grant</code> error code, a JWT presented as an authorization grant whose <code>typ</code> value is <code>at+jwt</code> or <code>application/at+jwt</code>, which identify a JWT access token (<span><a href="https://rfc-editor.org/rfc/rfc9068#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>).<a href="#section-5.2-3" class="pilcrow">¶</a></p>
-<p id="section-5.2-4">For both <code>typ</code> checks, the resource authorization server compares the <code>typ</code> value as a media type, case-insensitively and as if <code>application/</code> were prepended to a value that contains no <code>/</code> (<span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.9" class="relref">Section 4.1.9</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>), and, for a Nested JWT, uses the <code>typ</code> value of the inner JWT (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>).<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">For both <code>typ</code> checks, the resource authorization server compares <code>typ</code> values as <span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.9" class="relref">Section 4.1.9</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span> describes and, for a Nested JWT, uses the <code>typ</code> value of the inner JWT (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>).<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <p id="section-5.2-5">If the profile of the authorization grant requires binding and the grant has no <code>cnf</code> claim, the resource authorization server <span class="bcp14">MUST</span> reject the request with the <code>invalid_grant</code> error code.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <p id="section-5.2-6">If the grant contains a <code>cnf</code> claim, a resource authorization server that supports this specification <span class="bcp14">MUST</span> also ensure the following, whichever grant type the request uses, and <span class="bcp14">MUST</span> otherwise reject the request with the indicated error code (<a href="#errors" class="auto internal xref">Section 6</a>):<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.2-7">
