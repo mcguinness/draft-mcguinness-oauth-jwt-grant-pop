@@ -101,7 +101,7 @@ In the following figure, a client obtains an authorization grant bound to its DP
 ~~~
 {: title="Issuing and Redeeming a DPoP-Bound Authorization Grant"}
 
-The client sends a separate DPoP proof, signed with K, to each authorization server ({{te-request}}), and checks the binding that the issuing authorization server returns ({{client-processing}}). Step (3) uses the `jwt-pop` grant type ({{jwt-pop}}). With mutual TLS, the client's TLS client certificate takes the place of K: the client proves possession in the TLS handshake instead of with a DPoP proof.
+The client sends a separate DPoP proof, signed with K, to each authorization server ({{te-request}}). The `cnf` response parameter in step (2) tells the client which proof to present, even when the grant is encrypted, and lets it check the binding ({{client-processing}}). At redemption, the resource authorization server checks that proof against the `cnf` claim inside the grant ({{processing}}). Step (3) uses the `jwt-pop` grant type ({{jwt-pop}}). With mutual TLS, the client's TLS client certificate takes the place of K: the client proves possession in the TLS handshake instead of with a DPoP proof.
 
 This specification involves three separate bindings: that of a `subject_token` or `actor_token` presented to the issuing authorization server ({{bound-subject}}); that of the authorization grant ({{processing}}); and that of the access and refresh tokens that the resource authorization server issues ({{token-response}}, {{refresh}}). Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
 
