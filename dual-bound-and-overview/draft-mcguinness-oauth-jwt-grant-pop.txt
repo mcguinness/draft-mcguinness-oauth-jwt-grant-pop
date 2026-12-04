@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         2 December 2026
-Expires: 5 June 2027
+Intended status: Standards Track                         4 December 2026
+Expires: 7 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -58,7 +58,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 5 June 2027.
+   This Internet-Draft will expire on 7 June 2027.
 
 Copyright Notice
 
@@ -456,6 +456,17 @@ Table of Contents
       key as each DPoP-bound subject_token or actor_token whose
       possession the request proves.
 
+   A refresh token that is bound to both a DPoP key and a certificate
+   requires both proofs (Section 3.2.1).  A client that presents its own
+   refresh token as a subject_token or actor_token and does not know the
+   token's binding presents each proof of possession that it presented
+   when it obtained the refresh token: a DPoP proof signed with the same
+   key, a mutual-TLS connection that uses the same certificate, or both,
+   because the response does not always show the binding
+   (Section 5.4.2).  A request that contains a DPoP proof is a DPoP
+   binding request, so a key-bound grant issued in response is bound to
+   that key (Section 3.2.2).
+
    No request parameter lets a client require a key-bound authorization
    grant for an individual request.  A client that always needs one can
    request a grant whose profile requires binding, or arrange for its
@@ -579,12 +590,13 @@ Table of Contents
    absence of application-specific requirements.  Possession of such a
    token is proven only if its cnf claim or value is a JSON object that
    contains exactly one confirmation member, and the request proves
-   possession of the key or certificate that the member identifies.  The
-   one exception is a refresh token that the issuing authorization
-   server's own records, and not a cnf claim in the token, bind to both
-   a DPoP key and a certificate (Section 5.4.1): possession of it is
-   proven only if the request proves possession of both.  Otherwise, the
-   token fails item 2 unless the requesting client is exempt.
+   possession of the key or certificate that the member identifies.  For
+   a refresh token that the issuing authorization server's own records
+   bind to both a DPoP key and a certificate (Section 5.4.1), that
+   condition applies only to a cnf claim in the token, and possession is
+   proven only if the request also proves possession of both.  If
+   possession is not proven, the token fails item 2 unless the
+   requesting client is exempt.
 
 3.2.2.  DPoP Binding
 
