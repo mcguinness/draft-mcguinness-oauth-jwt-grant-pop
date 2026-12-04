@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         2 December 2026
-Expires: 5 June 2027
+Intended status: Standards Track                         4 December 2026
+Expires: 7 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -58,7 +58,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 5 June 2027.
+   This Internet-Draft will expire on 7 June 2027.
 
 Copyright Notice
 
@@ -185,11 +185,15 @@ Table of Contents
       Figure 1: Issuing and Redeeming a DPoP-Bound Authorization Grant
 
    The client sends a separate DPoP proof, signed with K, to each
-   authorization server (Section 3.1), and checks the binding that the
-   issuing authorization server returns (Section 3.3).  Step (3) uses
-   the jwt-pop grant type (Section 5.1.1).  With mutual TLS, the
-   client's TLS client certificate takes the place of K: the client
-   proves possession in the TLS handshake instead of with a DPoP proof.
+   authorization server (Section 3.1).  The cnf response parameter in
+   step (2) tells the client which proof to present, even when the grant
+   is encrypted, and lets it check the binding (Section 3.3).  At
+   redemption, the resource authorization server checks that proof
+   against the cnf claim inside the grant (Section 5.2).  Step (3) uses
+   the jwt-pop grant type (Section 5.1.1).  For a certificate-bound
+   grant, the client proves possession in the TLS handshake.  Presenting
+   a certificate at issuance does not request certificate binding
+   (Section 3.2.3).
 
    This specification involves three separate bindings: that of a
    subject_token or actor_token presented to the issuing authorization
@@ -452,6 +456,15 @@ Table of Contents
       key as each DPoP-bound subject_token or actor_token whose
       possession the request proves.
 
+   Unless the requesting client is exempt, exchanging a refresh token
+   bound to both a DPoP key and a certificate requires both proofs
+   (Section 3.2.1).  A client that presents its own refresh token as a
+   subject_token or actor_token and does not know the token's binding
+   presents each proof of possession that it presented when it obtained
+   the refresh token: a DPoP proof signed with the same key, a mutual-
+   TLS connection that uses the same certificate, or both, because the
+   response does not always show the binding (Section 5.4.2).
+
    No request parameter lets a client require a key-bound authorization
    grant for an individual request.  A client that always needs one can
    request a grant whose profile requires binding, or arrange for its
@@ -575,9 +588,13 @@ Table of Contents
    absence of application-specific requirements.  Possession of such a
    token is proven only if its cnf claim or value is a JSON object that
    contains exactly one confirmation member, and the request proves
-   possession of the key or certificate that the member identifies.
-   Otherwise, the token fails item 2 unless the requesting client is
-   exempt.
+   possession of the key or certificate that the member identifies.  For
+   a refresh token that the issuing authorization server's own records
+   bind to both a DPoP key and a certificate (Section 5.4.1), that
+   condition applies only to a cnf claim in the token, and possession is
+   proven only if the request also proves possession of both.  If
+   possession is not proven, the token fails item 2 unless the
+   requesting client is exempt.
 
 3.2.2.  DPoP Binding
 
@@ -1165,7 +1182,10 @@ Table of Contents
    client; the replacement for a refresh token bound to a key or
    certificate is bound as Section 5.4.1 describes.  A refresh token's
    association with the authenticated client (Section 6 of [RFC6749])
-   never qualifies it for the exception.
+   never qualifies it for the exception.  A refresh token bound only to
+   the client remains usable after certificate renewal if the
+   replacement certificate authenticates the same client (Section 2 of
+   [RFC8705]).
 
    A binding to a key or certificate is in addition to the binding to
    the client that Section 10.4 of [RFC6749] requires.  The requirement

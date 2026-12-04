@@ -20,17 +20,17 @@
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-mcguinness-oauth-jwt-grant-pop.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1050,7 +1050,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 5 June 2027</td>
+<td class="center">Expires 7 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,12 +1063,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-jwt-grant-pop-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-02" class="published">2 December 2026</time>
+<time datetime="2026-12-04" class="published">4 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-07">7 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1118,7 +1118,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 7 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1382,7 +1382,7 @@ svg {
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
 <a href="#name-issuing-and-redeeming-a-dpo" class="selfRef">Issuing and Redeeming a DPoP-Bound Authorization Grant</a>
           </figcaption></figure>
-<p id="section-1.1-3">The client sends a separate DPoP proof, signed with K, to each authorization server (<a href="#te-request" class="auto internal xref">Section 3.1</a>), and checks the binding that the issuing authorization server returns (<a href="#client-processing" class="auto internal xref">Section 3.3</a>). Step (3) uses the <code>jwt-pop</code> grant type (<a href="#jwt-pop" class="auto internal xref">Section 5.1.1</a>). With mutual TLS, the client's TLS client certificate takes the place of K: the client proves possession in the TLS handshake instead of with a DPoP proof.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-3">The client sends a separate DPoP proof, signed with K, to each authorization server (<a href="#te-request" class="auto internal xref">Section 3.1</a>). The <code>cnf</code> response parameter in step (2) tells the client which proof to present, even when the grant is encrypted, and lets it check the binding (<a href="#client-processing" class="auto internal xref">Section 3.3</a>). At redemption, the resource authorization server checks that proof against the <code>cnf</code> claim inside the grant (<a href="#processing" class="auto internal xref">Section 5.2</a>). Step (3) uses the <code>jwt-pop</code> grant type (<a href="#jwt-pop" class="auto internal xref">Section 5.1.1</a>). For a certificate-bound grant, the client proves possession in the TLS handshake. Presenting a certificate at issuance does not request certificate binding (<a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>).<a href="#section-1.1-3" class="pilcrow">¶</a></p>
 <p id="section-1.1-4">This specification involves three separate bindings: that of a <code>subject_token</code> or <code>actor_token</code> presented to the issuing authorization server (<a href="#bound-subject" class="auto internal xref">Section 3.2.1</a>); that of the authorization grant (<a href="#processing" class="auto internal xref">Section 5.2</a>); and that of the access and refresh tokens that the resource authorization server issues (<a href="#token-response" class="auto internal xref">Section 5.3</a>, <a href="#refresh" class="auto internal xref">Section 5.4</a>). Proof of possession shows that the presenter holds a key or certificate, not which client it is (<a href="#pop-identity" class="auto internal xref">Section 9.6</a>).<a href="#section-1.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1635,11 +1635,12 @@ appear in all capitals, as shown here.<a href="#section-1.3-1" class="pilcrow">�
             <p id="section-3.1-5.2.1">An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>). A key-bound grant therefore has the same key as each DPoP-bound <code>subject_token</code> or <code>actor_token</code> whose possession the request proves.<a href="#section-3.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-6">No request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding (<a href="#required-binding" class="auto internal xref">Section 3.2.4</a>); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response (<a href="#client-processing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.1-6" class="pilcrow">¶</a></p>
-<p id="section-3.1-7">The following is an example of a DPoP binding request for an authorization grant whose audience is the resource authorization server <code>https://as.example/</code>, from a client that authenticates with a client secret:<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<p id="section-3.1-6">Unless the requesting client is exempt, exchanging a refresh token bound to both a DPoP key and a certificate requires both proofs (<a href="#bound-subject" class="auto internal xref">Section 3.2.1</a>). A client that presents its own refresh token as a <code>subject_token</code> or <code>actor_token</code> and does not know the token's binding presents each proof of possession that it presented when it obtained the refresh token: a DPoP proof signed with the same key, a mutual-TLS connection that uses the same certificate, or both, because the response does not always show the binding (<a href="#refresh-proofs" class="auto internal xref">Section 5.4.2</a>).<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+<p id="section-3.1-7">No request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding (<a href="#required-binding" class="auto internal xref">Section 3.2.4</a>); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response (<a href="#client-processing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<p id="section-3.1-8">The following is an example of a DPoP binding request for an authorization grant whose audience is the resource authorization server <code>https://as.example/</code>, from a client that authenticates with a client secret:<a href="#section-3.1-8" class="pilcrow">¶</a></p>
 <span id="name-token-exchange-request-with"></span><div id="ex-binding-request">
 <figure id="figure-5">
-          <div class="lang-http-message sourcecode" id="section-3.1-8.1">
+          <div class="lang-http-message sourcecode" id="section-3.1-9.1">
 <pre>
 POST /token HTTP/1.1
 Host: issuer.example
@@ -1658,9 +1659,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 <a href="#name-token-exchange-request-with" class="selfRef">Token Exchange Request with a DPoP Proof</a>
           </figcaption></figure>
 </div>
-<p id="section-3.1-9">The DPoP proof in that request carries the example public key (<a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>) in its <code>jwk</code> JOSE Header Parameter. Its decoded claims are:<a href="#section-3.1-9" class="pilcrow">¶</a></p>
+<p id="section-3.1-10">The DPoP proof in that request carries the example public key (<a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>) in its <code>jwk</code> JOSE Header Parameter. Its decoded claims are:<a href="#section-3.1-10" class="pilcrow">¶</a></p>
 <span id="name-dpop-proof-claims-for-the-i"></span><figure id="figure-6">
-          <div class="lang-json sourcecode" id="section-3.1-10.1">
+          <div class="lang-json sourcecode" id="section-3.1-11.1">
 <pre>
 {
   "jti": "e1j3V_bKic8-LAEB",
@@ -1713,7 +1714,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </li>
           </ul>
 <p id="section-3.2.1-3">The issuing authorization server establishes the second condition from the token's <code>aud</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>), for example by associating the requesting client's registration with a resource identifier that the claim contains, and the third from the token's claims, such as <code>client_id</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>); for either, it can instead use its own records of the token. If it cannot establish them, the requesting client is not exempt.<a href="#section-3.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.2.1-4">The issuing authorization server <span class="bcp14">MUST</span> treat a <code>subject_token</code> or <code>actor_token</code> as bound if the token contains a <code>cnf</code> claim, or if the issuing authorization server's validation of the token, including its own records of the token, yields a <code>cnf</code> value, whatever that claim or value contains. The issuing authorization server does not ignore a confirmation member that it does not recognize; the default in <span><a href="https://rfc-editor.org/rfc/rfc7800#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> that it ignore one applies only in the absence of application-specific requirements. Possession of such a token is proven only if its <code>cnf</code> claim or value is a JSON object that contains exactly one confirmation member, and the request proves possession of the key or certificate that the member identifies. Otherwise, the token fails item 2 unless the requesting client is exempt.<a href="#section-3.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-4">The issuing authorization server <span class="bcp14">MUST</span> treat a <code>subject_token</code> or <code>actor_token</code> as bound if the token contains a <code>cnf</code> claim, or if the issuing authorization server's validation of the token, including its own records of the token, yields a <code>cnf</code> value, whatever that claim or value contains. The issuing authorization server does not ignore a confirmation member that it does not recognize; the default in <span><a href="https://rfc-editor.org/rfc/rfc7800#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> that it ignore one applies only in the absence of application-specific requirements. Possession of such a token is proven only if its <code>cnf</code> claim or value is a JSON object that contains exactly one confirmation member, and the request proves possession of the key or certificate that the member identifies. For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate (<a href="#refresh-processing" class="auto internal xref">Section 5.4.1</a>), that condition applies only to a <code>cnf</code> claim in the token, and possession is proven only if the request also proves possession of both. If possession is not proven, the token fails item 2 unless the requesting client is exempt.<a href="#section-3.2.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="binding-request">
@@ -2177,7 +2178,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
             <p id="section-5.4-2.2.1">the resource authorization server verifies that the grant identifies the authenticated client, in a claim that the profile of the grant defines.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.4-3">The resource authorization server decides on this exception when the client redeems the grant, never at a later refresh. The replacement for a refresh token bound only to the client is bound only to that client; the replacement for a refresh token bound to a key or certificate is bound as <a href="#refresh-processing" class="auto internal xref">Section 5.4.1</a> describes. A refresh token's association with the authenticated client (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-6" class="relref">Section 6</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) never qualifies it for the exception.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">The resource authorization server decides on this exception when the client redeems the grant, never at a later refresh. The replacement for a refresh token bound only to the client is bound only to that client; the replacement for a refresh token bound to a key or certificate is bound as <a href="#refresh-processing" class="auto internal xref">Section 5.4.1</a> describes. A refresh token's association with the authenticated client (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-6" class="relref">Section 6</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) never qualifies it for the exception. A refresh token bound only to the client remains usable after certificate renewal if the replacement certificate authenticates the same client (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-2" class="relref">Section 2</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">A binding to a key or certificate is in addition to the binding to the client that <span><a href="https://rfc-editor.org/rfc/rfc6749#section-10.4" class="relref">Section 10.4</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires. The requirement to bind the refresh token to a key or certificate is stricter than <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, under which a refresh token issued to a confidential client is not bound to the DPoP key, and than the recommendation in <span><a href="https://rfc-editor.org/rfc/rfc8705#section-4" class="relref">Section 4</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>; <a href="#proof-replay" class="auto internal xref">Section 9.4</a> gives the reason.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <div id="refresh-processing">
 <section id="section-5.4.1">
