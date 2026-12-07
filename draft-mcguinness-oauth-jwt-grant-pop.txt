@@ -184,16 +184,14 @@ Table of Contents
 
       Figure 1: Issuing and Redeeming a DPoP-Bound Authorization Grant
 
-   The client sends a separate DPoP proof, signed with K, to each
-   authorization server (Section 3.1).  The cnf response parameter in
-   step (2) tells the client which proof to present, even when the grant
-   is encrypted, and lets it check the binding (Section 3.3).  At
-   redemption, the resource authorization server checks that proof
-   against the cnf claim inside the grant (Section 5.2).  Step (3) uses
-   the jwt-pop grant type (Section 5.1.1).  For a certificate-bound
-   grant, the client proves possession in the TLS handshake.  Presenting
-   a certificate at issuance does not request certificate binding
-   (Section 3.2.3).
+   The client sends a separate DPoP proof to each authorization server,
+   because a DPoP proof identifies the endpoint that receives it
+   (Section 3.1).  The cnf response parameter in step (2) identifies K
+   outside the grant, so that the client knows which proof to present
+   and can check the binding even when the grant is encrypted
+   (Section 3.3).  For a certificate-bound grant, the client proves
+   possession in the TLS handshake; presenting a certificate at issuance
+   does not request certificate binding (Section 3.2.3).
 
    This specification involves three separate bindings: that of a
    subject_token or actor_token presented to the issuing authorization
@@ -437,11 +435,10 @@ Table of Contents
    issuing authorization server binds a grant to that certificate only
    as Section 3.2.3 describes.
 
-   If the subject_token or actor_token is bound to a key or certificate,
-   the client MUST prove possession of that same key or certificate in
-   the request, with a DPoP proof signed with the key or over a mutual-
-   TLS connection that uses the certificate, unless the client is exempt
-   (Section 3.2.1).  Two consequences follow:
+   Unless the client is exempt, it MUST prove possession in the request
+   of the key or certificate to which each bound subject_token or
+   actor_token is bound, as Section 3.2.1 describes.  Two consequences
+   follow:
 
    *  A request carries at most one DPoP proof (Section 4.3 of
       [RFC9449]).  A request whose subject_token and actor_token are
@@ -459,10 +456,14 @@ Table of Contents
    bound to both a DPoP key and a certificate requires both proofs
    (Section 3.2.1).  A client that presents its own refresh token as a
    subject_token or actor_token and does not know the token's binding
-   presents each proof of possession that it presented when it obtained
-   the refresh token: a DPoP proof signed with the same key, a mutual-
-   TLS connection that uses the same certificate, or both, because the
-   response does not always show the binding (Section 5.4.2).
+   presents each DPoP or mutual-TLS proof of possession that it
+   presented when it obtained the refresh token: a DPoP proof signed
+   with the same key, a mutual-TLS connection that uses the same
+   certificate, or both, because the response does not always show the
+   binding (Section 5.4.2).  If it proved possession with another
+   confirmation method when it obtained the refresh token, it follows
+   the Token Exchange procedure of the specification that defines that
+   method (Section 3.2.1).
 
    No request parameter lets a client require a key-bound authorization
    grant for an individual request.  A client that always needs one can
@@ -558,9 +559,13 @@ Table of Contents
    is bound to a key or certificate, such as a refresh token issued to a
    public client (Section 5 of [RFC9449]).  A request proves possession
    of that key or certificate with a DPoP proof signed with the key, or
-   over a mutual-TLS connection that uses the certificate.  A requesting
-   client, such as a resource server that exchanges an access token it
-   received (Section 2.3 of [RFC8693]), is exempt if all of the
+   over a mutual-TLS connection that uses the certificate.  For a token
+   whose confirmation member is not jkt, jwk, or x5t#S256, a request
+   proves possession only as the specification that defines that member
+   describes for a Token Exchange request; if that specification
+   describes no such proof, the request does not prove possession.  A
+   requesting client, such as a resource server that exchanges an access
+   token it received (Section 2.3 of [RFC8693]), is exempt if all of the
    following hold:
 
    *  it authenticates;
@@ -655,21 +660,18 @@ Table of Contents
    issued grant is bound, not that each authorization server in the
    grant's audience verifies the binding (Section 9.1).
 
-   Table 2 shows the outcome of item 3 of Section 3.2 for a Token
-   Exchange request for a JWT authorization grant.  A grant is issued
-   only if the request also passes items 1 and 2, and a request with an
-   invalid DPoP proof fails item 1.  In the table, "permitted" means a
-   permitted confirmation method for the grant.  If the issuing
-   authorization server does not apply a required binding, it rejects
-   the request with the error code that the table gives.  The other
-   cells summarize Section 3.2.2 and Section 3.2.3.  The table covers
-   the jkt and x5t#S256 confirmation methods.  For a request that
-   contains no DPoP proof and requests a binding with another
-   confirmation method, the specification that defines that method gives
-   the outcome in place of the rows for a request without a DPoP proof.
-   A request that contains a DPoP proof is a DPoP binding request, to
-   which the first two rows apply even if it also requests a binding
-   with another confirmation method (Section 3.2.2).
+   Table 2 shows the outcome of item 3 of Section 3.2, for the jkt and
+   x5t#S256 confirmation methods, when a Token Exchange request for a
+   JWT authorization grant passes items 1 and 2.  In the table,
+   "permitted" means a permitted confirmation method for the grant.  If
+   the issuing authorization server does not apply a required binding,
+   it rejects the request with the error code that the table gives.  The
+   other cells summarize Section 3.2.2 and Section 3.2.3.  The first two
+   rows apply to a DPoP binding request even if it also requests a
+   binding with another confirmation method (Section 3.2.2).  For a
+   request that contains no DPoP proof and requests a binding with
+   another confirmation method, the specification that defines that
+   method gives the outcome.
 
    +=============+====================+================================+
    | Request     | Binding not        | Binding required               |
@@ -793,6 +795,12 @@ Table of Contents
    as described in Section 2.2, and a confirmation member that it does
    not recognize does not match.
 
+   Whatever the value of the token_type response parameter, any client
+   that will present the issued token as a JWT authorization grant and
+   requires a key-bound grant MUST discard the issued token if neither
+   the cnf response parameter nor a readable cnf claim is present,
+   whether or not the client is in case (a), (b), or (c).
+
    A client in case (a), (b), or (c) MUST discard the issued token if:
 
    *  the cnf response parameter is present and is not a JSON object
@@ -811,15 +819,12 @@ Table of Contents
    *  the client is in case (c), and a confirmation member of the cnf
       response parameter or of a readable cnf claim does not match the
       key or certificate for which it requested the binding, as the
-      specification that defines that method determines;
+      specification that defines that method determines; or
 
    *  the client sent neither a DPoP binding request nor a request for a
       binding with another confirmation method, and a confirmation
       member of the cnf response parameter or of a readable cnf claim
-      does not match its TLS client certificate; or
-
-   *  neither the cnf response parameter nor a readable cnf claim is
-      present, and the client requires a key-bound grant.
+      does not match its TLS client certificate.
 
    Any client that did not send a DPoP binding request but receives a
    cnf response parameter MUST discard the issued token if the list
@@ -1081,7 +1086,10 @@ Table of Contents
    can be bound, in place of Table 3, and, if it permits a refresh token
    to be bound to its method, how the client proves possession when it
    presents that refresh token, how the server verifies it, and the
-   error codes (Section 5.4.1).
+   error codes (Section 5.4.1).  Such a specification can also define
+   how a client proves possession of a token bound to its method when it
+   presents that token as a subject_token or actor_token
+   (Section 3.2.1).
 
    If several checks fail, Section 6 determines which error to return.
 
@@ -1259,21 +1267,21 @@ Table of Contents
    bind an access token that it issues in response only to the
    certificate with which the client authenticates in that request or to
    the key of a valid DPoP proof in that request (Section 3 of
-   [RFC8705], Section 5 of [RFC9449]).  An attacker that replays a
-   captured request cannot authenticate as the client using mutual TLS
-   (Section 9.4), and a client that renews its certificate can still
-   obtain bound access tokens.
+   [RFC8705], Section 5 of [RFC9449]).
 
 5.4.2.  Proofs in a Refresh Request
 
    The client presents a refresh token issued for a key-bound
-   authorization grant with each proof of possession that it presented
-   when it obtained the refresh token: a DPoP proof for the same key, a
-   mutual-TLS connection that uses the same certificate, or both.  It
-   does so because the response does not always show the binding: a
-   resource authorization server can bind to the certificate although
-   the request contained a DPoP proof, and return a token_type of
-   Bearer.
+   authorization grant with each DPoP or mutual-TLS proof of possession
+   that it presented when it obtained the refresh token: a DPoP proof
+   for the same key, a mutual-TLS connection that uses the same
+   certificate, or both.  It does so because the response does not
+   always show the binding: a resource authorization server can bind to
+   the certificate although the request contained a DPoP proof, and
+   return a token_type of Bearer.  If the client proved possession with
+   another confirmation method when it obtained the refresh token, it
+   follows that method's procedure for presenting the token in a refresh
+   request (Section 5.2).
 
    A client that knows the binding of the refresh token, because the
    profile of the grant or an arrangement with the resource
@@ -2114,10 +2122,10 @@ A.1.  Identity Assertion JWT Authorization Grant
        be used, and neither method, nor the jwt-pop grant type, is
        mandatory to implement.  A Resource Authorization Server verifies
        each method that it lists in its jwt_grant_cnf_methods_supported
-       metadata parameter (Section 7.1).  A DPoP-bound grant is
-       presented with the jwt-dpop grant type (Section 4.4 of [ID-JAG],
-       Section 5.1.2), which this profile requires in place of the
-       default preference for jwt-pop (Section 5.1).
+       metadata parameter (Section 7.1).  This profile requires jwt-dpop
+       (Section 5.1.2) for a DPoP-bound grant and jwt-bearer for a
+       certificate-bound grant (Section 4.4 of [ID-JAG]), in place of
+       the default preference for jwt-pop (Section 5.1).
 
    3.  Binding policy: optional.  With a valid DPoP proof, the IdP
        Authorization Server binds the grant to the DPoP key, unless its
@@ -2164,7 +2172,10 @@ A.2.  Conflicts
       in its authorization_grant_profiles_supported client metadata
       value to include jwt-bearer in its grant_types client metadata
       value, which prevents a Resource Authorization Server from
-      limiting that client to key-bound grants (Section 7.2).
+      expressing a key-bound-only restriction through that client's
+      grant_types registration (Section 7.2).  A client that redeems a
+      certificate-bound ID-JAG also needs jwt-bearer in that
+      registration under Section 4.4 of [ID-JAG].
 
    *  Key in a requested_cnf claim.  [ID-CHAINING] defines no profile of
       this specification, so the defaults in Section 8 apply.  The
