@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         4 December 2026
-Expires: 7 June 2027
+Intended status: Standards Track                         7 December 2026
+Expires: 10 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -58,7 +58,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -419,8 +419,8 @@ Table of Contents
    A client requests a DPoP-bound authorization grant by including a
    DPoP proof (Section 4 of [RFC9449]) in the DPoP HTTP header field of
    a Token Exchange request, as it would for a DPoP-bound access token.
-   Such a request is a DPoP binding request.  The client signs the DPoP
-   proof with the key that it will use to redeem the grant.
+   The client signs the DPoP proof with the key that it will use to
+   redeem the grant.
 
    The client sends a separate DPoP proof to each authorization server,
    signed with the same key, because the htu claim of a DPoP proof
@@ -592,9 +592,7 @@ Table of Contents
    a refresh token that the issuing authorization server's own records
    bind to both a DPoP key and a certificate (Section 5.4.1), that
    condition applies only to a cnf claim in the token, and possession is
-   proven only if the request also proves possession of both.  If
-   possession is not proven, the token fails item 2 unless the
-   requesting client is exempt.
+   proven only if the request also proves possession of both.
 
 3.2.2.  DPoP Binding
 
@@ -783,10 +781,9 @@ Table of Contents
    The client determines the binding from the cnf response parameter
    (Section 4) and, if it can read the issued token, from the token's
    cnf claim; if neither is present, the authorization grant is not
-   bound.  A client that cannot read the token, for example because it
-   is encrypted, relies on the cnf response parameter.  The client
-   compares confirmation members as described in Section 2.2, and a
-   confirmation member that it does not recognize does not match.
+   bound.  The client compares confirmation members as described in
+   Section 2.2, and a confirmation member that it does not recognize
+   does not match.
 
    A client in case (a), (b), or (c) MUST discard the issued token if:
 
@@ -1049,11 +1046,10 @@ Table of Contents
           equals the x5t#S256 value (Section 3.1 of [RFC8705]);
           otherwise, invalid_grant.
 
-   Items 2 and 3 apply to the jkt, jwk, and x5t#S256 members.  For
-   another confirmation method, the resource authorization server MUST
-   verify possession as the specification that defines it describes, and
-   MUST otherwise reject the request with the error code that
-   specification gives or, if it gives none, invalid_grant.  A
+   For another confirmation method, the resource authorization server
+   MUST verify possession as the specification that defines it
+   describes, and MUST otherwise reject the request with the error code
+   that specification gives or, if it gives none, invalid_grant.  A
    specification that defines another confirmation method MUST also
    define the key or certificate to which tokens issued for such a grant
    can be bound, in place of Table 3, and, if it permits a refresh token
@@ -1156,10 +1152,6 @@ Table of Contents
 
         Table 3: Permitted Binding of Tokens Issued for a Key-Bound
                             Authorization Grant
-
-   Table 3 lists the key or certificate to which an issued token can be
-   bound, not whether the token is bound: the access token can be
-   unbound, and Section 5.4 determines whether a refresh token is bound.
 
 5.4.  Refresh Tokens
 
@@ -1306,23 +1298,14 @@ Table of Contents
    *  the request passes every check of Section 5.2 and of its grant
       type.
 
-   A request that fails a check of Section 5.2 or of its grant type is
-   rejected with the error code that the check names (Section 6); for a
-   JWT that is not valid, Section 3.1 of [RFC7523] requires
-   invalid_grant.
-
 6.  Error Responses
 
    An authorization server returns the error specified by the failed
-   check, as defined in Section 5.2 of [RFC6749].  The HTTP status is
-   400 (Bad Request), except where that section permits or requires 401
-   (Unauthorized) for invalid_client.
+   check, as defined in Section 5.2 of [RFC6749].
 
    At either authorization server, if a DPoP proof in the request
    requires a nonce challenge under Section 8 of [RFC9449], the server
-   MUST use the use_dpop_nonce error code for that failure.  This also
-   applies when the proof is needed to verify a key-bound grant or a
-   bound subject_token or actor_token.
+   MUST use the use_dpop_nonce error code for that failure.
 
    When two or more of the errors listed below apply, the authorization
    server MUST return the first applicable error in the order shown.
@@ -2124,8 +2107,7 @@ A.2.  Conflicts
       access token in Appendix B.3 of [ID-CHAINING] is bound to a key
       that the grant conveys in a requested_cnf claim, a binding that
       Table 3 does not permit when the grant's cnf claim identifies a
-      different key.  Item 2 of Appendix B asks whether a profile should
-      be able to permit that binding.
+      different key.
 
 Appendix B.  Open Issues
 
