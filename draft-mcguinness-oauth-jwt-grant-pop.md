@@ -535,8 +535,6 @@ When the authorization grant is key-bound, the resource authorization server SHO
 | `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client, the key of the DPoP proof, with or without the certificate ({{Section 5 of RFC9449}}) |
 {: #binding-outcomes title="Permitted Binding of Tokens Issued for a Key-Bound Authorization Grant"}
 
-{{binding-outcomes}} lists the key or certificate to which an issued token can be bound, not whether the token is bound: the access token can be unbound, and {{refresh}} determines whether a refresh token is bound.
-
 ## Refresh Tokens {#refresh}
 
 If the resource authorization server issues a refresh token for a key-bound authorization grant, it MUST bind the refresh token as described in {{token-response}}, whether or not the client authenticates, with one exception. It MAY instead bind the refresh token only to the client if:
