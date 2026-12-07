@@ -2308,8 +2308,7 @@ Cache-Control: no-store
         <dd class="break"></dd>
 </dl>
 <p id="section-7.1-3">A resource authorization server that supports the <code>jwt-pop</code> grant type <span class="bcp14">SHOULD</span> include it in the <code>grant_types_supported</code> metadata parameter. The <code>jwt-pop</code> value alone indicates no confirmation method.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">A client or an issuing authorization server can use the <code>jwt_grant_cnf_methods_supported</code> metadata parameter to learn which confirmation methods a resource authorization server verifies, for example to choose a confirmation method, to confirm that a binding will be enforced (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>), or to decline a method that the server does not verify (<a href="#issuer-processing" class="auto internal xref">Section 3.2</a>). A client that chooses a confirmation method retrieves the metadata of the authorization server to which it presents the authorization grant.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5"><a href="#metadata-evidence" class="auto internal xref">Table 4</a> shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>; for metadata retrieved for each <code>aud</code> value of a grant, <a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a> gives the issuer identifier and an additional check.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<p id="section-7.1-4"><a href="#metadata-evidence" class="auto internal xref">Table 4</a> shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>; <a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a> describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each <code>aud</code> value of a grant. Whatever the table gives, validated metadata whose <code>grant_types_supported</code> parameter contains <code>jwt-dpop</code> is evidence that the resource authorization server verifies the <code>jkt</code> confirmation method (<a href="#legacy-jwt-dpop" class="auto internal xref">Section 5.1.2</a>).<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <span id="name-metadata-as-evidence-of-a-c"></span><div id="metadata-evidence">
 <table class="center" id="table-4">
           <caption>
@@ -2328,25 +2327,21 @@ Cache-Control: no-store
               <td class="text-left" rowspan="1" colspan="1">That the resource authorization server verifies the method</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Validated metadata whose <code>grant_types_supported</code> parameter contains <code>jwt-dpop</code>, when the method is <code>jkt</code> (<a href="#legacy-jwt-dpop" class="auto internal xref">Section 5.1.2</a>)</td>
-              <td class="text-left" rowspan="1" colspan="1">That the resource authorization server verifies the method, even if <code>jwt_grant_cnf_methods_supported</code> omits it</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Validated metadata whose <code>jwt_grant_cnf_methods_supported</code> parameter omits the method, except as in the preceding row</td>
+              <td class="text-left" rowspan="1" colspan="1">Validated metadata whose <code>jwt_grant_cnf_methods_supported</code> parameter omits the method</td>
               <td class="text-left" rowspan="1" colspan="1">That the resource authorization server does not verify the method</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Validated metadata without <code>jwt_grant_cnf_methods_supported</code>, except as in the second row, or metadata that cannot be retrieved or validated</td>
+              <td class="text-left" rowspan="1" colspan="1">Validated metadata without <code>jwt_grant_cnf_methods_supported</code>, or metadata that cannot be retrieved or validated</td>
               <td class="text-left" rowspan="1" colspan="1">None</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-7.1-7">Where metadata is not evidence that the resource authorization server verifies a confirmation method (the last two rows), configuration or an established trust relationship can still provide that evidence.<a href="#section-7.1-7" class="pilcrow">¶</a></p>
-<p id="section-7.1-8">The <code>dpop_signing_alg_values_supported</code> (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) and <code>tls_client_certificate_bound_access_tokens</code> (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>) metadata parameters do not indicate that an authorization server verifies key-bound authorization grants.<a href="#section-7.1-8" class="pilcrow">¶</a></p>
-<p id="section-7.1-9">The following is an example of the metadata of a resource authorization server at <code>https://as.example/</code> that verifies the <code>jkt</code> and <code>x5t#S256</code> confirmation methods:<a href="#section-7.1-9" class="pilcrow">¶</a></p>
+<p id="section-7.1-6">Where metadata is not evidence that the resource authorization server verifies a confirmation method, configuration or an established trust relationship can still provide that evidence.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+<p id="section-7.1-7">The <code>dpop_signing_alg_values_supported</code> (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) and <code>tls_client_certificate_bound_access_tokens</code> (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>) metadata parameters do not indicate that an authorization server verifies key-bound authorization grants.<a href="#section-7.1-7" class="pilcrow">¶</a></p>
+<p id="section-7.1-8">The following is an example of the metadata of a resource authorization server at <code>https://as.example/</code> that verifies the <code>jkt</code> and <code>x5t#S256</code> confirmation methods:<a href="#section-7.1-8" class="pilcrow">¶</a></p>
 <span id="name-authorization-server-metadat"></span><figure id="figure-13">
-          <div class="lang-json sourcecode" id="section-7.1-10.1">
+          <div class="lang-json sourcecode" id="section-7.1-9.1">
 <pre>
 {
   "issuer": "https://as.example/",
@@ -2458,7 +2453,7 @@ Cache-Control: no-store
 </li>
         </ul>
 <p id="section-9.1-4">A party holding a grant can present it to any authorization server in its audience. Where enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every such server verifies the binding (<a href="#profiles" class="auto internal xref">Section 8</a>). A client that needs this assurance obtains evidence for each audience from validated metadata (<a href="#as-metadata" class="auto internal xref">Section 7.1</a>), configuration, or the profile. If the client cannot read the grant's <code>aud</code> claim, it relies on configuration or the profile to establish the audience.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
-<p id="section-9.1-5">When a client or an issuing authorization server uses metadata to learn which confirmation methods the authorization servers in a grant's audience verify, it retrieves and validates the metadata as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> for each <code>aud</code> value of the grant, using as the issuer identifier either:<a href="#section-9.1-5" class="pilcrow">¶</a></p>
+<p id="section-9.1-5">A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the authorization grant. When a client or an issuing authorization server uses metadata to learn which confirmation methods the authorization servers in a grant's audience verify, it retrieves and validates the metadata as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> for each <code>aud</code> value of the grant, using as the issuer identifier either:<a href="#section-9.1-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.1-6.1">
             <p id="section-9.1-6.1.1">that <code>aud</code> value; or<a href="#section-9.1-6.1.1" class="pilcrow">¶</a></p>
