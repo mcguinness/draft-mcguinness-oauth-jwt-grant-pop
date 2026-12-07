@@ -107,7 +107,7 @@ This specification involves three separate bindings: that of a `subject_token` o
 
 ## Relationship to Other Documents {#relationship}
 
-* {{JWT-DPOP-GRANT}} defines the `jwt-dpop` grant type. This specification proposes to replace that document, subject to its author's agreement ({{open-issues}}). The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS. Clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}.
+* {{JWT-DPOP-GRANT}} defines the `jwt-dpop` grant type. This specification replaces that document. The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS. Clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}.
 * {{TE-CNF}} specifies the use of the `cnf` response parameter in Token Exchange. This specification incorporates that use ({{cnf-param}}) and replaces {{TE-CNF}}. {{RFC9201}} registers the parameter for the Authentication and Authorization for Constrained Environments (ACE) framework.
 * {{ID-JAG}} defines sender-constraining rules for the Identity Assertion JWT Authorization Grant. This specification generalizes those rules. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts with that document and with {{ID-CHAINING}}.
 
@@ -777,7 +777,7 @@ Each conflict could be resolved by a change to this specification or to the othe
 # Open Issues {#open-issues}
 
 1. Grant type or metadata. Should key-bound authorization grants keep the `jwt-pop` grant type, or use `jwt-bearer` with metadata that requires key-bound grants? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
-2. Alignment with other documents. How should the conflicts with other documents be resolved ({{profile-examples}}), should a profile be able to let a `requested_cnf` claim select a key that {{binding-outcomes}} excludes, and should a client metadata parameter let a client opt into a certificate binding? Both the proposal to replace {{JWT-DPOP-GRANT}} and the rules for the `jwt-dpop` grant type ({{legacy-jwt-dpop}}) need the agreement of the author of {{JWT-DPOP-GRANT}}. [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
+2. Alignment with other documents. How should the conflicts with other documents be resolved ({{profile-examples}}), should a profile be able to let a `requested_cnf` claim select a key that {{binding-outcomes}} excludes, and should a client metadata parameter let a client opt into a certificate binding? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
 3. Required binding. Is a per-request "bind or fail" option needed, and should a required binding also require establishing that each authorization server in the grant's audience verifies it? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Mandatory-to-implement confirmation method. Should `jkt` be mandatory to implement for both authorization servers by default? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
 5. Holder of the key. Should a profile state whether the proven key belongs to the client, the subject, or an actor, and when proof of possession can then take the place of client authentication? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
@@ -786,7 +786,7 @@ Each conflict could be resolved by a change to this specification or to the othe
 # Acknowledgments
 {:numbered="false"}
 
-This document replaces {{TE-CNF}}, proposes to replace {{JWT-DPOP-GRANT}}, and generalizes the sender-constraining rules of {{ID-JAG}}. The author thanks the authors and reviewers of those documents.
+This document replaces {{TE-CNF}} and {{JWT-DPOP-GRANT}} and generalizes the sender-constraining rules of {{ID-JAG}}. The author thanks the authors and reviewers of those documents.
 
 # Document History
 {:numbered="false"}
