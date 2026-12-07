@@ -767,8 +767,15 @@ Table of Contents
    Section 3.2.5 applies except for its requirements on the Token
    Exchange response, with that interface's request in place of the
    Token Exchange request.  The interface defines how the client
-   requests the binding and learns of it.  Section 5 applies however the
-   grant was issued.
+   requests the binding and learns of it.  Because Section 3.2.5
+   requires proof of possession in the request for the grant, this
+   specification covers issuance through such an interface only when the
+   client proves possession of the key or certificate in a request for
+   the grant.  Issuing a key-bound grant without such a request, for
+   example by relying solely on earlier key provisioning as evidence of
+   possession or by delivering grants without a request for each one, is
+   left to a future specification.  Section 5 applies however the grant
+   was issued.
 
 4.  Token Exchange Response Parameter
 
@@ -1803,9 +1810,7 @@ A.1.  Identity Assertion JWT Authorization Grant
 
    2.  Confirmation methods and grant types: both jkt and x5t#S256 can
        be used, and neither method, nor the jwt-pop grant type, is
-       mandatory to implement.  A Resource Authorization Server verifies
-       each method that it lists in its jwt_grant_cnf_methods_supported
-       metadata parameter (Section 7.1).  This profile requires jwt-dpop
+       mandatory to implement.  This profile requires jwt-dpop
        (Section 5.1.2) for a DPoP-bound grant and jwt-bearer for a
        certificate-bound grant (Section 4.4 of [ID-JAG]), in place of
        the default preference for jwt-pop (Section 5.1).
@@ -1813,8 +1818,7 @@ A.1.  Identity Assertion JWT Authorization Grant
    3.  Binding policy: optional.  With a valid DPoP proof, the IdP
        Authorization Server binds the grant to the DPoP key, unless its
        local policy selects a certificate binding (Section 9.11.1.1 of
-       [ID-JAG]).  Its policy does not otherwise decline the jkt
-       confirmation method (Section 3.2).
+       [ID-JAG]).
 
    4.  Client identity: a Resource Authorization Server can accept a
        key-bound grant in place of client authentication.  The IdP
@@ -1834,10 +1838,6 @@ A.1.  Identity Assertion JWT Authorization Grant
        client certificate (Section 9.11.1.2.4 of [ID-JAG],
        Section 9.11.2.2 of [ID-JAG]).
 
-   A client that detects a downgrade from the grant's cnf claim
-   (Section 9.11.1.1 of [ID-JAG], Section 9.11.2.1 of [ID-JAG]) follows
-   Section 3.3, which also accepts the cnf response parameter.
-
 A.2.  Conflicts
 
    Each conflict could be resolved by a change to this specification or
@@ -1848,7 +1848,12 @@ A.2.  Conflicts
       certificate binding when a request carries both a DPoP proof and a
       TLS client certificate, whereas under this specification the
       issuing authorization server binds only to the key of the DPoP
-      proof (Section 3.2.2, Section 9.4).
+      proof (Section 3.2.2, Section 9.4).  At redemption,
+      Section 9.11.2.2 of [ID-JAG] likewise permits a Resource
+      Authorization Server to issue a certificate-bound access token for
+      a DPoP-bound ID-JAG when the client presents a TLS client
+      certificate, whereas Table 2 permits only the key of the DPoP
+      proof; binding the access token to that key satisfies both.
 
    *  Required jwt-bearer registration.  Section 8 of [ID-JAG] requires
       a client that includes urn:ietf:params:oauth:grant-profile:id-jag
