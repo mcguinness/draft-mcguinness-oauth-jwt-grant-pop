@@ -606,7 +606,7 @@ Where a profile allows a key-bound authorization grant in place of client authen
 
 An authorization server returns the error specified by the failed check, as defined in {{Section 5.2 of RFC6749}}.
 
-At either authorization server, if a DPoP proof in the request requires a nonce challenge under {{Section 8 of RFC9449}}, the server MUST use the `use_dpop_nonce` error code for that failure. This also applies when the proof is needed to verify a key-bound grant or a bound `subject_token` or `actor_token`.
+At either authorization server, if a DPoP proof in the request requires a nonce challenge under {{Section 8 of RFC9449}}, the server MUST use the `use_dpop_nonce` error code for that failure.
 
 When two or more of the errors listed below apply, the authorization server MUST return the first applicable error in the order shown. Both authorization servers start with:
 
