@@ -17,13 +17,13 @@ Abstract
    Web Token (JWT) authorization grant (RFC 7523) to a key or
    certificate held by the client, using OAuth 2.0 Demonstrating Proof
    of Possession (DPoP) or OAuth 2.0 Mutual-TLS.  It specifies how the
-   authorization server that receives the grant verifies the binding and
-   binds the access and refresh tokens that it issues.  It profiles
-   OAuth 2.0 Token Exchange so that a client can request a DPoP-bound
-   grant and learn which binding was applied.  It also defines a grant
-   type that requires a key-bound grant and an authorization server
-   metadata parameter that lists the confirmation methods that a server
-   verifies in JWT authorization grants.
+   receiving authorization server verifies the grant's binding and which
+   keys or certificates it can use when it binds tokens issued at
+   redemption.  It profiles OAuth 2.0 Token Exchange so that a client
+   can request a DPoP-bound grant and learn which binding was applied.
+   It also defines a grant type that requires a key-bound grant and an
+   authorization server metadata parameter that lists the confirmation
+   methods that a server verifies in JWT authorization grants.
 
 About This Document
 
@@ -202,8 +202,7 @@ Table of Contents
 1.2.  Relationship to Other Documents
 
    *  [JWT-DPOP-GRANT] defines the jwt-dpop grant type.  This
-      specification proposes to replace that document, subject to its
-      author's agreement (Appendix B).  The jwt-pop grant type
+      specification replaces that document.  The jwt-pop grant type
       (Section 5.1.1) supports both DPoP and mutual TLS.  Clients can
       continue to use jwt-dpop as described in Section 5.1.2.
 
@@ -1883,11 +1882,8 @@ Appendix B.  Open Issues
        other documents be resolved (Appendix A), should a profile be
        able to let a requested_cnf claim select a key that Table 2
        excludes, and should a client metadata parameter let a client opt
-       into a certificate binding?  Both the proposal to replace
-       [JWT-DPOP-GRANT] and the rules for the jwt-dpop grant type
-       (Section 5.1.2) need the agreement of the author of
-       [JWT-DPOP-GRANT]. https://github.com/mcguinness/draft-mcguinness-
-       oauth-jwt-grant-pop/issues/28
+       into a certificate binding? https://github.com/mcguinness/draft-
+       mcguinness-oauth-jwt-grant-pop/issues/28
 
    3.  Required binding.  Is a per-request "bind or fail" option needed,
        and should a required binding also require establishing that each
@@ -1920,10 +1916,9 @@ Appendix B.  Open Issues
 
 Acknowledgments
 
-   This document replaces [TE-CNF], proposes to replace
-   [JWT-DPOP-GRANT], and generalizes the sender-constraining rules of
-   [ID-JAG].  The author thanks the authors and reviewers of those
-   documents.
+   This document replaces [TE-CNF] and [JWT-DPOP-GRANT] and generalizes
+   the sender-constraining rules of [ID-JAG].  The author thanks the
+   authors and reviewers of those documents.
 
 Document History
 
