@@ -424,7 +424,7 @@ To use the `jwt-pop` grant type, the client sends the following parameters and p
 `scope`:
 : OPTIONAL. The requested scope, as defined in {{Section 4.1 of RFC7521}}.
 
-The resource authorization server processes the request as defined in {{processing}}, and MUST also reject it with the `invalid_grant` error code if the authorization grant has no `cnf` claim. {{grant-type-substitution}} describes what this grant type adds.
+The resource authorization server processes the request as defined in {{processing}}, and MUST also reject it with the `invalid_grant` error code if the authorization grant has no `cnf` claim. {{grant-type-substitution}} describes what this grant type adds. The `jwt-pop` grant type has no corresponding `response_types` value ({{Section 2.1 of RFC7591}}).
 
 The following is an example of an access token request that presents the authorization grant in {{ex-grant}} with the `jwt-pop` grant type, from a client that does not authenticate:
 
@@ -595,26 +595,7 @@ The following is an example of the metadata of a resource authorization server a
 
 ## Client Registration Metadata {#client-metadata}
 
-A resource authorization server can limit an identified client to key-bound authorization grants by registering it with a `grant_types` client metadata value ({{Section 2 of RFC7591}}) that includes `jwt-pop` and not `jwt-bearer`. The server then rejects a `jwt-bearer` request from that client with the `unauthorized_client` error code ({{Section 5.2 of RFC6749}}), and rejects an unbound grant presented with `jwt-pop` or `jwt-dpop` ({{jwt-pop}}, {{legacy-jwt-dpop}}). In addition:
-
-* The limit applies only when the server identifies the client: by client authentication or, where a key-bound grant takes the place of client authentication ({{client-auth}}), from the grant as the profile defines. A request that does not identify a client is not limited by any client's registration, but the `jwt-pop` grant type still requires a key-bound grant in each request ({{jwt-pop}}).
-* A server can instead reject unbound grants by policy while accepting the `jwt-bearer` grant type, but the `grant_types` client metadata parameter then does not express that the client is limited to key-bound grants.
-* Support for both the `jwt-pop` and `jwt-dpop` grant types does not let every client use both: the server rejects, with the `unauthorized_client` error code, a request whose grant type the client's registration does not permit. A client is registered for each grant type that it uses under {{token-request}}, such as `jwt-dpop` where the profile of its grants requires that grant type.
-* The `jwt-pop` grant type has no corresponding `response_types` value ({{Section 2.1 of RFC7591}}).
-* The `dpop_bound_access_tokens` client metadata parameter ({{Section 5.2 of RFC9449}}) requires a DPoP proof in each token request, but not a key-bound grant.
-
-The following is an example of client metadata for a client that the resource authorization server limits to key-bound authorization grants:
-
-~~~ json
-{
-  "grant_types": [
-    "urn:ietf:params:oauth:grant-type:jwt-pop",
-    "refresh_token"
-  ],
-  "token_endpoint_auth_method": "client_secret_basic"
-}
-~~~
-{: title="Client Metadata Limiting a Client to Key-Bound Authorization Grants"}
+A resource authorization server can limit an identified client to key-bound authorization grants by registering it with a `grant_types` client metadata value ({{Section 2 of RFC7591}}) that includes `jwt-pop` and not `jwt-bearer`. The server then rejects a `jwt-bearer` request from that client with the `unauthorized_client` error code ({{Section 5.2 of RFC6749}}), and rejects an unbound grant presented with `jwt-pop` or `jwt-dpop` ({{jwt-pop}}, {{legacy-jwt-dpop}}). The limit applies only when the server identifies the client: by client authentication or, where a key-bound grant takes the place of client authentication ({{client-auth}}), from the grant as the profile defines. A client is registered for each grant type that it uses under {{token-request}}, and the server rejects, with the `unauthorized_client` error code, a request whose grant type the client's registration does not permit. Whether this limit justifies a separate grant type is open issue 1 ({{open-issues}}).
 
 # Profiling This Specification {#profiles}
 
