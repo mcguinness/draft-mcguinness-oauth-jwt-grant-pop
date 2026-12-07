@@ -376,7 +376,7 @@ For the response in {{ex-te-response}}, the client verifies that the `jkt` value
 
 ## Other Issuance Interfaces {#other-issuance}
 
-When a JWT authorization grant is issued through an interface other than Token Exchange, such as a workload platform's token service, {{bind}} applies except for its requirements on the Token Exchange response, with that interface's request in place of the Token Exchange request. The interface defines how the client requests the binding and learns of it. {{redemption}} applies however the grant was issued.
+When a JWT authorization grant is issued through an interface other than Token Exchange, such as a workload platform's token service, {{bind}} applies except for its requirements on the Token Exchange response, with that interface's request in place of the Token Exchange request. The interface defines how the client requests the binding and learns of it. Because {{bind}} requires proof of possession in the request for the grant, this specification covers issuance through such an interface only when the client proves possession of the key or certificate in a request for the grant. Issuing a key-bound grant without such a request, for example by relying solely on earlier key provisioning as evidence of possession or by delivering grants without a request for each one, is left to a future specification. {{redemption}} applies however the grant was issued.
 
 # Token Exchange Response Parameter {#cnf-param}
 
