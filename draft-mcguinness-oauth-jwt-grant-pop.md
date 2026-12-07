@@ -610,7 +610,7 @@ Where a profile allows a key-bound authorization grant in place of client authen
 
 # Error Responses {#errors}
 
-An authorization server returns the error specified by the failed check, as defined in {{Section 5.2 of RFC6749}}.
+An authorization server returns an error response as defined in {{Section 5.2 of RFC6749}}, with the error code that the failed check specifies, whichever specification defines that code.
 
 At either authorization server, if a DPoP proof in the request requires a nonce challenge under {{Section 8 of RFC9449}}, the server MUST use the `use_dpop_nonce` error code for that failure.
 
