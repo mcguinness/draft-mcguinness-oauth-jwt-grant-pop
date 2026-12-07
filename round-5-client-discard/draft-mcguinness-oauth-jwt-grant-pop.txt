@@ -456,10 +456,14 @@ Table of Contents
    bound to both a DPoP key and a certificate requires both proofs
    (Section 3.2.1).  A client that presents its own refresh token as a
    subject_token or actor_token and does not know the token's binding
-   presents each proof of possession that it presented when it obtained
-   the refresh token: a DPoP proof signed with the same key, a mutual-
-   TLS connection that uses the same certificate, or both, because the
-   response does not always show the binding (Section 5.4.2).
+   presents each DPoP or mutual-TLS proof of possession that it
+   presented when it obtained the refresh token: a DPoP proof signed
+   with the same key, a mutual-TLS connection that uses the same
+   certificate, or both, because the response does not always show the
+   binding (Section 5.4.2).  If it proved possession with another
+   confirmation method when it obtained the refresh token, it follows
+   the Token Exchange procedure of the specification that defines that
+   method (Section 3.2.1).
 
    No request parameter lets a client require a key-bound authorization
    grant for an individual request.  A client that always needs one can
