@@ -638,17 +638,16 @@ A resource authorization server that supports the `jwt-pop` grant type SHOULD in
 
 A client or an issuing authorization server can use the `jwt_grant_cnf_methods_supported` metadata parameter to learn which confirmation methods a resource authorization server verifies, for example to choose a confirmation method, to confirm that a binding will be enforced ({{non-enforcing-consumers}}), or to decline a method that the server does not verify ({{issuer-processing}}). A client that chooses a confirmation method retrieves the metadata of the authorization server to which it presents the authorization grant.
 
-{{metadata-evidence}} shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; for metadata retrieved for each `aud` value of a grant, {{non-enforcing-consumers}} gives the issuer identifier and an additional check.
+{{metadata-evidence}} shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; for metadata retrieved for each `aud` value of a grant, {{non-enforcing-consumers}} gives the issuer identifier and an additional check. Whatever the table gives, validated metadata whose `grant_types_supported` parameter contains `jwt-dpop` is evidence that the resource authorization server verifies the `jkt` confirmation method ({{legacy-jwt-dpop}}).
 
 | Metadata | Evidence |
 |---|---|
 | Validated metadata whose `jwt_grant_cnf_methods_supported` parameter lists the method | That the resource authorization server verifies the method |
-| Validated metadata whose `grant_types_supported` parameter contains `jwt-dpop`, when the method is `jkt` ({{legacy-jwt-dpop}}) | That the resource authorization server verifies the method, even if `jwt_grant_cnf_methods_supported` omits it |
-| Validated metadata whose `jwt_grant_cnf_methods_supported` parameter omits the method, except as in the preceding row | That the resource authorization server does not verify the method |
-| Validated metadata without `jwt_grant_cnf_methods_supported`, except as in the second row, or metadata that cannot be retrieved or validated | None |
+| Validated metadata whose `jwt_grant_cnf_methods_supported` parameter omits the method | That the resource authorization server does not verify the method |
+| Validated metadata without `jwt_grant_cnf_methods_supported`, or metadata that cannot be retrieved or validated | None |
 {: #metadata-evidence title="Metadata as Evidence of a Confirmation Method"}
 
-Where metadata is not evidence that the resource authorization server verifies a confirmation method (the last two rows), configuration or an established trust relationship can still provide that evidence.
+Where metadata is not evidence that the resource authorization server verifies a confirmation method, configuration or an established trust relationship can still provide that evidence.
 
 The `dpop_signing_alg_values_supported` ({{Section 5.1 of RFC9449}}) and `tls_client_certificate_bound_access_tokens` ({{Section 3.3 of RFC8705}}) metadata parameters do not indicate that an authorization server verifies key-bound authorization grants.
 
