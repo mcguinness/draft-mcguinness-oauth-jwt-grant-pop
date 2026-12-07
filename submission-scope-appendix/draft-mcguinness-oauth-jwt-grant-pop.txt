@@ -772,10 +772,10 @@ Table of Contents
    specification covers issuance through such an interface only when the
    client proves possession of the key or certificate in a request for
    the grant.  Issuing a key-bound grant without such a request, for
-   example by binding it to a key that a platform provisioned earlier or
-   by delivering grants without a request for each one, is left to a
-   future specification.  Section 5 applies however the grant was
-   issued.
+   example by relying solely on earlier key provisioning as evidence of
+   possession or by delivering grants without a request for each one, is
+   left to a future specification.  Section 5 applies however the grant
+   was issued.
 
 4.  Token Exchange Response Parameter
 
@@ -1829,11 +1829,14 @@ A.1.  Identity Assertion JWT Authorization Grant
        client's identifier at the Resource Authorization Server
        (Section 3.1 of [ID-JAG]).
 
-   5.  Additional processing: a Resource Authorization Server rejects an
-       unbound grant with the invalid_grant error code when the resource
-       requires sender-constrained access tokens and the request carries
-       neither a DPoP proof nor a TLS client certificate
-       (Section 9.11.1.2.4 of [ID-JAG], Section 9.11.2.2 of [ID-JAG]).
+   5.  Additional processing: a Resource Authorization Server validates
+       a certificate presented for a certificate-bound authorization
+       grant as described in Section 2 of [RFC8705] (Section 9.11.2.2 of
+       [ID-JAG]), and rejects an unbound grant with the invalid_grant
+       error code when the resource requires sender-constrained access
+       tokens and the request carries neither a DPoP proof nor a TLS
+       client certificate (Section 9.11.1.2.4 of [ID-JAG],
+       Section 9.11.2.2 of [ID-JAG]).
 
 A.2.  Conflicts
 
@@ -1845,7 +1848,12 @@ A.2.  Conflicts
       certificate binding when a request carries both a DPoP proof and a
       TLS client certificate, whereas under this specification the
       issuing authorization server binds only to the key of the DPoP
-      proof (Section 3.2.2, Section 9.4).
+      proof (Section 3.2.2, Section 9.4).  At redemption,
+      Section 9.11.2.2 of [ID-JAG] likewise permits a Resource
+      Authorization Server to issue a certificate-bound access token for
+      a DPoP-bound ID-JAG when the client presents a TLS client
+      certificate, whereas Table 2 permits only the key of the DPoP
+      proof; binding the access token to that key satisfies both.
 
    *  Required jwt-bearer registration.  Section 8 of [ID-JAG] requires
       a client that includes urn:ietf:params:oauth:grant-profile:id-jag
