@@ -200,7 +200,7 @@ The following is an example of the `cnf` claim of a certificate-bound authorizat
 Two confirmation members, or a confirmation member and the client's own key or certificate, are compared by confirmation method and value, not by byte representation:
 
 * A thumbprint member, such as `jkt` or `x5t#S256`, is compared as the base64url-encoded string it contains, character by character.
-* A public key in a `jwk` member is compared with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
+* A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
 * Members of different confirmation methods, other than a `jwk` and `jkt` pair, do not match.
 
 The following is an example of a `jwk` member that matches a `jkt` member with the value `0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I`, the JWK SHA-256 Thumbprint of its key:
