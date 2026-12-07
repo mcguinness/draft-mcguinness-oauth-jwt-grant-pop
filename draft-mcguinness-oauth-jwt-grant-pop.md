@@ -761,12 +761,10 @@ This appendix is informative. It shows how {{ID-JAG}} would answer the items in 
 {{ID-JAG}} would answer the items as follows:
 
 1. Validation rules: the `typ` value is `oauth-id-jag+jwt`, and the validation rules rely on it ({{Section 4.4.1 of ID-JAG}}); the `requested_token_type` value is `urn:ietf:params:oauth:token-type:id-jag`.
-2. Confirmation methods and grant types: both `jkt` and `x5t#S256` can be used, and neither method, nor the `jwt-pop` grant type, is mandatory to implement. A Resource Authorization Server verifies each method that it lists in its `jwt_grant_cnf_methods_supported` metadata parameter ({{as-metadata}}). This profile requires `jwt-dpop` ({{legacy-jwt-dpop}}) for a DPoP-bound grant and `jwt-bearer` for a certificate-bound grant ({{Section 4.4 of ID-JAG}}), in place of the default preference for `jwt-pop` ({{token-request}}).
-3. Binding policy: optional. With a valid DPoP proof, the IdP Authorization Server binds the grant to the DPoP key, unless its local policy selects a certificate binding ({{Section 9.11.1.1 of ID-JAG}}). Its policy does not otherwise decline the `jkt` confirmation method ({{issuer-processing}}).
+2. Confirmation methods and grant types: both `jkt` and `x5t#S256` can be used, and neither method, nor the `jwt-pop` grant type, is mandatory to implement. This profile requires `jwt-dpop` ({{legacy-jwt-dpop}}) for a DPoP-bound grant and `jwt-bearer` for a certificate-bound grant ({{Section 4.4 of ID-JAG}}), in place of the default preference for `jwt-pop` ({{token-request}}).
+3. Binding policy: optional. With a valid DPoP proof, the IdP Authorization Server binds the grant to the DPoP key, unless its local policy selects a certificate binding ({{Section 9.11.1.1 of ID-JAG}}).
 4. Client identity: a Resource Authorization Server can accept a key-bound grant in place of client authentication. The IdP Authorization Server authenticates the client in the Token Exchange request, binds the grant to the key or certificate for which that request carries proof of possession, and identifies the client in the grant's `client_id` claim, which holds the client's identifier at the Resource Authorization Server ({{Section 3.1 of ID-JAG}}).
 5. Additional processing: a Resource Authorization Server validates a certificate presented for a certificate-bound authorization grant as described in {{Section 2 of RFC8705}} ({{Section 9.11.2.2 of ID-JAG}}), and rejects an unbound grant with the `invalid_grant` error code when the resource requires sender-constrained access tokens and the request carries neither a DPoP proof nor a TLS client certificate ({{Section 9.11.1.2.4 of ID-JAG}}, {{Section 9.11.2.2 of ID-JAG}}).
-
-A client that detects a downgrade from the grant's `cnf` claim ({{Section 9.11.1.1 of ID-JAG}}, {{Section 9.11.2.1 of ID-JAG}}) follows {{client-processing}}, which also accepts the `cnf` response parameter.
 
 ## Conflicts
 
