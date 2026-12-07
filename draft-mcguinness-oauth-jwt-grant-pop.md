@@ -604,7 +604,7 @@ Where a profile allows a key-bound authorization grant in place of client authen
 
 # Error Responses {#errors}
 
-An authorization server returns the error specified by the failed check, as defined in {{Section 5.2 of RFC6749}}. The HTTP status is 400 (Bad Request), except where that section permits or requires 401 (Unauthorized) for `invalid_client`.
+An authorization server returns the error specified by the failed check, as defined in {{Section 5.2 of RFC6749}}.
 
 At either authorization server, if a DPoP proof in the request requires a nonce challenge under {{Section 8 of RFC9449}}, the server MUST use the `use_dpop_nonce` error code for that failure. This also applies when the proof is needed to verify a key-bound grant or a bound `subject_token` or `actor_token`.
 
