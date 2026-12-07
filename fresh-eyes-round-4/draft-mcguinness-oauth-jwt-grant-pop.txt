@@ -209,8 +209,7 @@ Table of Contents
       specification proposes to replace that document, subject to its
       author's agreement (Appendix B).  The jwt-pop grant type
       (Section 5.1.1) supports both DPoP and mutual TLS.  Clients can
-      continue to use jwt-dpop as described in Section 5.1.2, which
-      lists the other differences.
+      continue to use jwt-dpop as described in Section 5.1.2.
 
    *  [TE-CNF] specifies the use of the cnf response parameter in Token
       Exchange.  This specification incorporates that use (Section 4)
@@ -597,15 +596,10 @@ Table of Contents
    claim, that claim is a JSON object that contains exactly one
    confirmation member whose key or certificate the request proves.
 
-   If a subject_token or actor_token is a refresh token that the issuing
-   authorization server issued as a resource authorization server and
-   bound only to the client under Section 5.4, the issuing authorization
-   server MUST reject the request with the invalid_request error code
-   (Section 2.2.2 of [RFC8693]) unless the requesting client is the
-   client to which it issued that refresh token and authenticates using
-   mutual TLS (Section 2 of [RFC8705]).  The exemption does not apply to
-   such a token, so the authentication needed to use it does not depend
-   on the grant type of the request.
+   For a refresh token that the issuing authorization server issued as a
+   resource authorization server and bound only to the client,
+   Section 5.4 requires mutual-TLS authentication as that client
+   instead.
 
 3.2.2.  DPoP Binding
 
@@ -982,7 +976,8 @@ Table of Contents
       error code if the confirmation member of the grant's cnf claim is
       not jkt.
 
-   This specification differs from [JWT-DPOP-GRANT] as follows:
+   The following differences from [JWT-DPOP-GRANT] affect existing
+   implementations:
 
    *  An issuing authorization server binds an authorization grant
       without first checking that the resource authorization server
@@ -1213,6 +1208,17 @@ Table of Contents
    the client remains usable after certificate renewal if the
    replacement certificate authenticates the same client (Section 2 of
    [RFC8705]).
+
+   When the resource authorization server receives a refresh token that
+   it bound only to the client as a subject_token or actor_token in a
+   Token Exchange request (Section 2.1 of [RFC8693]), whatever the
+   requested token type, it MUST reject the request with the
+   invalid_request error code (Section 2.2.2 of [RFC8693]) unless the
+   requesting client is the client to which it issued that refresh token
+   and authenticates using mutual TLS (Section 2 of [RFC8705]).  The
+   exemption in Section 3.2.1 does not apply to such a token, so the
+   authentication needed to use it does not depend on the grant type of
+   the request.
 
    A binding to a key or certificate is in addition to the binding to
    the client that Section 10.4 of [RFC6749] requires.  The requirement
