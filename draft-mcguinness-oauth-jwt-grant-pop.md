@@ -277,7 +277,7 @@ For a Token Exchange request for a JWT authorization grant, the issuing authoriz
 
 If several checks fail, {{errors}} determines which error to return. When it rejects a request for a JWT authorization grant, the issuing authorization server MUST NOT treat the `subject_token` or `actor_token` as used, for example by rotating a refresh token ({{single-use}}).
 
-The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. By default, a profile permits the `jkt` and `x5t#S256` confirmation methods (item 2 of {{profiles}}). The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, because an audience does not verify it, unless it would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). This does not limit restrictions that the profile or the issuing authorization server's policy imposes for other reasons, or the conditions of {{cert-binding}}. {{binding-request}} and {{cert-binding}} determine whether the request permits binding with a permitted confirmation method, and {{issuer-outcomes}} summarizes the outcome.
+The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. By default, a profile permits the `jkt` and `x5t#S256` confirmation methods (item 2 of {{profiles}}). The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, because an audience does not verify it, unless it would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). This does not limit restrictions that the profile or the issuing authorization server's policy imposes for other reasons, or the conditions of {{cert-binding}}. {{binding-request}} and {{cert-binding}} determine whether the request permits binding with a permitted confirmation method.
 
 ### Bound Subject and Actor Tokens {#bound-subject}
 
@@ -313,15 +313,13 @@ The issuing authorization server SHOULD NOT bind the grant to a TLS client certi
 
 Binding is required if the grant's profile requires it. The issuing authorization server MAY also require binding by policy or by the client's registration. A requirement for binding ensures that an issued grant is bound, not that each authorization server in the grant's audience verifies the binding ({{non-enforcing-consumers}}).
 
-{{issuer-outcomes}} shows the outcome of item 3 of {{issuer-processing}}, for the `jkt` and `x5t#S256` confirmation methods, when a Token Exchange request for a JWT authorization grant passes items 1 and 2. In the table, "permitted" means a permitted confirmation method for the grant. If the issuing authorization server does not apply a required binding, it rejects the request with the error code that the table gives. The other cells summarize {{binding-request}} and {{cert-binding}}. The first two rows apply to a DPoP binding request even if it also requests a binding with another confirmation method ({{binding-request}}). For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the outcome.
+If binding is required and the issuing authorization server does not bind the grant ({{binding-request}}, {{cert-binding}}), it rejects the request with:
 
-| Request contains | Binding not required | Binding required |
-|---|---|---|
-| A valid DPoP proof; `jkt` permitted | Bound to the key of the DPoP proof | Bound to the key of the DPoP proof |
-| A valid DPoP proof; `jkt` not permitted | Unbound | `invalid_target` ({{Section 2.2.2 of RFC8693}}) |
-| A TLS client certificate and no DPoP proof | Bound to the certificate if the server chooses a certificate binding, as {{cert-binding}} permits; otherwise unbound | Bound to the certificate if the server chooses a certificate binding, as {{cert-binding}} permits; otherwise `invalid_dpop_proof` if `jkt` is permitted, and `invalid_target` if not |
-| Neither a DPoP proof nor a TLS client certificate | Unbound | `invalid_dpop_proof` if `jkt` is permitted; `invalid_request` if `x5t#S256` is permitted, `jkt` is not, and the server would bind the grant to the client's TLS client certificate, if the request had one, as {{cert-binding}} describes; otherwise `invalid_target` |
-{: #issuer-outcomes title="Outcome of a Request for a JWT Authorization Grant"}
+* `invalid_dpop_proof`, if `jkt` is a permitted confirmation method for the grant and the request contains no DPoP proof;
+* `invalid_request`, if the request contains neither a DPoP proof nor a TLS client certificate, `x5t#S256` is a permitted confirmation method and `jkt` is not, and the issuing authorization server would bind the grant to the client's TLS client certificate if the request had one ({{cert-binding}}); or
+* `invalid_target` ({{Section 2.2.2 of RFC8693}}), otherwise.
+
+For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the error code instead.
 
 A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. In an error response with the `invalid_dpop_proof` error code, the issuing authorization server can include a DPoP-Nonce HTTP header field ({{Section 8.2 of RFC9449}}) so that the repeated request can include the nonce and need not first be rejected with `use_dpop_nonce`.
 
