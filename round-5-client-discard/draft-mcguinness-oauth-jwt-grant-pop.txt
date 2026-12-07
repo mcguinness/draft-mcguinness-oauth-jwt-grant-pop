@@ -1272,13 +1272,16 @@ Table of Contents
 5.4.2.  Proofs in a Refresh Request
 
    The client presents a refresh token issued for a key-bound
-   authorization grant with each proof of possession that it presented
-   when it obtained the refresh token: a DPoP proof for the same key, a
-   mutual-TLS connection that uses the same certificate, or both.  It
-   does so because the response does not always show the binding: a
-   resource authorization server can bind to the certificate although
-   the request contained a DPoP proof, and return a token_type of
-   Bearer.
+   authorization grant with each DPoP or mutual-TLS proof of possession
+   that it presented when it obtained the refresh token: a DPoP proof
+   for the same key, a mutual-TLS connection that uses the same
+   certificate, or both.  It does so because the response does not
+   always show the binding: a resource authorization server can bind to
+   the certificate although the request contained a DPoP proof, and
+   return a token_type of Bearer.  If the client proved possession with
+   another confirmation method when it obtained the refresh token, it
+   follows that method's procedure for presenting the token in a refresh
+   request (Section 5.2).
 
    A client that knows the binding of the refresh token, because the
    profile of the grant or an arrangement with the resource
