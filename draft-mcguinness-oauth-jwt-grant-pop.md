@@ -465,8 +465,10 @@ The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy gran
 This specification differs from {{JWT-DPOP-GRANT}} as follows:
 
 * An issuing authorization server binds an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}.
+* An issuing authorization server binds an authorization grant only to a key whose possession the client has proven in the request for the grant ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends that the issuer verify possession before it issues the grant.
 * A resource authorization server verifies, instead of rejecting, a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}).
 * A resource authorization server returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
+* A resource authorization server binds a refresh token that it issues for a key-bound authorization grant to a key or certificate even when the client is confidential, unless the exception for a refresh token bound only to the client applies ({{refresh}}), whereas {{Section 6 of JWT-DPOP-GRANT}} requires that binding only for a refresh token issued to a public client. A confidential client whose refresh token is bound to the grant's key therefore proves possession of that key when it refreshes.
 
 ## Resource Authorization Server Processing {#processing}
 
