@@ -375,7 +375,7 @@ Cache-Control: no-store
 
 Whatever the value of the `token_type` response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request; (b) it presented a TLS client certificate, requested no binding with another confirmation method, and requires a key-bound grant; or (c) it requested a binding with another confirmation method in a request that contained no DPoP proof ({{cnf-claim}}).
 
-The client determines the binding from the `cnf` response parameter ({{cnf-param}}) and, if it can read the issued token, from the token's `cnf` claim; if neither is present, the authorization grant is not bound. The client compares confirmation members as described in {{cnf-comparison}}, and a confirmation member that it does not recognize does not match.
+The client determines the binding from the `cnf` response parameter ({{cnf-param}}) and, if it can read the issued token, from the token's `cnf` claim. If the client can read the token and neither is present, the authorization grant is unbound. If the client cannot read the token and the response has no `cnf` response parameter, the client cannot confirm the binding. The client compares confirmation members as described in {{cnf-comparison}}, and a confirmation member that it does not recognize does not match.
 
 A client in case (a), (b), or (c) MUST discard the issued token if:
 
