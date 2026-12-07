@@ -385,7 +385,7 @@ A client in case (a), (b), or (c) MUST discard the issued token if:
 * the client sent neither a DPoP binding request nor a request for a binding with another confirmation method, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match its TLS client certificate; or
 * neither the `cnf` response parameter nor a readable `cnf` claim is present, and the client requires a key-bound grant.
 
-Any client that did not send a DPoP binding request but receives a `cnf` response parameter presents the token with the corresponding proof if it holds the identified key or certificate, such as the certificate it used for mutual-TLS client authentication. Otherwise, it MUST discard the issued token.
+Any client that did not send a DPoP binding request but receives a `cnf` response parameter MUST discard the issued token if the list above requires it to or if the client does not hold the identified key or certificate. Otherwise, it presents the token with the proof for that key or certificate, such as the certificate it used for mutual-TLS client authentication.
 
 For the response in {{ex-te-response}}, the client verifies that the `jkt` value in the `cnf` response parameter equals the JWK SHA-256 Thumbprint of its DPoP public key.
 
