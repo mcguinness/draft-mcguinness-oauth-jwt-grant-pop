@@ -361,22 +361,16 @@ Cache-Control: no-store
 
 ## Client Processing of the Response {#client-processing}
 
-Whatever the value of the `token_type` response parameter, a client that will present the issued token as a JWT authorization grant processes the Token Exchange response as follows if (a) it sent a DPoP binding request; (b) it presented a TLS client certificate, requested no binding with another confirmation method, and requires a key-bound grant; or (c) it requested a binding with another confirmation method in a request that contained no DPoP proof ({{cnf-claim}}).
+A client that will present the issued token as a JWT authorization grant determines the binding from the `cnf` response parameter ({{cnf-param}}) and, if it can read the issued token, from the token's `cnf` claim. It compares confirmation members as described in {{cnf-comparison}}, and a confirmation member that it does not recognize does not match. Whatever the value of the `token_type` response parameter, such a client MUST discard the issued token if:
 
-The client determines the binding from the `cnf` response parameter ({{cnf-param}}) and, if it can read the issued token, from the token's `cnf` claim. If the client can read the token and neither is present, the authorization grant is unbound. If the client cannot read the token and the response has no `cnf` response parameter, the client cannot confirm the binding. The client compares confirmation members as described in {{cnf-comparison}}, and a confirmation member that it does not recognize does not match.
-
-Whatever the value of the `token_type` response parameter, any client that will present the issued token as a JWT authorization grant and requires a key-bound grant MUST discard the issued token if neither the `cnf` response parameter nor a readable `cnf` claim is present, whether or not the client is in case (a), (b), or (c).
-
-A client in case (a), (b), or (c) MUST discard the issued token if:
-
-* the `cnf` response parameter is present and is not a JSON object that contains exactly one confirmation member;
+* it requires a key-bound grant, and neither the `cnf` response parameter nor a readable `cnf` claim is present;
+* a `cnf` response parameter that is present, or a `cnf` claim that the client can read, is not a JSON object that contains exactly one confirmation member;
 * the `cnf` response parameter is present, the client can read the token, and the token contains no `cnf` claim;
-* the token's `cnf` claim is readable and does not contain exactly one confirmation member;
-* the client sent a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the public key of its DPoP proof;
-* the client is in case (c), and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines; or
-* the client sent neither a DPoP binding request nor a request for a binding with another confirmation method, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match its TLS client certificate.
+* it sent a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the public key of its DPoP proof;
+* it requested a binding with another confirmation method in a request that contained no DPoP proof, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines; or
+* it did neither, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match a TLS client certificate that it presented in the request.
 
-Any client that did not send a DPoP binding request but receives a `cnf` response parameter MUST discard the issued token if the list above requires it to or if the client does not hold the identified key or certificate. Otherwise, it presents the token with the proof for that key or certificate, such as the certificate it used for mutual-TLS client authentication.
+Otherwise, it presents the token with proof of possession of the key or certificate that the confirmation member identifies, if any ({{token-request}}).
 
 For the response in {{ex-te-response}}, the client verifies that the `jkt` value in the `cnf` response parameter equals the JWK SHA-256 Thumbprint of its DPoP public key.
 
