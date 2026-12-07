@@ -552,19 +552,22 @@ Table of Contents
    Possession of such a token is proven only if its cnf claim or value
    is a JSON object that contains exactly one confirmation member, and
    the request proves possession of the key or certificate that the
-   member identifies: with a DPoP proof signed with the key, over a
-   mutual-TLS connection that uses the certificate, or, for a member
-   other than jkt, jwk, or x5t#S256, as the specification that defines
-   that member describes for a Token Exchange request.  A request cannot
-   prove possession for a confirmation member that the issuing
-   authorization server does not recognize.  For a refresh token that
-   the issuing authorization server's own records bind to both a DPoP
-   key and a certificate (Section 5.4), the cnf value that those records
-   yield need not contain exactly one confirmation member; instead,
-   possession is proven only if the request proves possession of both
-   and, if the token contains a cnf claim, that claim is a JSON object
-   that contains exactly one confirmation member whose key or
-   certificate the request proves.
+   member identifies.  For a jkt, jwk, or x5t#S256 member, a request
+   proves possession with a DPoP proof signed with the key or over a
+   mutual-TLS connection that uses the certificate.  For any other
+   confirmation member, a request proves possession only as the
+   specification that defines that member describes for a Token Exchange
+   request; if that specification describes no such proof, the request
+   does not prove possession.  A request cannot prove possession for a
+   confirmation member that the issuing authorization server does not
+   recognize.  For a refresh token that the issuing authorization
+   server's own records bind to both a DPoP key and a certificate
+   (Section 5.4), the cnf value that those records yield need not
+   contain exactly one confirmation member; instead, possession is
+   proven only if the request proves possession of both and, if the
+   token contains a cnf claim, that claim is a JSON object that contains
+   exactly one confirmation member whose key or certificate the request
+   proves.
 
    A requesting client, such as a resource server that exchanges an
    access token it received (Section 2.3 of [RFC8693]), is exempt if it
@@ -867,7 +870,8 @@ Table of Contents
    The resource authorization server processes the request as defined in
    Section 5.2, and MUST also reject it with the invalid_grant error
    code if the authorization grant has no cnf claim.  Section 9.2
-   describes what this grant type adds.
+   describes what this grant type adds.  The jwt-pop grant type has no
+   corresponding response_types value (Section 2.1 of [RFC7591]).
 
    The following is an example of an access token request that presents
    the authorization grant in Figure 2 with the jwt-pop grant type, from
@@ -1097,10 +1101,13 @@ Table of Contents
    [RFC8705], which recommends that it bind a refresh token issued to a
    public client to the client's certificate, within the limits of
    Section 5.3.  For this section, a client that does not authenticate
-   in the request is treated as a public client.  Whether a refresh
-   token issued to a confidential client is also bound to a key or
-   certificate, which would depart from Section 5 of [RFC9449], is open
-   issue 6 (Appendix B).
+   in the request is treated as a public client.  If the resource
+   authorization server does not bind a refresh token that it issues to
+   a public client, Section 4.14.2 of [RFC9700] requires it to rotate
+   that refresh token instead.  Whether a refresh token issued to a
+   confidential client is also bound to a key or certificate, which
+   would depart from Section 5 of [RFC9449], is open issue 6
+   (Appendix B).
 
 5.5.  Key-Bound Authorization Grant in Place of Client Authentication
 
@@ -1449,9 +1456,9 @@ Table of Contents
    The DPoP replay protections (Section 11.1 of [RFC9449]) and server-
    provided nonces (Section 8 of [RFC9449]) apply at the token endpoints
    of both authorization servers.  Because the htu claim identifies the
-   endpoint, a DPoP proof sent to one cannot be replayed at the other,
-   unless their token endpoint URIs differ only in their query
-   components (Section 4.3 of [RFC9449]) or one authorization server
+   endpoint, a DPoP proof sent to one cannot be replayed at the other
+   unless their token endpoint URIs match under the htu comparison in
+   Section 4.3 of [RFC9449], as they do when one authorization server
    acts as both at one token endpoint.
 
    At a token endpoint, a DPoP proof does not cover the authorization
@@ -1468,13 +1475,17 @@ Table of Contents
    issuing authorization server therefore binds a grant only to the key
    of the DPoP proof when the request contains one (Section 3.2.2), and
    the resource authorization server does not bind the tokens that it
-   issues for a DPoP-bound grant to a certificate (Section 5.3).
+   issues for a DPoP-bound grant to a certificate (Section 5.3).  A
+   refresh token that is not bound (Section 5.4) is also usable, with
+   the client authentication that the attacker replays, even when the
+   access token issued with it is bound to the key of the DPoP proof.
 
-   A resource authorization server that issues unbound access tokens for
-   DPoP-bound authorization grants SHOULD reject a DPoP proof whose jti
-   value it has already accepted at its token endpoint within that
-   window (Section 11.1 of [RFC9449]).  A server-provided nonce shortens
-   that window but does not by itself detect reuse.
+   A resource authorization server that issues unbound access tokens or
+   unbound refresh tokens for DPoP-bound authorization grants SHOULD
+   reject a DPoP proof whose jti value it has already accepted at its
+   token endpoint within that window (Section 11.1 of [RFC9449]).  A
+   server-provided nonce shortens that window but does not by itself
+   detect reuse.
 
    An issuing authorization server that issues unbound authorization
    grants in response to requests that prove possession of a DPoP-bound
