@@ -602,8 +602,6 @@ Where a profile allows a key-bound authorization grant in place of client authen
 * its grant has no `cnf` claim; and
 * the request passes every check of {{processing}} and of its grant type.
 
-A request that fails a check of {{processing}} or of its grant type is rejected with the error code that the check names ({{errors}}); for a JWT that is not valid, {{Section 3.1 of RFC7523}} requires `invalid_grant`.
-
 # Error Responses {#errors}
 
 An authorization server returns the error specified by the failed check, as defined in {{Section 5.2 of RFC6749}}. The HTTP status is 400 (Bad Request), except where that section permits or requires 401 (Unauthorized) for `invalid_client`.
