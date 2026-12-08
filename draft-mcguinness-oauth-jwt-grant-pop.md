@@ -424,11 +424,7 @@ The client presents a key-bound authorization grant in an access token request (
 
 If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}); a resource authorization server that supports this specification does not record the grant as used when it rejects the request ({{processing}}).
 
-The client proves possession of the key or certificate identified by the authorization grant's `cnf` claim ({{cnf-comparison}}):
-
-* For a `jkt` or `jwk` member, the client MUST include a DPoP proof ({{Section 4 of RFC9449}}) signed with that key in the DPoP HTTP header field of the request.
-* For an `x5t#S256` member, the client MUST send the request over a mutual-TLS connection that uses that certificate, to the token endpoint, using its mutual-TLS endpoint alias where the resource authorization server publishes one ({{Section 5 of RFC8705}}).
-* For another confirmation method, the client proves possession as the specification that defines that method describes ({{cnf-claim}}).
+For a `jkt`, `jwk`, or `x5t#S256` member of the authorization grant's `cnf` claim, the client MUST prove possession of the key or certificate that the member identifies, as {{cnf-comparison}} specifies. For an `x5t#S256` member, the client MUST send the request to the mutual-TLS endpoint alias of the token endpoint where the resource authorization server publishes one ({{Section 5 of RFC8705}}). For another confirmation method, the client proves possession as the specification that defines that method describes ({{cnf-claim}}).
 
 ### Proof-of-Possession Grant Type {#jwt-pop}
 
