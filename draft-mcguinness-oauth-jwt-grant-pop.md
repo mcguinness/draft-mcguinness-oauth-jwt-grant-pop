@@ -105,7 +105,7 @@ In the following figure, a client obtains an authorization grant bound to its DP
 
 The client sends a separate DPoP proof to each authorization server, because a DPoP proof identifies the endpoint that receives it ({{te-request}}). The `cnf` response parameter in step (2) identifies K outside the grant, so that the client knows which proof to present and can check the binding even when the grant is encrypted ({{client-processing}}). For a certificate-bound grant, the client proves possession in the TLS handshake; presenting a certificate at issuance does not request certificate binding ({{cert-binding}}).
 
-This specification involves three separate bindings: that of a `subject_token` or `actor_token` presented to the issuing authorization server ({{bound-subject}}); that of the authorization grant ({{processing}}); and that of the access and refresh tokens that the resource authorization server issues ({{token-response}}, {{refresh}}). Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
+A `subject_token` or `actor_token` presented to the issuing authorization server ({{bound-subject}}), the authorization grant ({{processing}}), and the access and refresh tokens that the resource authorization server issues ({{token-response}}, {{refresh}}) each have their own binding rules. Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
 
 ## Relationship to Other Documents {#relationship}
 
