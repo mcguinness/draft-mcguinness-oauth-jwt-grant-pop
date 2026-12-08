@@ -50,6 +50,7 @@ normative:
   RFC9201:
   RFC9068:
   RFC9449:
+  RFC9700:
   RFC10070:
 
 informative:
@@ -57,7 +58,6 @@ informative:
   RFC6755:
   RFC7516:
   RFC8725:
-  RFC9700:
   RFC9728:
   ID-CHAINING: I-D.ietf-oauth-identity-chaining
   ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
@@ -776,7 +776,7 @@ Each conflict could be resolved by a change to this specification or to the othe
 3. Required binding. Is a per-request "bind or fail" option needed, and should a required binding also require establishing that each authorization server in the grant's audience verifies it? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Mandatory-to-implement confirmation method. Should `jkt` be mandatory to implement for both authorization servers by default? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
 5. Holder of the key. Should a profile state whether the proven key belongs to the client, the subject, or an actor, and when proof of possession can then take the place of client authentication? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
-6. Refresh tokens for confidential clients. Should a resource authorization server, departing from {{Section 5 of RFC9449}}, bind a refresh token that it issues to a confidential client for a key-bound authorization grant to a key or certificate, with an exception for a client that authenticates using mutual TLS and that the grant identifies? Without that binding, an attacker that replays a captured access token request while its DPoP proof is still accepted, and replays a client secret or a client assertion that the server accepts more than once, obtains a refresh token that it can use. A related question is whether {{binding-outcomes}} also limits the tokens issued at a later refresh.
+6. Refresh tokens for confidential clients. Should a resource authorization server, departing from {{Section 5 of RFC9449}}, bind a refresh token that it issues to a confidential client for a key-bound authorization grant to a key or certificate, with an exception for a client that authenticates using mutual TLS and that the grant identifies? Without that binding, an attacker that replays a captured access token request while its DPoP proof is still accepted, and replays a client secret or a client assertion that the server accepts more than once, obtains a refresh token that it can use. A related question is whether {{binding-outcomes}} also limits the tokens issued at a later refresh. [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48)
 
 # Acknowledgments
 {:numbered="false"}
