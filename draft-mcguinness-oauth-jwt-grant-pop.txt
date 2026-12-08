@@ -359,10 +359,12 @@ Table of Contents
 
 2.2.  Matching a Proof to a Confirmation Member
 
-   Two confirmation members, or a confirmation member and a key or
-   certificate, such as the client's own, are compared by confirmation
-   method and value, not by byte representation.  They match if the
-   comparison finds them equal:
+   The public key of a DPoP proof is the public key in its jwk JOSE
+   Header Parameter (Section 4.2 of [RFC9449]).  Two confirmation
+   members, or a confirmation member and a key or certificate, such as
+   the client's own, are compared by confirmation method and value, not
+   by byte representation.  They match if the comparison finds them
+   equal:
 
    *  A thumbprint member, such as jkt or x5t#S256, is compared as the
       base64url-encoded string it contains, character by character.  A
@@ -393,10 +395,8 @@ Table of Contents
 
                     Figure 4: A jwk Confirmation Member
 
-   The public key of a DPoP proof is the public key in its jwk JOSE
-   Header Parameter (Section 4.2 of [RFC9449]).  A request proves
-   possession of the key or certificate that a jkt, jwk, or x5t#S256
-   member identifies if:
+   A request proves possession of the key or certificate that a jkt,
+   jwk, or x5t#S256 member identifies if:
 
    *  for a jkt or jwk member, the request contains, in the DPoP HTTP
       header field, a DPoP proof (Section 4 of [RFC9449]) that is valid
@@ -689,7 +689,8 @@ Table of Contents
    [RFC9449] requires applies only to a DPoP-bound access token.
 
    The following response to the request in Figure 5 carries the
-   authorization grant in Figure 2:
+   authorization grant in Figure 2 and includes the cnf response
+   parameter defined in Section 4:
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -1013,6 +1014,11 @@ Table of Contents
    resource authorization server issues, except as this section and
    Section 5.4 restrict it.
 
+   This specification does not restrict the binding of tokens issued for
+   an unbound authorization grant, such as a binding to a key that the
+   grant conveys in a requested_cnf claim (Appendix B.3 of
+   [ID-CHAINING]).
+
    When the authorization grant is key-bound, the resource authorization
    server SHOULD bind the access token that it issues, and MUST NOT bind
    the access token, or a refresh token that it issues, to a key or
@@ -1022,11 +1028,6 @@ Table of Contents
    authorization grant therefore does not determine the binding, even
    when the client authenticates with it (Section 9.4).  Table 2 applies
    to a request that passes the checks in Section 5.2.
-
-   This specification does not restrict the binding of tokens issued for
-   an unbound authorization grant, such as a binding to a key that the
-   grant conveys in a requested_cnf claim (Appendix B.3 of
-   [ID-CHAINING]).
 
    +===============+===============================+===================+
    | Authorization | Proof in the request          | Permitted key or  |
