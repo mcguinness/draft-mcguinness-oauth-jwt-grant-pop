@@ -109,9 +109,9 @@ A `subject_token` or `actor_token` presented to the issuing authorization server
 
 ## Relationship to Other Documents {#relationship}
 
-* {{JWT-DPOP-GRANT}} defines the `jwt-dpop` grant type. This specification replaces that document. The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS. Clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}.
-* {{TE-CNF}} specifies the use of the `cnf` response parameter in Token Exchange. This specification incorporates that use ({{cnf-param}}) and replaces {{TE-CNF}}. {{RFC9201}} registers the parameter for the Authentication and Authorization for Constrained Environments (ACE) framework.
-* {{ID-JAG}} defines sender-constraining rules for the Identity Assertion JWT Authorization Grant. This specification generalizes those rules. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts with that document and with {{ID-CHAINING}}.
+* This specification replaces {{JWT-DPOP-GRANT}}, which defines the `jwt-dpop` grant type. The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS, and clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}.
+* This specification replaces {{TE-CNF}} and incorporates its use of the `cnf` response parameter in Token Exchange ({{cnf-param}}).
+* This specification generalizes the sender-constraining rules that {{ID-JAG}} defines for the Identity Assertion JWT Authorization Grant. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts with that document and with {{ID-CHAINING}}.
 
 ## Conventions and Terminology
 
