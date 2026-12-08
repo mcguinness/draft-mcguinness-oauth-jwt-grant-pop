@@ -210,7 +210,7 @@ Two confirmation members, or a confirmation member and the client's own key or c
 * A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
 * Members of different confirmation methods, other than a `jwk` and `jkt` pair, do not match.
 
-The following `jwk` member matches the `jkt` member in {{ex-grant}}:
+The following is an example of a `jwk` member that matches the `jkt` member in {{ex-grant}}:
 
 ~~~ json
 {
