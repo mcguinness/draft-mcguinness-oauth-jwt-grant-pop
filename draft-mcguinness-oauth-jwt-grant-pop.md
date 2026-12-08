@@ -689,7 +689,9 @@ An issuing authorization server that issues unbound authorization grants in resp
 
 ## Exhaustion of Single-Use Authorization Grants {#single-use}
 
-Binding limits who can redeem an authorization grant, not how often, so short grant lifetimes and single-use enforcement ({{Section 5.5 of ID-CHAINING}}) remain useful for key-bound grants. A resource authorization server that limits a grant to a single use could, however, mark a key-bound grant as used when a party without the key presents it, denying the legitimate client its redemption. It could also mark the grant as used when it rejects a request with the `use_dpop_nonce` error code, so that the client's retry with the nonce fails. The resource authorization server prevents both by not recording a grant as used when it rejects the request ({{processing}}). The issuing authorization server applies the same rule to a single-use `subject_token` or `actor_token` ({{issuer-processing}}).
+Binding alone places no limit on how often a grant can be redeemed. Short lifetimes and single-use enforcement ({{Section 5.5 of ID-CHAINING}}) remain useful.
+
+Recording a grant as used on rejection lets a party without the key exhaust it. It also makes a legitimate client's retry fail after a nonce challenge. The same risk applies to a single-use `subject_token` or `actor_token` at issuance. Neither authorization server therefore records a grant or token as used when it rejects a request ({{processing}}, {{issuer-processing}}).
 
 ## Proof of Possession and Client Identity {#pop-identity}
 
