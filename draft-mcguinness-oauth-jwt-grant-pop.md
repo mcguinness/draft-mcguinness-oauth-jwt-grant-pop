@@ -468,10 +468,12 @@ The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy gran
 
 The following differences from {{JWT-DPOP-GRANT}} affect existing implementations:
 
-* An issuing authorization server binds an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}.
-* An issuing authorization server binds an authorization grant only to a key whose possession the client has proven in the request for the grant ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends that the issuer verify possession before it issues the grant.
-* A resource authorization server verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}). A server that implements only {{JWT-DPOP-GRANT}} rejects such a grant that has a `jkt` member and verifies no other ({{non-enforcing-consumers}}).
-* A resource authorization server returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
+* An issuing authorization server:
+  * binds an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}; and
+  * binds an authorization grant only to a key whose possession the client has proven in the request for the grant ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends that the issuer verify possession before it issues the grant.
+* A resource authorization server:
+  * verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}), whereas a server that implements only {{JWT-DPOP-GRANT}} rejects such a grant that has a `jkt` member and verifies no other ({{non-enforcing-consumers}}); and
+  * returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
 
 ## Resource Authorization Server Processing {#processing}
 
