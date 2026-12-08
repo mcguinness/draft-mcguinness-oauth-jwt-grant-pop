@@ -785,26 +785,26 @@ Specification Document(s):
 
 # Profiles of This Specification {#profile-examples}
 
-This appendix is informative. It shows how {{ID-JAG}} would answer the items in {{profiles}} and lists the conflicts between this specification and {{ID-JAG}} and {{ID-CHAINING}}.
+This appendix is informative. It shows how {{ID-JAG}} would answer the items in {{profiles}}, and lists conflicts with {{ID-JAG}} and {{ID-CHAINING}}.
 
 ## Identity Assertion JWT Authorization Grant
 
 {{ID-JAG}} would answer the items as follows:
 
 1. Validation rules: the `typ` value is `oauth-id-jag+jwt`, and the validation rules rely on it ({{Section 4.4.1 of ID-JAG}}); the `requested_token_type` value is `urn:ietf:params:oauth:token-type:id-jag`.
-2. Confirmation methods and grant types: both `jkt` and `x5t#S256` can be used, and neither method, nor the `jwt-pop` grant type, is mandatory to implement. This profile requires `jwt-dpop` ({{legacy-jwt-dpop}}) for a DPoP-bound grant and `jwt-bearer` for a certificate-bound grant ({{Section 4.4 of ID-JAG}}), in place of the default preference for `jwt-pop` ({{token-request}}).
+2. Confirmation methods and grant types: both `jkt` and `x5t#S256` can be used, and neither method, nor the `jwt-pop` grant type, is mandatory to implement. The profile requires `jwt-dpop` ({{legacy-jwt-dpop}}) for a DPoP-bound grant and `jwt-bearer` for a certificate-bound grant ({{Section 4.4 of ID-JAG}}), in place of the default preference for `jwt-pop` ({{token-request}}).
 3. Binding policy: optional. With a valid DPoP proof, the IdP Authorization Server binds the grant to the DPoP key, unless its local policy selects a certificate binding ({{Section 9.11.1.1 of ID-JAG}}).
-4. Client identity: a Resource Authorization Server can accept a key-bound grant in place of client authentication. The IdP Authorization Server authenticates the client in the Token Exchange request, binds the grant to the key or certificate for which that request carries proof of possession, and identifies the client in the grant's `client_id` claim, which holds the client's identifier at the Resource Authorization Server ({{Section 3.1 of ID-JAG}}).
-5. Additional processing: a Resource Authorization Server validates a certificate presented for a certificate-bound authorization grant as described in {{Section 2 of RFC8705}} ({{Section 9.11.2.2 of ID-JAG}}). It rejects an unbound grant with the `invalid_grant` error code when the resource requires sender-constrained access tokens and the request carries neither a DPoP proof nor a TLS client certificate ({{Section 9.11.1.2.4 of ID-JAG}}, {{Section 9.11.2.2 of ID-JAG}}).
+4. Client identity: a Resource Authorization Server can accept a key-bound grant in place of client authentication. The IdP Authorization Server authenticates the client in the Token Exchange request, binds the grant to the key or certificate whose possession that request proves, and identifies the client in the grant's `client_id` claim, which holds the client's identifier at the Resource Authorization Server ({{Section 3.1 of ID-JAG}}).
+5. Additional processing: a Resource Authorization Server validates a certificate presented for a certificate-bound grant as {{Section 2 of RFC8705}} describes ({{Section 9.11.2.2 of ID-JAG}}). It rejects an unbound grant with the `invalid_grant` error code when the resource requires sender-constrained access tokens and the request carries neither a DPoP proof nor a TLS client certificate ({{Section 9.11.1.2.4 of ID-JAG}}, {{Section 9.11.2.2 of ID-JAG}}).
 
 ## Conflicts
 
-Each conflict could be resolved by a change to this specification or to the other document (item 2 of {{open-issues}}):
+Each conflict could be resolved by changing either document (item 2 of {{open-issues}}):
 
 * Certificate binding with a DPoP proof:
-  * At issuance: {{Section 9.11 of ID-JAG}} lets the IdP Authorization Server's local policy choose a certificate binding when a request carries both a DPoP proof and a TLS client certificate, whereas under this specification the issuing authorization server binds only to the key of the DPoP proof ({{binding-request}}, {{proof-replay}}).
-  * At redemption: {{Section 9.11.2.2 of ID-JAG}} permits a Resource Authorization Server to issue a certificate-bound access token for a DPoP-bound ID-JAG when the client presents a TLS client certificate, whereas {{binding-outcomes}} permits only the key of the DPoP proof; binding the access token to that key satisfies both.
-* Required `jwt-bearer` registration. {{Section 8 of ID-JAG}} requires a client that includes `urn:ietf:params:oauth:grant-profile:id-jag` in its `authorization_grant_profiles_supported` client metadata value to include `jwt-bearer` in its `grant_types` client metadata value, which prevents a Resource Authorization Server from expressing a key-bound-only restriction through that client's `grant_types` registration ({{client-metadata}}). A client that redeems a certificate-bound ID-JAG also needs `jwt-bearer` in that registration under {{Section 4.4 of ID-JAG}}.
+  * At issuance, for a request with both a DPoP proof and a TLS client certificate, the IdP Authorization Server's local policy can choose a certificate binding ({{Section 9.11 of ID-JAG}}); under this specification, the issuing authorization server binds only to the key of the DPoP proof ({{binding-request}}, {{proof-replay}}).
+  * At redemption, for a DPoP-bound ID-JAG presented with a TLS client certificate, a Resource Authorization Server can issue a certificate-bound access token ({{Section 9.11.2.2 of ID-JAG}}); {{binding-outcomes}} permits only the key of the DPoP proof. Binding the access token to that key satisfies both.
+* Required `jwt-bearer` registration. A client whose `authorization_grant_profiles_supported` client metadata value includes `urn:ietf:params:oauth:grant-profile:id-jag` has to include `jwt-bearer` in its `grant_types` value ({{Section 8 of ID-JAG}}), as does a client that redeems a certificate-bound ID-JAG ({{Section 4.4 of ID-JAG}}). A Resource Authorization Server therefore cannot limit such a client to key-bound grants through that client's `grant_types` registration ({{client-metadata}}).
 * Key in a `requested_cnf` claim. {{ID-CHAINING}} defines no profile of this specification, so the defaults in {{profiles}} apply. The access token in {{Appendix B.3 of ID-CHAINING}} is bound to a key that the grant conveys in a `requested_cnf` claim, a binding that {{binding-outcomes}} does not permit when the grant's `cnf` claim identifies a different key.
 
 # Open Issues {#open-issues}
