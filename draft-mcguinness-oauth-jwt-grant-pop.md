@@ -602,8 +602,6 @@ The following is an example of the metadata of a resource authorization server a
   "issuer": "https://as.example/",
   "token_endpoint": "https://as.example/token",
   "grant_types_supported": [
-    "authorization_code",
-    "refresh_token",
     "urn:ietf:params:oauth:grant-type:jwt-bearer",
     "urn:ietf:params:oauth:grant-type:jwt-pop"
   ],
