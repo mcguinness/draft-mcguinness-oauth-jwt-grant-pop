@@ -671,7 +671,7 @@ Adopting this specification can make a resource authorization server reject auth
 
 ## Cross-JWT Confusion {#cross-jwt}
 
-A key-bound authorization grant and a DPoP-bound JWT access token for the same client can carry the same `jkt` value, so a party that receives one could present it where the other is expected. The `aud` claim of a grant identifies an authorization server ({{RFC10070}}), and an explicit `typ` value ({{Section 3.11 of RFC8725}}) lets a recipient reject a JWT of the wrong kind ({{Section 3.12 of RFC8725}}). {{processing}} gives the `typ` checks of a resource authorization server.
+A key-bound authorization grant and a DPoP-bound JWT access token for the same client can carry the same `jkt` value, so a party that receives one could present it where the other is expected. The `aud` claim of a grant identifies an authorization server ({{Section 4 of RFC10070}}), and an explicit `typ` value ({{Section 3.11 of RFC8725}}) lets a recipient reject a JWT of the wrong kind ({{Section 3.12 of RFC8725}}). {{processing}} gives the `typ` checks of a resource authorization server.
 
 ## DPoP Proof Replay {#proof-replay}
 
