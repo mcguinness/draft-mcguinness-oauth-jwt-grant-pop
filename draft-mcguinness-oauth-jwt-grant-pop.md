@@ -156,7 +156,7 @@ The examples are non-normative. They use the public key from the examples in {{R
 
 ## Confirmation Claim {#cnf-claim}
 
-An issuing authorization server binds an authorization grant by including in it a `cnf` claim ({{Section 3.1 of RFC7800}}). The confirmation member of the claim identifies the key or certificate whose possession the client proves when it redeems the grant:
+An issuing authorization server binds an authorization grant by including a `cnf` claim ({{Section 3.1 of RFC7800}}) whose confirmation member identifies the key or certificate whose possession the client proves when it redeems the grant:
 
 * `jkt` ({{Section 6.1 of RFC9449}}), in a DPoP-bound authorization grant, contains the JWK SHA-256 Thumbprint {{RFC7638}} of the client's public key.
 * `x5t#S256` ({{Section 3.1 of RFC8705}}), in a certificate-bound authorization grant, contains the SHA-256 thumbprint of the DER encoding of the client's certificate.
@@ -210,7 +210,7 @@ Two confirmation members, or a confirmation member and the client's own key or c
 * A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
 * Members of different confirmation methods, other than a `jwk` and `jkt` pair, do not match.
 
-The following `jwk` member matches the `jkt` member in {{ex-grant}}, because the JWK SHA-256 Thumbprint of its key is that `jkt` value:
+The following `jwk` member matches the `jkt` member in {{ex-grant}}:
 
 ~~~ json
 {
