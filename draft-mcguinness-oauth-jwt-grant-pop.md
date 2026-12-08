@@ -276,7 +276,7 @@ An issuing authorization server that supports this specification MUST support at
 
 For a Token Exchange request for a JWT authorization grant, the issuing authorization server MUST also ensure the following, and MUST otherwise reject the request with the indicated error code, using the precedence in {{errors}} if several checks fail:
 
-1. Any DPoP proof that the request contains is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}.
+1. Any DPoP proof that the request contains is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof` ({{Section 5 of RFC9449}}), or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}.
 2. For each `subject_token` or `actor_token` that is bound to a key or certificate, the request proves possession of that key or certificate, or the requesting client is exempt ({{bound-subject}}); otherwise, `invalid_request` ({{Section 2.2.2 of RFC8693}}).
 3. Binding is not required, or the issuing authorization server binds the authorization grant ({{binding-request}}, {{cert-binding}}); otherwise, the error code that {{required-binding}} gives.
 
@@ -439,7 +439,7 @@ To use the `jwt-pop` grant type, the client sends the following parameters and p
 `scope`:
 : OPTIONAL. The requested scope, as defined in {{Section 4.1 of RFC7521}}.
 
-The resource authorization server processes the request as defined in {{processing}}, and MUST also reject it with the `invalid_grant` error code if the authorization grant has no `cnf` claim. {{grant-type-substitution}} describes what this grant type adds. The `jwt-pop` grant type has no corresponding `response_types` value ({{Section 2.1 of RFC7591}}).
+The resource authorization server processes the request as defined in {{processing}}, and MUST also reject it with the `invalid_grant` error code ({{Section 5.2 of RFC6749}}) if the authorization grant has no `cnf` claim. {{grant-type-substitution}} describes what this grant type adds. The `jwt-pop` grant type has no corresponding `response_types` value ({{Section 2.1 of RFC7591}}).
 
 The following is an example of a `jwt-pop` request for the authorization grant in {{ex-grant}}, from a client that does not authenticate:
 
