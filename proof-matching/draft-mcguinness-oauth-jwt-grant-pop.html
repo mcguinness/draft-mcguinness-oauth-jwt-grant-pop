@@ -1575,23 +1575,22 @@ appear in all capitals, as shown here.<a href="#section-1.3-1" class="pilcrow">�
         <h3 id="name-matching-a-proof-to-a-confi">
 <a href="#section-2.2" class="section-number selfRef">2.2. </a><a href="#name-matching-a-proof-to-a-confi" class="section-name selfRef">Matching a Proof to a Confirmation Member</a>
         </h3>
-<p id="section-2.2-1">Two confirmation members, or a confirmation member and the client's own key or certificate, are compared by confirmation method and value, not by byte representation:<a href="#section-2.2-1" class="pilcrow">¶</a></p>
+<p id="section-2.2-1">Two confirmation members, or a confirmation member and a key or certificate, such as the client's own, are compared by confirmation method and value, not by byte representation. They match if the comparison finds them equal:<a href="#section-2.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-2.2-2.1">
-            <p id="section-2.2-2.1.1">A thumbprint member, such as <code>jkt</code> or <code>x5t#S256</code>, is compared as the base64url-encoded string it contains, character by character.<a href="#section-2.2-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-2.2-2.1.1">A thumbprint member, such as <code>jkt</code> or <code>x5t#S256</code>, is compared as the base64url-encoded string it contains, character by character. A public key is compared with a <code>jkt</code> member through its JWK SHA-256 Thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>, and a certificate with an <code>x5t#S256</code> member through the SHA-256 thumbprint of its DER encoding (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).<a href="#section-2.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-2.2-2.2">
-            <p id="section-2.2-2.2.1">A public key in a <code>jwk</code> member is compared with the public key in another <code>jwk</code> member, with a <code>jkt</code> member, or with the client's own public key, by computing JWK SHA-256 Thumbprints <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>.<a href="#section-2.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-2.2-2.2.1">A public key in a <code>jwk</code> member is compared with the public key in another <code>jwk</code> member, with a <code>jkt</code> member, or with a public key, such as the client's own or that of a DPoP proof, by computing JWK SHA-256 Thumbprints <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>.<a href="#section-2.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-2.2-2.3">
             <p id="section-2.2-2.3.1">Members of different confirmation methods, other than a <code>jwk</code> and <code>jkt</code> pair, do not match.<a href="#section-2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-2.2-3">A key or certificate is compared with a member through thumbprints: the JWK SHA-256 Thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of a public key with a <code>jkt</code> member or with the JWK SHA-256 Thumbprint of the key in a <code>jwk</code> member, and the SHA-256 thumbprint of the DER encoding of a certificate with an <code>x5t#S256</code> member (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>). The key or certificate matches the member if these thumbprints are equal.<a href="#section-2.2-3" class="pilcrow">¶</a></p>
-<p id="section-2.2-4">The following is an example of a <code>jwk</code> member that matches the <code>jkt</code> member in <a href="#ex-grant" class="auto internal xref">Figure 2</a>:<a href="#section-2.2-4" class="pilcrow">¶</a></p>
+<p id="section-2.2-3">The following is an example of a <code>jwk</code> member that matches the <code>jkt</code> member in <a href="#ex-grant" class="auto internal xref">Figure 2</a>:<a href="#section-2.2-3" class="pilcrow">¶</a></p>
 <span id="name-a-jwk-confirmation-member"></span><div id="ex-jwk">
 <figure id="figure-4">
-          <div class="lang-json sourcecode" id="section-2.2-5.1">
+          <div class="lang-json sourcecode" id="section-2.2-4.1">
 <pre>
 {
   "jwk": {
@@ -1607,13 +1606,13 @@ appear in all capitals, as shown here.<a href="#section-1.3-1" class="pilcrow">�
 <a href="#name-a-jwk-confirmation-member" class="selfRef">A jwk Confirmation Member</a>
           </figcaption></figure>
 </div>
-<p id="section-2.2-6">The public key of a DPoP proof is the public key in its <code>jwk</code> JOSE Header Parameter (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). A request proves possession of the key or certificate that a <code>jkt</code>, <code>jwk</code>, or <code>x5t#S256</code> member identifies if:<a href="#section-2.2-6" class="pilcrow">¶</a></p>
+<p id="section-2.2-5">The public key of a DPoP proof is the public key in its <code>jwk</code> JOSE Header Parameter (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). A request proves possession of the key or certificate that a <code>jkt</code>, <code>jwk</code>, or <code>x5t#S256</code> member identifies if:<a href="#section-2.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-2.2-7.1">
-            <p id="section-2.2-7.1.1">for a <code>jkt</code> or <code>jwk</code> member, the request contains, in the DPoP HTTP header field, a DPoP proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4" class="relref">Section 4</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) that is valid as described in <span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and whose public key matches the member; or<a href="#section-2.2-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-2.2-6.1">
+            <p id="section-2.2-6.1.1">for a <code>jkt</code> or <code>jwk</code> member, the request contains, in the DPoP HTTP header field, a DPoP proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4" class="relref">Section 4</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) that is valid as described in <span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and whose public key matches the member; or<a href="#section-2.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-2.2-7.2">
-            <p id="section-2.2-7.2.1">for an <code>x5t#S256</code> member, the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key, and that certificate matches the member.<a href="#section-2.2-7.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-2.2-6.2">
+            <p id="section-2.2-6.2.1">for an <code>x5t#S256</code> member, the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key, and that certificate matches the member.<a href="#section-2.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -1931,18 +1930,7 @@ Cache-Control: no-store
 </li>
         </ol>
 <p id="section-5.1-3">If the request is rejected with the <code>unauthorized_client</code> or <code>unsupported_grant_type</code> error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>); a resource authorization server that supports this specification does not record the grant as used when it rejects the request (<a href="#processing" class="auto internal xref">Section 5.2</a>).<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.1-4">The client proves possession of the key or certificate identified by the authorization grant's <code>cnf</code> claim (<a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>):<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.1-5.1">
-            <p id="section-5.1-5.1.1">For a <code>jkt</code> or <code>jwk</code> member, the client <span class="bcp14">MUST</span> include a DPoP proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4" class="relref">Section 4</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) signed with that key in the DPoP HTTP header field of the request.<a href="#section-5.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.2">
-            <p id="section-5.1-5.2.1">For an <code>x5t#S256</code> member, the client <span class="bcp14">MUST</span> send the request over a mutual-TLS connection that uses that certificate, to the token endpoint, using its mutual-TLS endpoint alias where the resource authorization server publishes one (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-5" class="relref">Section 5</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).<a href="#section-5.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.3">
-            <p id="section-5.1-5.3.1">For another confirmation method, the client proves possession as the specification that defines that method describes (<a href="#cnf-claim" class="auto internal xref">Section 2.1</a>).<a href="#section-5.1-5.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
+<p id="section-5.1-4">For a <code>jkt</code>, <code>jwk</code>, or <code>x5t#S256</code> member of the authorization grant's <code>cnf</code> claim, the client <span class="bcp14">MUST</span> prove possession of the key or certificate that the member identifies, as <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a> specifies. For an <code>x5t#S256</code> member, the client <span class="bcp14">MUST</span> send the request to the mutual-TLS endpoint alias of the token endpoint where the resource authorization server publishes one (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-5" class="relref">Section 5</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>). For another confirmation method, the client proves possession as the specification that defines that method describes (<a href="#cnf-claim" class="auto internal xref">Section 2.1</a>).<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <div id="jwt-pop">
 <section id="section-5.1.1">
           <h4 id="name-proof-of-possession-grant-t">
@@ -2066,15 +2054,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
             </ul>
 </li>
           <li id="section-5.2-7.3">
-            <p id="section-5.2-7.3.1">For an <code>x5t#S256</code> member:<a href="#section-5.2-7.3.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.2-7.3.2.1">
-                <p id="section-5.2-7.3.2.1.1">the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key; otherwise, <code>invalid_grant</code>; and<a href="#section-5.2-7.3.2.1.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-5.2-7.3.2.2">
-                <p id="section-5.2-7.3.2.2.1">that certificate matches the <code>x5t#S256</code> member (<a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>); otherwise, <code>invalid_grant</code>.<a href="#section-5.2-7.3.2.2.1" class="pilcrow">¶</a></p>
-</li>
-            </ul>
+            <p id="section-5.2-7.3.1">For an <code>x5t#S256</code> member, the request proves possession of the certificate that the member identifies, as <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a> specifies; otherwise, <code>invalid_grant</code>.<a href="#section-5.2-7.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-5.2-8">For another confirmation method, the resource authorization server <span class="bcp14">MUST</span> verify possession as the specification that defines it describes, and <span class="bcp14">MUST</span> otherwise reject the request with the error code that specification gives or, if it gives none, <code>invalid_grant</code>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>

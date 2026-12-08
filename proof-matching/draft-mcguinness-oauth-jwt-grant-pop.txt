@@ -359,26 +359,25 @@ Table of Contents
 
 2.2.  Matching a Proof to a Confirmation Member
 
-   Two confirmation members, or a confirmation member and the client's
-   own key or certificate, are compared by confirmation method and
-   value, not by byte representation:
+   Two confirmation members, or a confirmation member and a key or
+   certificate, such as the client's own, are compared by confirmation
+   method and value, not by byte representation.  They match if the
+   comparison finds them equal:
 
    *  A thumbprint member, such as jkt or x5t#S256, is compared as the
-      base64url-encoded string it contains, character by character.
+      base64url-encoded string it contains, character by character.  A
+      public key is compared with a jkt member through its JWK SHA-256
+      Thumbprint [RFC7638], and a certificate with an x5t#S256 member
+      through the SHA-256 thumbprint of its DER encoding (Section 3.1 of
+      [RFC8705]).
 
    *  A public key in a jwk member is compared with the public key in
-      another jwk member, with a jkt member, or with the client's own
-      public key, by computing JWK SHA-256 Thumbprints [RFC7638].
+      another jwk member, with a jkt member, or with a public key, such
+      as the client's own or that of a DPoP proof, by computing JWK
+      SHA-256 Thumbprints [RFC7638].
 
    *  Members of different confirmation methods, other than a jwk and
       jkt pair, do not match.
-
-   A key or certificate is compared with a member through thumbprints:
-   the JWK SHA-256 Thumbprint [RFC7638] of a public key with a jkt
-   member or with the JWK SHA-256 Thumbprint of the key in a jwk member,
-   and the SHA-256 thumbprint of the DER encoding of a certificate with
-   an x5t#S256 member (Section 3.1 of [RFC8705]).  The key or
-   certificate matches the member if these thumbprints are equal.
 
    The following is an example of a jwk member that matches the jkt
    member in Figure 2:
@@ -826,21 +825,14 @@ Table of Contents
    server that supports this specification does not record the grant as
    used when it rejects the request (Section 5.2).
 
-   The client proves possession of the key or certificate identified by
-   the authorization grant's cnf claim (Section 2.2):
-
-   *  For a jkt or jwk member, the client MUST include a DPoP proof
-      (Section 4 of [RFC9449]) signed with that key in the DPoP HTTP
-      header field of the request.
-
-   *  For an x5t#S256 member, the client MUST send the request over a
-      mutual-TLS connection that uses that certificate, to the token
-      endpoint, using its mutual-TLS endpoint alias where the resource
-      authorization server publishes one (Section 5 of [RFC8705]).
-
-   *  For another confirmation method, the client proves possession as
-      the specification that defines that method describes
-      (Section 2.1).
+   For a jkt, jwk, or x5t#S256 member of the authorization grant's cnf
+   claim, the client MUST prove possession of the key or certificate
+   that the member identifies, as Section 2.2 specifies.  For an
+   x5t#S256 member, the client MUST send the request to the mutual-TLS
+   endpoint alias of the token endpoint where the resource authorization
+   server publishes one (Section 5 of [RFC8705]).  For another
+   confirmation method, the client proves possession as the
+   specification that defines that method describes (Section 2.1).
 
 5.1.1.  Proof-of-Possession Grant Type
 
@@ -971,14 +963,9 @@ Table of Contents
        *  the public key of the DPoP proof matches the jkt or jwk member
           (Section 2.2); otherwise, invalid_grant.
 
-   3.  For an x5t#S256 member:
-
-       *  the request was received on a TLS connection in whose
-          handshake the client presented a certificate and proved
-          possession of its private key; otherwise, invalid_grant; and
-
-       *  that certificate matches the x5t#S256 member (Section 2.2);
-          otherwise, invalid_grant.
+   3.  For an x5t#S256 member, the request proves possession of the
+       certificate that the member identifies, as Section 2.2 specifies;
+       otherwise, invalid_grant.
 
    For another confirmation method, the resource authorization server
    MUST verify possession as the specification that defines it
