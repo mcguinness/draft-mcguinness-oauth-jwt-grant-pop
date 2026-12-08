@@ -202,12 +202,12 @@ A specification that defines another confirmation method for key-bound authoriza
 
 It can also define how a client proves possession of a token bound with that method that the client presents as a `subject_token` or `actor_token` ({{bound-subject}}).
 
-## Comparing Confirmation Members {#cnf-comparison}
+## Matching a Proof to a Confirmation Member {#cnf-comparison}
 
-Two confirmation members, or a confirmation member and the client's own key or certificate, are compared by confirmation method and value, not by byte representation:
+Two confirmation members, or a confirmation member and a key or certificate, such as the client's own, are compared by confirmation method and value, not by byte representation. They match if the comparison finds them equal:
 
-* A thumbprint member, such as `jkt` or `x5t#S256`, is compared as the base64url-encoded string it contains, character by character.
-* A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
+* A thumbprint member, such as `jkt` or `x5t#S256`, is compared as the base64url-encoded string it contains, character by character. A public key is compared with a `jkt` member through the public key's JWK SHA-256 Thumbprint {{RFC7638}}, and a certificate with an `x5t#S256` member through the SHA-256 thumbprint of the certificate's DER encoding ({{Section 3.1 of RFC8705}}).
+* A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with a public key, such as the client's own or that of a DPoP proof, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
 * Members of different confirmation methods, other than a `jwk` and `jkt` pair, do not match.
 
 The following is an example of a `jwk` member that matches the `jkt` member in {{ex-grant}}:
@@ -223,6 +223,11 @@ The following is an example of a `jwk` member that matches the `jkt` member in {
 }
 ~~~
 {: #ex-jwk title="A jwk Confirmation Member"}
+
+The public key of a DPoP proof is the public key in its `jwk` JOSE Header Parameter ({{Section 4.2 of RFC9449}}). A request proves possession of the key or certificate that a `jkt`, `jwk`, or `x5t#S256` member identifies if:
+
+* for a `jkt` or `jwk` member, the request contains, in the DPoP HTTP header field, a DPoP proof ({{Section 4 of RFC9449}}) that is valid as described in {{Section 4.3 of RFC9449}} and whose public key matches the member; or
+* for an `x5t#S256` member, the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key, and that certificate matches the member.
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
@@ -288,8 +293,7 @@ The issuing authorization server determines which confirmation methods are permi
 
 Item 2 of {{issuer-processing}} applies to a bound `subject_token` or `actor_token`, such as a refresh token issued to a public client ({{Section 5 of RFC9449}}). The issuing authorization server MUST treat a `subject_token` or `actor_token` as bound if the token contains a `cnf` claim, or if the issuing authorization server's validation of the token, including its own records of the token, yields a `cnf` value, whatever that claim or value contains. Possession of such a token is proven only if its `cnf` claim or value is a JSON object that contains exactly one confirmation member, and the request proves possession of the key or certificate that the member identifies:
 
-* for a `jkt` or `jwk` member, with a DPoP proof signed with the key;
-* for an `x5t#S256` member, over a mutual-TLS connection that uses the certificate; or
+* for a `jkt`, `jwk`, or `x5t#S256` member, as {{cnf-comparison}} describes; or
 * for another member that the issuing authorization server recognizes, as the specification that defines that member describes for a Token Exchange request (if that specification describes no such proof, the request does not prove possession).
 
 A request cannot prove possession for a member that the issuing authorization server does not recognize.
@@ -350,7 +354,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
 
 ### Binding the Authorization Grant {#bind}
 
-To bind an authorization grant, the issuing authorization server includes a `cnf` claim ({{format}}) whose confirmation member identifies the client's key or certificate: for a DPoP binding request, the public key in the `jwk` JOSE Header Parameter of the DPoP proof; for a certificate binding, the TLS client certificate that the client presented. The issuing authorization server MUST NOT bind a grant to a key or certificate whose possession the client has not proven in the request for the grant.
+To bind an authorization grant, the issuing authorization server includes a `cnf` claim ({{format}}) whose confirmation member identifies the client's key or certificate: for a DPoP binding request, the public key of the DPoP proof ({{cnf-comparison}}); for a certificate binding, the TLS client certificate that the client presented. The issuing authorization server MUST NOT bind a grant to a key or certificate whose possession the client has not proven in the request for the grant.
 
 The issuing authorization server need not establish before issuance that the resource authorization server verifies the binding ({{non-enforcing-consumers}}). If binding is required and the issuing authorization server does not bind the grant, it MUST NOT issue the grant.
 
@@ -420,11 +424,7 @@ The client presents a key-bound authorization grant in an access token request (
 
 If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}); a resource authorization server that supports this specification does not record the grant as used when it rejects the request ({{processing}}).
 
-The client proves possession of the key or certificate identified by the authorization grant's `cnf` claim:
-
-* For a `jkt` or `jwk` member, the client MUST include a DPoP proof ({{Section 4 of RFC9449}}) signed with that key in the DPoP HTTP header field of the request.
-* For an `x5t#S256` member, the client MUST send the request over a mutual-TLS connection that uses that certificate, to the token endpoint, using its mutual-TLS endpoint alias where the resource authorization server publishes one ({{Section 5 of RFC8705}}).
-* For another confirmation method, the client proves possession as the specification that defines that method describes ({{cnf-claim}}).
+For a `jkt` or `jwk` member of the authorization grant's `cnf` claim, the client MUST include in the DPoP HTTP header field of the request a DPoP proof ({{Section 4 of RFC9449}}) whose public key matches the member ({{cnf-comparison}}). For an `x5t#S256` member, the client MUST send the request over a mutual-TLS connection in which it presents a certificate that matches the member, to the token endpoint, using its mutual-TLS endpoint alias where the resource authorization server publishes one ({{Section 5 of RFC8705}}). For another confirmation method, the client proves possession as the specification that defines that method describes ({{cnf-claim}}).
 
 ### Proof-of-Possession Grant Type {#jwt-pop}
 
@@ -489,10 +489,8 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
 2. For a `jkt` or `jwk` member:
    * the request contains a DPoP proof; otherwise, `invalid_grant`, not `use_dpop_nonce`;
    * the DPoP proof is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}; and
-   * the JWK SHA-256 Thumbprint {{RFC7638}} of the public key in the `jwk` JOSE Header Parameter of the DPoP proof equals the `jkt` value or the JWK SHA-256 Thumbprint of the key in the `jwk` member ({{cnf-comparison}}); otherwise, `invalid_grant`.
-3. For an `x5t#S256` member:
-   * the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key; otherwise, `invalid_grant`; and
-   * the SHA-256 thumbprint of the DER encoding of that certificate equals the `x5t#S256` value ({{Section 3.1 of RFC8705}}); otherwise, `invalid_grant`.
+   * the public key of the DPoP proof matches the `jkt` or `jwk` member ({{cnf-comparison}}); otherwise, `invalid_grant`.
+3. For an `x5t#S256` member, the request proves possession of the certificate that the member identifies, as {{cnf-comparison}} specifies; otherwise, `invalid_grant`.
 
 For another confirmation method, the resource authorization server MUST verify possession as the specification that defines it describes, and MUST otherwise reject the request with the error code that specification gives or, if it gives none, `invalid_grant`.
 
