@@ -230,11 +230,11 @@ This section covers JWT authorization grants issued through Token Exchange ({{Se
 
 ## Token Exchange Request {#te-request}
 
-A client requests a DPoP-bound authorization grant by including a DPoP proof ({{Section 4 of RFC9449}}) in the DPoP HTTP header field of a Token Exchange request, as it would for a DPoP-bound access token. The client signs the DPoP proof with the key that it will use to redeem the grant.
+A client requests a DPoP-bound authorization grant by including, in the DPoP HTTP header field of a Token Exchange request, a DPoP proof ({{Section 4 of RFC9449}}) signed with the key that it will use to redeem the grant.
 
-The client sends a separate DPoP proof to each authorization server, signed with the same key, because the `htu` claim of a DPoP proof identifies the endpoint that receives it ({{Section 4.2 of RFC9449}}). The key's algorithm therefore needs to be one that each authorization server accepts and, if the access token is bound to the key, that the resource server accepts; each server can list the algorithms that it accepts in its `dpop_signing_alg_values_supported` metadata parameter ({{Section 5.1 of RFC9449}}, {{Section 2 of RFC9728}}).
+The client sends a separate DPoP proof, signed with the same key, to each authorization server, because the `htu` claim of a DPoP proof identifies the endpoint that receives it ({{Section 4.2 of RFC9449}}). The key's algorithm therefore has to be one that each authorization server accepts and, if the access token is bound to the key, that the resource server accepts, as their `dpop_signing_alg_values_supported` metadata parameters can list ({{Section 5.1 of RFC9449}}, {{Section 2 of RFC9728}}).
 
-The following is an example of a DPoP binding request for an authorization grant whose audience is the resource authorization server `https://as.example/`, from a client that authenticates with a client secret:
+The following is an example of a DPoP binding request from a client that authenticates with a client secret:
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -265,8 +265,8 @@ The DPoP proof in that request carries the example public key ({{cnf-comparison}
 
 Unless it is exempt, a client MUST prove possession, in its Token Exchange request, of the key or certificate to which each bound `subject_token` or `actor_token` is bound, as {{bound-subject}} describes. Two consequences follow:
 
-* A request carries at most one DPoP proof ({{Section 4.3 of RFC9449}}). A request whose `subject_token` and `actor_token` are bound to different DPoP keys therefore proves possession of at most one of them, and is rejected unless the client is exempt for each token whose key the DPoP proof does not match.
-* An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound ({{binding-request}}). A key-bound grant therefore has the same key as each DPoP-bound `subject_token` or `actor_token` whose possession the request proves.
+* A request carries at most one DPoP proof ({{Section 4.3 of RFC9449}}), so a request whose `subject_token` and `actor_token` are bound to different DPoP keys is rejected unless the client is exempt for each token whose key the DPoP proof does not match.
+* An authorization grant issued in response to a DPoP binding request is unbound or bound to the key of that request's DPoP proof ({{binding-request}}), which is the key of each DPoP-bound `subject_token` or `actor_token` whose possession the request proves.
 
 A TLS client certificate in a request does not ask for a certificate binding ({{cert-binding}}). A grant's profile, or the client's registration at the issuing authorization server, can require binding ({{required-binding}}). This specification defines no per-request option for requiring binding, and no client metadata for registering that requirement. A client that requires a key-bound grant also checks the response ({{client-processing}}).
 
