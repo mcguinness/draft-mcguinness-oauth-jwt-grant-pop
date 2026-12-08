@@ -385,7 +385,7 @@ A client that will present the issued token as a JWT authorization grant determi
 * a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate that the client expects for its request:
   * for a DPoP binding request, the public key of its DPoP proof;
   * for a request that contained no DPoP proof and requested a binding with another confirmation method, the key or certificate for which it requested the binding, as the specification that defines that method determines; and
-  * for any other request, the TLS client certificate that it presented in the request, if any; without one, no confirmation member matches.
+  * for any other request, the TLS client certificate that it presented in the request, if any (without one, no confirmation member matches).
 
 Otherwise, it presents the token with proof of possession of the key or certificate that the confirmation member identifies, if any ({{token-request}}).
 
@@ -468,7 +468,7 @@ The following differences from {{JWT-DPOP-GRANT}} affect existing implementation
   * binds an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}; and
   * binds an authorization grant only to a key whose possession the request for the grant proves ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends verifying possession.
 * A resource authorization server:
-  * verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}); under `jwt-bearer`, a server that implements only {{JWT-DPOP-GRANT}} rejects a grant that contains a `jkt` member and, for other confirmation methods, applies its usual grant checks without verifying the binding ({{non-enforcing-consumers}}); and
+  * verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}), whereas, under `jwt-bearer`, a server that implements only {{JWT-DPOP-GRANT}} rejects a grant that contains a `jkt` member and, for other confirmation methods, applies its usual grant checks without verifying the binding ({{non-enforcing-consumers}}); and
   * returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
 
 ## Resource Authorization Server Processing {#processing}
@@ -662,7 +662,7 @@ A separate grant type does not by itself prevent substitution: a party holding a
 
 Beyond that verification, the `jwt-pop` grant type adds the following:
 
-* a requirement for a key-bound grant in each request; a resource authorization server that does not support the grant type rejects the request with the `unsupported_grant_type` error code ({{Section 5.2 of RFC6749}}), whereas a server ignores client metadata that it does not understand ({{Section 2 of RFC7591}}); and
+* a requirement for a key-bound grant in each request: a resource authorization server that does not support the grant type rejects the request with the `unsupported_grant_type` error code ({{Section 5.2 of RFC6749}}), whereas a server ignores client metadata that it does not understand ({{Section 2 of RFC7591}}); and
 * a way to limit an identified client to key-bound grants through its registration ({{client-metadata}}).
 
 Verifying a key-bound grant presented with the `jwt-bearer` grant type, instead of rejecting it as {{JWT-DPOP-GRANT}} does for a grant with a `jkt` member, lets clients registered only for `jwt-bearer` keep working.
