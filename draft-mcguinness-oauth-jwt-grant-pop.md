@@ -147,7 +147,7 @@ This specification refers to grant types by the short names in {{grant-type-name
 |---|---|---|
 | `jwt-bearer` | `urn:ietf:params:oauth:grant-type:jwt-bearer` | {{Section 2.1 of RFC7523}} |
 | `jwt-pop` | `urn:ietf:params:oauth:grant-type:jwt-pop` | {{jwt-pop}} |
-| `jwt-dpop` | `urn:ietf:params:oauth:grant-type:jwt-dpop` | {{JWT-DPOP-GRANT}}, {{legacy-jwt-dpop}} |
+| `jwt-dpop` | `urn:ietf:params:oauth:grant-type:jwt-dpop` | {{JWT-DPOP-GRANT}} and {{legacy-jwt-dpop}} |
 {: #grant-type-names title="Grant Type Short Names"}
 
 The examples are non-normative. They use the public key from the examples in {{RFC9449}}, an issuing authorization server at `https://issuer.example/`, and a resource authorization server at `https://as.example/`. Request bodies are shown with extra line breaks and without URL encoding, and tokens are truncated.
