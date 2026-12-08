@@ -536,7 +536,7 @@ For a refresh token issued to a public client ({{refresh}}), the last row of {{b
 
 ## Refresh Tokens {#refresh}
 
-In this section and in {{token-response}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that it issues for a key-bound authorization grant, the resource authorization server applies {{Section 5 of RFC9449}}, which requires binding a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends binding one to the client's certificate, within the limits of {{token-response}}. If it does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead.
+In this section and in {{token-response}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that the resource authorization server issues for a key-bound authorization grant, it applies {{Section 5 of RFC9449}}, which requires binding a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends binding a refresh token issued to a public client to the client's certificate. Both apply within the limits of {{token-response}}. If the resource authorization server does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead.
 
 Whether to bind a refresh token issued to a confidential client to a key or certificate, departing from {{Section 5 of RFC9449}}, is open issue 6 ({{open-issues}}).
 
