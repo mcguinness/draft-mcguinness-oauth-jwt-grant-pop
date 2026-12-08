@@ -373,7 +373,7 @@ Cache-Control: no-store
   }
 }
 ~~~
-{: #ex-te-response title="Token Exchange Response with the cnf Parameter"}
+{: #ex-te-response title="Token Exchange Response with the cnf Response Parameter"}
 
 ## Client Processing of the Response {#client-processing}
 
@@ -395,7 +395,7 @@ When a JWT authorization grant is issued through an interface other than Token E
 
 # Token Exchange Response Parameter {#cnf-param}
 
-This specification defines the use of the `cnf` token response parameter, which {{RFC9201}} registers, in a Token Exchange response: it identifies the key or certificate to which the authorization server bound the token in the `access_token` parameter, whatever the type of that token ({{Section 2.2.1 of RFC8693}}), including an opaque or encrypted one, not only a JWT authorization grant. The `cnf` parameter does not describe a `refresh_token` in the same response.
+This specification defines the use of the `cnf` token response parameter, which {{RFC9201}} registers, in a Token Exchange response: it identifies the key or certificate to which the authorization server bound the token in the `access_token` parameter, whatever the type of that token ({{Section 2.2.1 of RFC8693}}), including an opaque or encrypted one, not only a JWT authorization grant. The `cnf` response parameter does not describe a `refresh_token` in the same response.
 
 `cnf`:
 : A JSON object that contains exactly one confirmation member, with the syntax and semantics of the `cnf` claim ({{Section 3.1 of RFC7800}}). Its presence depends on the issued token:
