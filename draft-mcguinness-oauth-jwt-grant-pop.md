@@ -165,10 +165,6 @@ An issuing authorization server binds an authorization grant by including in it 
 
 The `cnf` claim of an authorization grant that an issuing authorization server binds MUST contain exactly one confirmation member: one of these, or the member of another confirmation method that a specification defines for key-bound authorization grants. Requiring exactly one member is narrower than {{Section 3.1 of RFC7800}}, which requires only that a `cnf` claim "represent only a single proof-of-possession key".
 
-A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.
-
-A specification that defines another confirmation method for key-bound authorization grants MUST define, for that method: how the client requests the binding, in a request that contains no DPoP proof ({{binding-request}}), and checks it in the response; how the issuing authorization server establishes possession and binds the grant ({{bind}}), and otherwise responds to a request for that binding ({{required-binding}}); how the client proves possession when it redeems the grant and the resource authorization server verifies it ({{processing}}); and to which key or certificate the tokens issued for such a grant can be bound ({{token-response}}). It can also define how a client proves possession of a token bound with that method that it presents as a `subject_token` or `actor_token` ({{bound-subject}}).
-
 The following is an example of the claims of a DPoP-bound authorization grant:
 
 ~~~ json
@@ -196,6 +192,17 @@ The following is an example of the `cnf` claim of a certificate-bound authorizat
 }
 ~~~
 {: #cert-example title="Confirmation Claim of a Certificate-Bound Authorization Grant"}
+
+A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.
+
+A specification that defines another confirmation method for key-bound authorization grants MUST define, for that method:
+
+* how the client requests the binding, in a request that contains no DPoP proof ({{binding-request}}), and checks it in the response;
+* how the issuing authorization server establishes possession and binds the grant ({{bind}}), and otherwise responds to a request for that binding ({{required-binding}});
+* how the client proves possession when it redeems the grant, and how the resource authorization server verifies it ({{processing}}); and
+* to which key or certificate the tokens issued for such a grant can be bound ({{token-response}}).
+
+It can also define how a client proves possession of a token bound with that method that it presents as a `subject_token` or `actor_token` ({{bound-subject}}).
 
 ## Comparing Confirmation Members {#cnf-comparison}
 
