@@ -295,8 +295,7 @@ The issuing authorization server determines which confirmation methods are permi
 
 Item 2 of {{issuer-processing}} applies to a bound `subject_token` or `actor_token`, such as a refresh token issued to a public client ({{Section 5 of RFC9449}}). The issuing authorization server MUST treat a `subject_token` or `actor_token` as bound if the token contains a `cnf` claim, or if the issuing authorization server's validation of the token, including its own records of the token, yields a `cnf` value, whatever that claim or value contains. Possession of such a token is proven only if its `cnf` claim or value is a JSON object that contains exactly one confirmation member, and the request proves possession of the key or certificate that the member identifies:
 
-* for a `jkt` or `jwk` member, with a DPoP proof signed with the key;
-* for an `x5t#S256` member, over a mutual-TLS connection that uses the certificate; or
+* for a `jkt`, `jwk`, or `x5t#S256` member, as {{cnf-comparison}} describes; or
 * for another member that the issuing authorization server recognizes, as the specification that defines that member describes for a Token Exchange request (if that specification describes no such proof, the request does not prove possession).
 
 A request cannot prove possession for a member that the issuing authorization server does not recognize.
