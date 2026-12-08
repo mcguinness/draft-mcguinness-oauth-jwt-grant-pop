@@ -236,13 +236,6 @@ A client requests a DPoP-bound authorization grant by including a DPoP proof ({{
 
 The client sends a separate DPoP proof to each authorization server, signed with the same key, because the `htu` claim of a DPoP proof identifies the endpoint that receives it ({{Section 4.2 of RFC9449}}). The key's algorithm therefore needs to be one that each authorization server accepts and, if the access token is bound to the key, that the resource server accepts; each server can list the algorithms that it accepts in its `dpop_signing_alg_values_supported` metadata parameter ({{Section 5.1 of RFC9449}}, {{Section 2 of RFC9728}}).
 
-Unless the client is exempt, it MUST prove possession in the request of the key or certificate to which each bound `subject_token` or `actor_token` is bound, as {{bound-subject}} describes. Two consequences follow:
-
-* A request carries at most one DPoP proof ({{Section 4.3 of RFC9449}}). A request whose `subject_token` and `actor_token` are bound to different DPoP keys therefore proves possession of at most one of them, and is rejected unless the client is exempt for each token whose key the DPoP proof does not match.
-* An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound ({{binding-request}}). A key-bound grant therefore has the same key as each DPoP-bound `subject_token` or `actor_token` whose possession the request proves.
-
-A TLS client certificate in a request does not ask for a certificate binding ({{cert-binding}}), and no request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding ({{required-binding}}); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response ({{client-processing}}).
-
 The following is an example of a DPoP binding request for an authorization grant whose audience is the resource authorization server `https://as.example/`, from a client that authenticates with a client secret:
 
 ~~~ http-message
@@ -271,6 +264,13 @@ The DPoP proof in that request carries the example public key ({{cnf-comparison}
 }
 ~~~
 {: title="DPoP Proof Claims for the Issuing Authorization Server"}
+
+Unless it is exempt, a client MUST prove possession, in its Token Exchange request, of the key or certificate to which each bound `subject_token` or `actor_token` is bound, as {{bound-subject}} describes. Two consequences follow:
+
+* A request carries at most one DPoP proof ({{Section 4.3 of RFC9449}}). A request whose `subject_token` and `actor_token` are bound to different DPoP keys therefore proves possession of at most one of them, and is rejected unless the client is exempt for each token whose key the DPoP proof does not match.
+* An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound ({{binding-request}}). A key-bound grant therefore has the same key as each DPoP-bound `subject_token` or `actor_token` whose possession the request proves.
+
+A TLS client certificate in a request does not ask for a certificate binding ({{cert-binding}}), and no request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding ({{required-binding}}); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response ({{client-processing}}).
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
