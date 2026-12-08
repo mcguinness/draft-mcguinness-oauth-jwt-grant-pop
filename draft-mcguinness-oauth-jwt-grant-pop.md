@@ -825,4 +825,3 @@ This document replaces {{TE-CNF}} and {{JWT-DPOP-GRANT}} and generalizes the sen
 -00
 
 * Initial version, building on {{JWT-DPOP-GRANT}} and {{TE-CNF}}.
-* Generalizes the `jwt-dpop` grant type into the method-neutral `jwt-pop` grant type, adds the `jwt_grant_cnf_methods_supported` metadata parameter, keeps `jwt-dpop` as a legacy grant type, and verifies key-bound authorization grants whatever their grant type.
