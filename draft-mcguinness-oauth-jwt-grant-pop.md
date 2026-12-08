@@ -204,7 +204,7 @@ It can also define how a client proves possession of a token bound with that met
 
 ## Matching a Proof to a Confirmation Member {#cnf-comparison}
 
-Two confirmation members, or a confirmation member and a key or certificate, such as the client's own, are compared by confirmation method and value, not by byte representation. They match if the comparison finds them equal:
+The public key of a DPoP proof is the public key in its `jwk` JOSE Header Parameter ({{Section 4.2 of RFC9449}}). Two confirmation members, or a confirmation member and a key or certificate, such as the client's own, are compared by confirmation method and value, not by byte representation. They match if the comparison finds them equal:
 
 * A thumbprint member, such as `jkt` or `x5t#S256`, is compared as the base64url-encoded string it contains, character by character. A public key is compared with a `jkt` member through the public key's JWK SHA-256 Thumbprint {{RFC7638}}, and a certificate with an `x5t#S256` member through the SHA-256 thumbprint of the certificate's DER encoding ({{Section 3.1 of RFC8705}}).
 * A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with a public key, such as the client's own or that of a DPoP proof, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
@@ -224,7 +224,7 @@ The following is an example of a `jwk` member that matches the `jkt` member in {
 ~~~
 {: #ex-jwk title="A jwk Confirmation Member"}
 
-The public key of a DPoP proof is the public key in its `jwk` JOSE Header Parameter ({{Section 4.2 of RFC9449}}). A request proves possession of the key or certificate that a `jkt`, `jwk`, or `x5t#S256` member identifies if:
+A request proves possession of the key or certificate that a `jkt`, `jwk`, or `x5t#S256` member identifies if:
 
 * for a `jkt` or `jwk` member, the request contains, in the DPoP HTTP header field, a DPoP proof ({{Section 4 of RFC9449}}) that is valid as described in {{Section 4.3 of RFC9449}} and whose public key matches the member; or
 * for an `x5t#S256` member, the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key, and that certificate matches the member.
@@ -360,7 +360,7 @@ The issuing authorization server need not establish before issuance that the res
 
 When the issued token is a key-bound authorization grant, the issuing authorization server MUST set the `token_type` response parameter to `N_A` ({{Section 2.2.1 of RFC8693}}); the `DPoP` value that {{Section 5 of RFC9449}} requires applies only to a DPoP-bound access token.
 
-The following response to the request in {{ex-binding-request}} carries the authorization grant in {{ex-grant}}:
+The following response to the request in {{ex-binding-request}} carries the authorization grant in {{ex-grant}} and includes the `cnf` response parameter defined in {{cnf-param}}:
 
 ~~~ http-message
 HTTP/1.1 200 OK
@@ -519,9 +519,9 @@ The client then repeats the request with the same grant and a DPoP proof that co
 
 For a key-bound authorization grant, {{Section 5 of RFC9449}} and {{Section 3 of RFC8705}} determine the binding of the tokens that the resource authorization server issues, except as this section and {{refresh}} restrict it.
 
-When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits or, for another confirmation method, that the specification defining it permits ({{cnf-claim}}). A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}}.
-
 This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}).
+
+When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits or, for another confirmation method, that the specification defining it permits ({{cnf-claim}}). A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}}.
 
 | Authorization grant's confirmation member | Proof in the request | Permitted key or certificate when the token is bound |
 |---|---|---|
