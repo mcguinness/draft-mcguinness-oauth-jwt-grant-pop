@@ -200,7 +200,7 @@ A specification that defines another confirmation method for key-bound authoriza
 * how the client proves possession when it redeems the grant, and how the resource authorization server verifies it ({{processing}}); and
 * to which key or certificate the tokens issued for such a grant can be bound ({{token-response}}).
 
-It can also define how a client proves possession of a token bound with that method that it presents as a `subject_token` or `actor_token` ({{bound-subject}}).
+It can also define how a client proves possession of a token bound with that method that the client presents as a `subject_token` or `actor_token` ({{bound-subject}}).
 
 ## Comparing Confirmation Members {#cnf-comparison}
 
