@@ -715,9 +715,9 @@ The token endpoint requires TLS ({{Section 3.2 of RFC6749}}), which prevents an 
 
 The privacy considerations in {{Section 8 of RFC8705}} apply to this specification.
 
-A client that uses the same key or certificate with several resource authorization servers lets them correlate its requests. The confirmation member is a stable identifier for that key or certificate, and it reaches each resource authorization server whether or not that server verifies the binding ({{bind}}). A client that needs to avoid such correlation uses a separate key or certificate for each resource authorization server. This is not possible when the client proves possession of a DPoP-bound `subject_token` or `actor_token`, because a key-bound authorization grant is then bound to that token's key ({{te-request}}).
+A client that uses the same key or certificate with several resource authorization servers lets them correlate its requests: the confirmation member is a stable identifier for that key or certificate, and it reaches each resource authorization server whether or not that server verifies the binding ({{bind}}). A client avoids this by using a separate key or certificate for each, except when it proves possession of a DPoP-bound `subject_token` or `actor_token`, because a key-bound authorization grant is then bound to that token's key ({{te-request}}).
 
-The `cnf` response parameter discloses the binding only to the client that made the request, which already holds the key or certificate. A thumbprint member discloses less than a `jwk` member and is sufficient for the client to verify the binding, which is why {{cnf-param}} recommends it.
+The `cnf` response parameter discloses the binding only to the requesting client, which already holds the key or certificate. A thumbprint member discloses less than a `jwk` member and suffices for the client's check, which is why {{cnf-param}} recommends it.
 
 # IANA Considerations {#iana}
 
