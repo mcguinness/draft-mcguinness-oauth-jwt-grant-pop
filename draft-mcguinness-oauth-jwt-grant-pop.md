@@ -540,7 +540,9 @@ For a refresh token issued to a public client ({{refresh}}), the last row of {{b
 
 ## Refresh Tokens {#refresh}
 
-In this section and in {{binding-outcomes}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that it issues for a key-bound authorization grant, the resource authorization server applies {{Section 5 of RFC9449}}, which requires it to bind a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends that it bind a refresh token issued to a public client to the client's certificate, within the limits of {{token-response}}. If the resource authorization server does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead. Whether a refresh token issued to a confidential client is also bound to a key or certificate, which would depart from {{Section 5 of RFC9449}}, is open issue 6 ({{open-issues}}).
+In this section and in {{binding-outcomes}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that it issues for a key-bound authorization grant, the resource authorization server applies {{Section 5 of RFC9449}}, which requires it to bind a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends that it bind a refresh token issued to a public client to the client's certificate, within the limits of {{token-response}}. If the resource authorization server does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead.
+
+Whether a refresh token issued to a confidential client is also bound to a key or certificate, which would depart from {{Section 5 of RFC9449}}, is open issue 6 ({{open-issues}}).
 
 ## Key-Bound Authorization Grant in Place of Client Authentication {#client-auth}
 
