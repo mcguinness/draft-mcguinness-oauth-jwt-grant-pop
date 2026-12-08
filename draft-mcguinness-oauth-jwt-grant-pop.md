@@ -360,7 +360,7 @@ The issuing authorization server need not establish before issuance that the res
 
 When the issued token is a key-bound authorization grant, the issuing authorization server MUST set the `token_type` response parameter to `N_A` ({{Section 2.2.1 of RFC8693}}); the `DPoP` value that {{Section 5 of RFC9449}} requires applies only to a DPoP-bound access token.
 
-The following response to the request in {{ex-binding-request}} carries the authorization grant in {{ex-grant}}:
+The following response to the request in {{ex-binding-request}} carries the authorization grant in {{ex-grant}} and includes the `cnf` response parameter defined in {{cnf-param}}:
 
 ~~~ http-message
 HTTP/1.1 200 OK
