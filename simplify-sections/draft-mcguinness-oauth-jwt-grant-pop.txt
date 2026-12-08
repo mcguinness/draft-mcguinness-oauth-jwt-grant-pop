@@ -553,11 +553,11 @@ Table of Contents
 
    *  for another member that the issuing authorization server
       recognizes, as the specification that defines that member
-      describes for a Token Exchange request.
+      describes for a Token Exchange request; if that specification
+      describes no such proof, the request does not prove possession.
 
    A request cannot prove possession for a member that the issuing
-   authorization server does not recognize, or for one whose
-   specification describes no such proof.
+   authorization server does not recognize.
 
    For a refresh token that the issuing authorization server's own
    records bind to both a DPoP key and a certificate (Section 5.4),
@@ -966,14 +966,14 @@ Table of Contents
           member; otherwise, invalid_grant; and
 
        *  the resource authorization server supports its confirmation
-          method, which is jkt, jwk, x5t#S256, or another method for
-          which the server implements a specification that defines how
-          to verify possession in a JWT authorization grant; otherwise,
-          invalid_grant.
+          method: jkt, jwk, x5t#S256, or another method whose
+          specification for JWT authorization grants it implements;
+          otherwise, invalid_grant.
 
    2.  For a jkt or jwk member:
 
-       *  the request contains a DPoP proof; otherwise, invalid_grant;
+       *  the request contains a DPoP proof; otherwise, invalid_grant,
+          not use_dpop_nonce;
 
        *  the DPoP proof is valid as described in Section 4.3 of
           [RFC9449]; otherwise, invalid_dpop_proof, or use_dpop_nonce as
@@ -1003,18 +1003,13 @@ Table of Contents
 
    Item 1 is an application-specific requirement that replaces the
    default in Section 3.1 of [RFC7800], under which implementations
-   ignore confirmation members they do not understand.  Client
-   authentication does not take the place of any of these checks.
-
-   A resource authorization server that supports DPoP rejects an invalid
-   DPoP proof (Section 5 of [RFC9449]) whatever the binding of the
-   grant.  A request that presents a DPoP-bound grant without a DPoP
-   proof is rejected with the invalid_grant error code (item 2), not
-   use_dpop_nonce.
-
-   For an x5t#S256 member, the resource authorization server need not
-   authenticate the client with the certificate or trust the
-   certificate's issuer (Section 4 of [RFC8705]).
+   ignore confirmation members they do not understand.  For item 3, the
+   resource authorization server need not authenticate the client with
+   the certificate or trust the certificate's issuer (Section 4 of
+   [RFC8705]).  Client authentication does not take the place of any of
+   these checks.  A resource authorization server that supports DPoP
+   rejects an invalid DPoP proof (Section 5 of [RFC9449]) whatever the
+   binding of the grant.
 
    A resource authorization server that detects reuse of a JWT
    authorization grant, bound or not, for example by its jti claim
@@ -1353,8 +1348,8 @@ Table of Contents
       accepted: by a resource authorization server that does not support
       its confirmation method, or by one that implements only
       [JWT-DPOP-GRANT] and receives a grant with a jkt member under the
-      jwt-bearer grant type, unless the client can use jwt-dpop instead
-      (Section 5.1).  Declining a method for a grant with several
+      jwt-bearer grant type.  Section 5.1 describes when a client uses
+      jwt-dpop instead.  Declining a method for a grant with several
       audiences because one of them does not verify it could leave the
       grant unbound at every audience, including those that verify it;
       Section 3.2 therefore limits when the issuing authorization server
