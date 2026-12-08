@@ -289,7 +289,12 @@ A request cannot prove possession for a member that the issuing authorization se
 
 For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate ({{token-response}}), possession is instead proven only if the request proves possession of both and, if the token contains a `cnf` claim, that claim is a JSON object that contains exactly one confirmation member whose key or certificate the request proves.
 
-A requesting client, such as a resource server that exchanges an access token it received ({{Section 2.3 of RFC8693}}), is exempt if it authenticates and the token's claims or the issuing authorization server's records of the token show both that the requesting client is an intended audience of the token, for example through its `aud` claim ({{Section 4.1.3 of RFC7519}}), and that the token was issued to another client, for example through its `client_id` claim ({{Section 4.3 of RFC8693}}). If the issuing authorization server cannot establish these conditions, the requesting client is not exempt.
+A requesting client is exempt if it authenticates and the issuing authorization server establishes both of the following from the token's claims or from its records of the token:
+
+* the requesting client is an intended audience of the token, for example through its `aud` claim ({{Section 4.1.3 of RFC7519}}); and
+* the token was issued to another client, for example through its `client_id` claim ({{Section 4.3 of RFC8693}}).
+
+If the issuing authorization server cannot establish both, the requesting client is not exempt. A resource server that exchanges an access token it received ({{Section 2.3 of RFC8693}}) can be exempt in this way.
 
 ### DPoP Binding {#binding-request}
 
