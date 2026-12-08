@@ -1625,7 +1625,7 @@ appear in all capitals, as shown here.<a href="#section-1.3-1" class="pilcrow">�
       <h2 id="name-issuing-a-key-bound-authori">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-issuing-a-key-bound-authori" class="section-name selfRef">Issuing a Key-Bound Authorization Grant</a>
       </h2>
-<p id="section-3-1">This section covers JWT authorization grants issued through Token Exchange (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The issuing authorization server decides whether to issue a JWT for use as an authorization grant from its policy, its configuration for <code>audience</code> and <code>resource</code>, and the requested token type (<code>requested_token_type</code>), which a profile can define. For other issuance interfaces, see <a href="#other-issuance" class="auto internal xref">Section 3.4</a>.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">This section covers JWT authorization grants issued through Token Exchange (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The issuing authorization server determines whether a request is for a JWT authorization grant, and a profile can define the <code>requested_token_type</code> value for one (item 1 of <a href="#profiles" class="auto internal xref">Section 8</a>). For other issuance interfaces, see <a href="#other-issuance" class="auto internal xref">Section 3.4</a>.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <div id="te-request">
 <section id="section-3.1">
         <h3 id="name-token-exchange-request">
@@ -1679,7 +1679,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
             <p id="section-3.1-8.2.1">An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound (<a href="#binding-request" class="auto internal xref">Section 3.2.2</a>). A key-bound grant therefore has the same key as each DPoP-bound <code>subject_token</code> or <code>actor_token</code> whose possession the request proves.<a href="#section-3.1-8.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-9">A TLS client certificate in a request does not ask for a certificate binding (<a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>), and no request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding (<a href="#required-binding" class="auto internal xref">Section 3.2.4</a>); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response (<a href="#client-processing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.1-9" class="pilcrow">¶</a></p>
+<p id="section-3.1-9">A TLS client certificate in a request does not ask for a certificate binding (<a href="#cert-binding" class="auto internal xref">Section 3.2.3</a>). A grant's profile, or the client's registration at the issuing authorization server, can require binding (<a href="#required-binding" class="auto internal xref">Section 3.2.4</a>). This specification defines no per-request option for requiring binding, and no client metadata for registering that requirement. A client that requires a key-bound grant also checks the response (<a href="#client-processing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuer-processing">
@@ -1999,7 +1999,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
           <h4 id="name-legacy-dpop-bound-grant-typ">
 <a href="#section-5.1.2" class="section-number selfRef">5.1.2. </a><a href="#name-legacy-dpop-bound-grant-typ" class="section-name selfRef">Legacy DPoP-Bound Grant Type</a>
           </h4>
-<p id="section-5.1.2-1">The <code>jwt-dpop</code> grant type, first defined in <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span>, is a legacy grant type; <a href="#token-request" class="auto internal xref">Section 5.1</a> describes when a client uses it, and withdrawing support for it breaks clients that are registered for it. A resource authorization server:<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.1.2-1">The <code>jwt-dpop</code> grant type, first defined in <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span>, is a legacy grant type; <a href="#token-request" class="auto internal xref">Section 5.1</a> describes when a client uses it. A resource authorization server:<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1.2-2.1">
               <p id="section-5.1.2-2.1.1"><span class="bcp14">MAY</span> support <code>jwt-dpop</code>;<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
