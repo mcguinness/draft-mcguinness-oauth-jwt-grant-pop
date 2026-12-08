@@ -1704,7 +1704,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </li>
           </ul>
 <p id="section-3.2.1-3">A request cannot prove possession for a member that the issuing authorization server does not recognize.<a href="#section-3.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.2.1-4">For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate (<a href="#refresh" class="auto internal xref">Section 5.4</a>), possession is instead proven only if the request proves possession of both and, if the token contains a <code>cnf</code> claim, that claim is a JSON object that contains exactly one confirmation member whose key or certificate the request proves.<a href="#section-3.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-4">For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate (<a href="#token-response" class="auto internal xref">Section 5.3</a>), possession is instead proven only if the request proves possession of both and, if the token contains a <code>cnf</code> claim, that claim is a JSON object that contains exactly one confirmation member whose key or certificate the request proves.<a href="#section-3.2.1-4" class="pilcrow">¶</a></p>
 <p id="section-3.2.1-5">A requesting client, such as a resource server that exchanges an access token it received (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), is exempt if it authenticates and the token's claims or the issuing authorization server's records of the token show both that the requesting client is an intended audience of the token, for example through its <code>aud</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>), and that the token was issued to another client, for example through its <code>client_id</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). If the issuing authorization server cannot establish these conditions, the requesting client is not exempt.<a href="#section-3.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1828,16 +1828,21 @@ Cache-Control: no-store
             <p id="section-3.3-2.2.1">a <code>cnf</code> response parameter that is present, or a <code>cnf</code> claim that the client can read, is not a JSON object that contains exactly one confirmation member;<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-2.3">
-            <p id="section-3.3-2.3.1">the <code>cnf</code> response parameter is present, the client can read the token, and the token contains no <code>cnf</code> claim;<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-2.3.1">the <code>cnf</code> response parameter is present, the client can read the token, and the token contains no <code>cnf</code> claim; or<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-2.4">
-            <p id="section-3.3-2.4.1">it sent a DPoP binding request, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the public key of its DPoP proof;<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-2.4.1">a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the key or certificate that the client expects for its request:<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.3-2.4.2.1">
+                <p id="section-3.3-2.4.2.1.1">for a DPoP binding request, the public key of its DPoP proof;<a href="#section-3.3-2.4.2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-2.5">
-            <p id="section-3.3-2.5.1">it requested a binding with another confirmation method in a request that contained no DPoP proof, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines; or<a href="#section-3.3-2.5.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-3.3-2.4.2.2">
+                <p id="section-3.3-2.4.2.2.1">for a request that contained no DPoP proof and requested a binding with another confirmation method, the key or certificate for which it requested the binding, as the specification that defines that method determines; and<a href="#section-3.3-2.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-2.6">
-            <p id="section-3.3-2.6.1">it did neither, and a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match a TLS client certificate that it presented in the request.<a href="#section-3.3-2.6.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-3.3-2.4.2.3">
+                <p id="section-3.3-2.4.2.3.1">for any other request, the TLS client certificate that it presented in the request, if any; without one, no confirmation member matches.<a href="#section-3.3-2.4.2.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
 </li>
         </ul>
 <p id="section-3.3-3">Otherwise, it presents the token with proof of possession of the key or certificate that the confirmation member identifies, if any (<a href="#token-request" class="auto internal xref">Section 5.1</a>).<a href="#section-3.3-3" class="pilcrow">¶</a></p>
@@ -2115,11 +2120,12 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
                 <code>x5t#S256</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP</td>
-              <td class="text-left" rowspan="1" colspan="1">Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client, the key of the DPoP proof, with or without the certificate (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Authorization grant's certificate or key of the DPoP proof</td>
             </tr>
           </tbody>
         </table>
 </div>
+<p id="section-5.3-4">For a refresh token issued to a public client (<a href="#refresh" class="auto internal xref">Section 5.4</a>), the last row of <a href="#binding-outcomes" class="auto internal xref">Table 2</a> permits the key of the DPoP proof, alone or together with the certificate, but not the certificate alone (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="refresh">
@@ -2127,7 +2133,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
         <h3 id="name-refresh-tokens">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-refresh-tokens" class="section-name selfRef">Refresh Tokens</a>
         </h3>
-<p id="section-5.4-1">For a refresh token that it issues for a key-bound authorization grant, the resource authorization server applies <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, which requires it to bind a refresh token issued to a public client to the key of the DPoP proof, and <span><a href="https://rfc-editor.org/rfc/rfc8705#section-4" class="relref">Section 4</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>, which recommends that it bind a refresh token issued to a public client to the client's certificate, within the limits of <a href="#token-response" class="auto internal xref">Section 5.3</a>. For this section, a client that does not authenticate in the request is treated as a public client. If the resource authorization server does not bind a refresh token that it issues to a public client, <span><a href="https://rfc-editor.org/rfc/rfc9700#section-4.14.2" class="relref">Section 4.14.2</a> of [<a href="#RFC9700" class="cite xref">RFC9700</a>]</span> requires it to rotate that refresh token instead. Whether a refresh token issued to a confidential client is also bound to a key or certificate, which would depart from <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, is open issue 6 (<a href="#open-issues" class="auto internal xref">Appendix B</a>).<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-1">In this section and in <a href="#binding-outcomes" class="auto internal xref">Table 2</a>, a client that does not authenticate in the request is treated as a public client. For a refresh token that it issues for a key-bound authorization grant, the resource authorization server applies <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, which requires it to bind a refresh token issued to a public client to the key of the DPoP proof, and <span><a href="https://rfc-editor.org/rfc/rfc8705#section-4" class="relref">Section 4</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>, which recommends that it bind a refresh token issued to a public client to the client's certificate, within the limits of <a href="#token-response" class="auto internal xref">Section 5.3</a>. If the resource authorization server does not bind a refresh token that it issues to a public client, <span><a href="https://rfc-editor.org/rfc/rfc9700#section-4.14.2" class="relref">Section 4.14.2</a> of [<a href="#RFC9700" class="cite xref">RFC9700</a>]</span> requires it to rotate that refresh token instead. Whether a refresh token issued to a confidential client is also bound to a key or certificate, which would depart from <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, is open issue 6 (<a href="#open-issues" class="auto internal xref">Appendix B</a>).<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-auth">
@@ -2194,7 +2200,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
         <dd class="break"></dd>
 </dl>
 <p id="section-7.1-3">A resource authorization server that supports the <code>jwt-pop</code> grant type <span class="bcp14">SHOULD</span> include it in the <code>grant_types_supported</code> metadata parameter. The <code>jwt-pop</code> value alone indicates no confirmation method.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4"><a href="#metadata-evidence" class="auto internal xref">Table 3</a> shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>; <a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a> describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each <code>aud</code> value of a grant. Whatever the table gives, validated metadata whose <code>grant_types_supported</code> parameter contains <code>jwt-dpop</code> is evidence that the resource authorization server verifies the <code>jkt</code> confirmation method (<a href="#legacy-jwt-dpop" class="auto internal xref">Section 5.1.2</a>).<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+<p id="section-7.1-4"><a href="#metadata-evidence" class="auto internal xref">Table 3</a> shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3" class="relref">Section 3</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>; <a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a> describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each <code>aud</code> value of a grant. <a href="#metadata-evidence" class="auto internal xref">Table 3</a> applies except in one case: validated metadata whose <code>grant_types_supported</code> parameter contains <code>jwt-dpop</code> is evidence that the resource authorization server verifies the <code>jkt</code> confirmation method, even if its <code>jwt_grant_cnf_methods_supported</code> parameter omits <code>jkt</code> or is absent (<a href="#legacy-jwt-dpop" class="auto internal xref">Section 5.1.2</a>).<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <span id="name-metadata-as-evidence-of-a-c"></span><div id="metadata-evidence">
 <table class="center" id="table-3">
           <caption>
