@@ -202,13 +202,15 @@ A specification that defines another confirmation method for key-bound authoriza
 
 It can also define how a client proves possession of a token bound with that method that the client presents as a `subject_token` or `actor_token` ({{bound-subject}}).
 
-## Comparing Confirmation Members {#cnf-comparison}
+## Matching a Proof to a Confirmation Member {#cnf-comparison}
 
 Two confirmation members, or a confirmation member and the client's own key or certificate, are compared by confirmation method and value, not by byte representation:
 
 * A thumbprint member, such as `jkt` or `x5t#S256`, is compared as the base64url-encoded string it contains, character by character.
 * A public key in a `jwk` member is compared with the public key in another `jwk` member, with a `jkt` member, or with the client's own public key, by computing JWK SHA-256 Thumbprints {{RFC7638}}.
 * Members of different confirmation methods, other than a `jwk` and `jkt` pair, do not match.
+
+A key or certificate is compared with a member through thumbprints: the JWK SHA-256 Thumbprint {{RFC7638}} of a public key with a `jkt` member or with the JWK SHA-256 Thumbprint of the key in a `jwk` member, and the SHA-256 thumbprint of the DER encoding of a certificate with an `x5t#S256` member ({{Section 3.1 of RFC8705}}). The key or certificate matches the member if these thumbprints are equal.
 
 The following is an example of a `jwk` member that matches the `jkt` member in {{ex-grant}}:
 
@@ -223,6 +225,11 @@ The following is an example of a `jwk` member that matches the `jkt` member in {
 }
 ~~~
 {: #ex-jwk title="A jwk Confirmation Member"}
+
+The public key of a DPoP proof is the public key in its `jwk` JOSE Header Parameter ({{Section 4.2 of RFC9449}}). A request proves possession of the key or certificate that a `jkt`, `jwk`, or `x5t#S256` member identifies if:
+
+* for a `jkt` or `jwk` member, the request contains, in the DPoP HTTP header field, a DPoP proof ({{Section 4 of RFC9449}}) that is valid as described in {{Section 4.3 of RFC9449}} and whose public key matches the member; or
+* for an `x5t#S256` member, the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key, and that certificate matches the member.
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
