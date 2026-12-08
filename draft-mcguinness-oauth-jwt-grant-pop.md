@@ -109,7 +109,7 @@ The client signs a separate DPoP proof for each endpoint with the same key K ({{
 
 * This specification replaces {{JWT-DPOP-GRANT}}, which defines the `jwt-dpop` grant type. The `jwt-pop` grant type ({{jwt-pop}}) supports both DPoP and mutual TLS, and clients can continue to use `jwt-dpop` as described in {{legacy-jwt-dpop}}.
 * This specification replaces {{TE-CNF}} and incorporates its use of the `cnf` response parameter in Token Exchange ({{cnf-param}}).
-* This specification generalizes the sender-constraining rules that {{ID-JAG}} defines for the Identity Assertion JWT Authorization Grant. {{profile-examples}} shows how that grant fits the profile requirements and identifies conflicts with that document and with {{ID-CHAINING}}.
+* This specification defines the grant-binding procedure for use by JWT authorization grant profiles, including {{ID-JAG}}. How to resolve the differences between this specification and {{ID-JAG}} or {{ID-CHAINING}} is open issue 2 ({{open-issues}}).
 
 ## Conventions and Terminology
 
@@ -617,25 +617,22 @@ The server can therefore limit such a client to key-bound authorization grants b
 
 # Profiling This Specification {#profiles}
 
-A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses this specification by stating the following items. Where a profile does not address an item that states a default, that default applies.
+A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses this specification by stating the following items.
 
 1. Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues ({{Section 3.12 of RFC8725}}) or that a resource authorization server accepts, including the grant's `typ` value ({{Section 3.11 of RFC8725}}) and whether those rules rely on it, and, if the grant is issued through Token Exchange, its `requested_token_type` value.
 2. Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, which are mandatory to implement, whether the `jwt-pop` grant type is mandatory to implement, and which grant types a client can use to present the grant ({{token-request}}).
-
-   By default:
-
-   * the `jkt` and `x5t#S256` confirmation methods can be used;
-   * a resource authorization server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support; and
-   * the profile imposes no additional grant-type restriction.
-3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server; if the profile requires the binding to be enforced, and not only applied, who establishes that each resource authorization server in the grant's audience verifies it, and from what evidence ({{non-enforcing-consumers}}).
-
-   By default, binding is optional.
-
-   A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
+3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server; if the profile requires the binding to be enforced, and not only applied, who establishes that each resource authorization server in the grant's audience verifies it, and from what evidence ({{non-enforcing-consumers}}). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
 4. Client identity: the claim, if any, in which the issuing authorization server identifies the client, and whether a resource authorization server can accept a key-bound authorization grant in place of client authentication ({{client-auth}}). If so: how the client's identity is tied to the key or certificate, what the issuing authorization server verifies before binding the grant, and how the resource authorization server maps that identity to its client registration and policy.
-
-   By default, a key-bound grant does not take the place of client authentication: whether the client authenticates is the resource authorization server's policy ({{Section 3.1 of RFC7523}}).
 5. Additional processing: any error codes or processing beyond those in {{errors}} and {{processing}}, such as an error response for a request that carries no proof of possession when the requested resource requires a sender-constrained access token.
+
+For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
+
+* Item 2:
+  * the `jkt` and `x5t#S256` confirmation methods can be used;
+  * a resource authorization server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support; and
+  * the profile imposes no additional grant-type restriction.
+* Item 3: binding of the authorization grant is optional.
+* Item 4: a key-bound authorization grant does not take the place of client authentication. Whether the client authenticates is the resource authorization server's policy ({{Section 3.1 of RFC7523}}).
 
 # Security Considerations {#security}
 
@@ -781,34 +778,10 @@ Specification Document(s):
 
 --- back
 
-# Profiles of This Specification {#profile-examples}
-
-This appendix is informative. It shows how {{ID-JAG}} would answer the items in {{profiles}}, and lists conflicts with {{ID-JAG}} and {{ID-CHAINING}}.
-
-## Identity Assertion JWT Authorization Grant
-
-{{ID-JAG}} would answer the items as follows:
-
-1. Validation rules: the `typ` value is `oauth-id-jag+jwt`, and the validation rules rely on it ({{Section 4.4.1 of ID-JAG}}); the `requested_token_type` value is `urn:ietf:params:oauth:token-type:id-jag`.
-2. Confirmation methods and grant types: both `jkt` and `x5t#S256` can be used, and neither method, nor the `jwt-pop` grant type, is mandatory to implement. The profile requires `jwt-dpop` ({{legacy-jwt-dpop}}) for a DPoP-bound grant and `jwt-bearer` for a certificate-bound grant ({{Section 4.4 of ID-JAG}}), in place of the default preference for `jwt-pop` ({{token-request}}).
-3. Binding policy: optional. With a valid DPoP proof, the IdP Authorization Server binds the grant to the DPoP key, unless its local policy selects a certificate binding ({{Section 9.11.1.1 of ID-JAG}}).
-4. Client identity: a Resource Authorization Server can accept a key-bound authorization grant in place of client authentication. The IdP Authorization Server authenticates the client in the Token Exchange request, binds the grant to the key or certificate whose possession that request proves, and identifies the client in the grant's `client_id` claim, which holds the client's identifier at the Resource Authorization Server ({{Section 3.1 of ID-JAG}}).
-5. Additional processing: a Resource Authorization Server validates a certificate presented for a certificate-bound grant as {{Section 2 of RFC8705}} describes ({{Section 9.11.2.2 of ID-JAG}}). It rejects an unbound grant with the `invalid_grant` error code when the resource requires sender-constrained access tokens and the request carries neither a DPoP proof nor a TLS client certificate ({{Section 9.11.1.2.4 of ID-JAG}}, {{Section 9.11.2.2 of ID-JAG}}).
-
-## Conflicts
-
-Each conflict could be resolved by changing either document (open issue 2 in {{open-issues}}):
-
-* Certificate binding with a DPoP proof:
-  * At issuance, for a request with both a DPoP proof and a TLS client certificate, the IdP Authorization Server's local policy can choose a certificate binding ({{Section 9.11 of ID-JAG}}); under this specification, the issuing authorization server binds only to the key of the DPoP proof ({{binding-request}}, {{proof-replay}}).
-  * At redemption, for a DPoP-bound ID-JAG presented with a TLS client certificate, a Resource Authorization Server can issue a certificate-bound access token ({{Section 9.11.2.2 of ID-JAG}}); {{binding-outcomes}} permits only the key of the DPoP proof. Binding the access token to that key satisfies both.
-* Required `jwt-bearer` registration. A client whose `authorization_grant_profiles_supported` client metadata value includes `urn:ietf:params:oauth:grant-profile:id-jag` has to include `jwt-bearer` in its `grant_types` value ({{Section 8 of ID-JAG}}), as does a client that redeems a certificate-bound ID-JAG ({{Section 4.4 of ID-JAG}}). A Resource Authorization Server therefore cannot limit such a client to key-bound authorization grants through that client's `grant_types` registration ({{client-metadata}}).
-* Key in a `requested_cnf` claim. {{ID-CHAINING}} defines no profile of this specification, so the defaults in {{profiles}} apply. The access token in {{Appendix B.3 of ID-CHAINING}} is bound to a key that the grant conveys in a `requested_cnf` claim, a binding that {{binding-outcomes}} does not permit when the grant's `cnf` claim identifies a different key.
-
 # Open Issues {#open-issues}
 
 1. Grant type or metadata. Should key-bound authorization grants keep the `jwt-pop` grant type, or use `jwt-bearer` with metadata that requires key-bound grants? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
-2. Alignment with other documents. How should the conflicts in {{profile-examples}} be resolved? Should a profile be able to let a `requested_cnf` claim select a key that {{binding-outcomes}} excludes, and should a client metadata parameter let a client opt into a certificate binding? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
+2. Alignment with other documents. How should {{ID-JAG}} adopt this specification's rules for binding at issuance and redemption, signaling the binding to the client, and selecting grant types? Should a profile be able to use a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}) to select a key outside the permitted bindings in {{binding-outcomes}}? Should a client metadata parameter let a client opt into a certificate binding? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
 3. Required binding. Is a per-request "bind or fail" option needed, and should a required binding also require establishing that each authorization server in the grant's audience verifies it? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Mandatory-to-implement confirmation method. Should `jkt` be mandatory to implement for both authorization servers by default? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
 5. Holder of the key. Should a profile state whether the proven key belongs to the client, the subject, or an actor, and when proof of possession can then take the place of client authentication? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
