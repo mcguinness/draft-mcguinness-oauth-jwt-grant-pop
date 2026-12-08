@@ -50,6 +50,7 @@ normative:
   RFC9201:
   RFC9068:
   RFC9449:
+  RFC9700:
   RFC10070:
 
 informative:
@@ -57,7 +58,6 @@ informative:
   RFC6755:
   RFC7516:
   RFC8725:
-  RFC9700:
   RFC9728:
   ID-CHAINING: I-D.ietf-oauth-identity-chaining
   ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
