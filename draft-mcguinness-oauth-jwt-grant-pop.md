@@ -418,7 +418,7 @@ The client presents a key-bound authorization grant in an access token request (
 2. `jwt-dpop` ({{legacy-jwt-dpop}}): otherwise, for a grant with a `jkt` member, the client SHOULD use it if the resource authorization server advertises it.
 3. `jwt-bearer`, otherwise. A server that implements only {{JWT-DPOP-GRANT}} rejects a grant with a `jkt` member presented this way.
 
-If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}). A resource authorization server that supports this specification does not record a grant as used when it rejects a request ({{processing}}).
+If the request is rejected with the `unauthorized_client` or `unsupported_grant_type` error code, the client can retry with the same grant and another of those grant types, with a new DPoP proof where one is needed ({{Section 4.2 of RFC9449}}); a resource authorization server that supports this specification does not record the grant as used when it rejects the request ({{processing}}).
 
 The client proves possession of the key or certificate identified by the authorization grant's `cnf` claim:
 
@@ -441,7 +441,7 @@ To use the `jwt-pop` grant type, the client sends the following parameters and p
 
 The resource authorization server processes the request as defined in {{processing}}, and MUST also reject it with the `invalid_grant` error code if the authorization grant has no `cnf` claim. {{grant-type-substitution}} describes what this grant type adds. The `jwt-pop` grant type has no corresponding `response_types` value ({{Section 2.1 of RFC7591}}).
 
-The following is an example of an access token request that presents the authorization grant in {{ex-grant}} with the `jwt-pop` grant type, from a client that does not authenticate:
+The following is an example of a `jwt-pop` request for the authorization grant in {{ex-grant}}, from a client that does not authenticate:
 
 ~~~ http-message
 POST /token HTTP/1.1
