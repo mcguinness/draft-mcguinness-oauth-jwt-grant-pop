@@ -117,7 +117,7 @@ A `subject_token` or `actor_token` presented to the issuing authorization server
 
 {::boilerplate bcp14-tagged}
 
-This specification uses the terms "access token", "authorization grant", "authorization server", "client", "confidential client", "public client", "refresh token", "resource server", and "token endpoint" defined by {{RFC6749}}; the terms "JSON Web Token (JWT)" and "claim" defined by {{RFC7519}}; the term "confirmation method" from the "JWT Confirmation Methods" registry ({{Section 6.2 of RFC7800}}); and the term "DPoP proof" defined by {{RFC9449}}. It also defines the following terms:
+This specification uses the OAuth 2.0 terms defined by {{RFC6749}}, such as "authorization grant", "confidential client", "public client", and "token endpoint"; the JSON Web Token (JWT) terms defined by {{RFC7519}}, such as "claim"; the term "confirmation method" from the "JWT Confirmation Methods" registry ({{Section 6.2 of RFC7800}}); and the term "DPoP proof" defined by {{RFC9449}}. It also defines the following terms:
 
 JWT authorization grant:
 : A JWT used as an authorization grant as defined in {{Section 2.1 of RFC7523}}.
