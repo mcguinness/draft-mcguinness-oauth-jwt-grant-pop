@@ -366,10 +366,10 @@ Table of Contents
 
    *  A thumbprint member, such as jkt or x5t#S256, is compared as the
       base64url-encoded string it contains, character by character.  A
-      public key is compared with a jkt member through its JWK SHA-256
-      Thumbprint [RFC7638], and a certificate with an x5t#S256 member
-      through the SHA-256 thumbprint of its DER encoding (Section 3.1 of
-      [RFC8705]).
+      public key is compared with a jkt member through the public key's
+      JWK SHA-256 Thumbprint [RFC7638], and a certificate with an
+      x5t#S256 member through the SHA-256 thumbprint of the
+      certificate's DER encoding (Section 3.1 of [RFC8705]).
 
    *  A public key in a jwk member is compared with the public key in
       another jwk member, with a jkt member, or with a public key, such
@@ -825,14 +825,16 @@ Table of Contents
    server that supports this specification does not record the grant as
    used when it rejects the request (Section 5.2).
 
-   For a jkt, jwk, or x5t#S256 member of the authorization grant's cnf
-   claim, the client MUST prove possession of the key or certificate
-   that the member identifies, as Section 2.2 specifies.  For an
-   x5t#S256 member, the client MUST send the request to the mutual-TLS
-   endpoint alias of the token endpoint where the resource authorization
-   server publishes one (Section 5 of [RFC8705]).  For another
-   confirmation method, the client proves possession as the
-   specification that defines that method describes (Section 2.1).
+   For a jkt or jwk member of the authorization grant's cnf claim, the
+   client MUST include in the DPoP HTTP header field of the request a
+   DPoP proof (Section 4 of [RFC9449]) whose public key matches the
+   member (Section 2.2).  For an x5t#S256 member, the client MUST send
+   the request over a mutual-TLS connection in which it presents a
+   certificate that matches the member, to the token endpoint, using its
+   mutual-TLS endpoint alias where the resource authorization server
+   publishes one (Section 5 of [RFC8705]).  For another confirmation
+   method, the client proves possession as the specification that
+   defines that method describes (Section 2.1).
 
 5.1.1.  Proof-of-Possession Grant Type
 
