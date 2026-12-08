@@ -1428,14 +1428,14 @@ Table of Contents
    attacker, except a grant presented to a resource authorization server
    that does not verify the binding (Section 9.1).  An unbound token or
    grant, or one bound to a TLS client certificate that the attacker
-   presents, is usable.  For a request that contains a DPoP proof, the
-   issuing authorization server therefore binds a grant only to the key
-   of that proof (Section 3.2.2), and the resource authorization server
-   does not bind the tokens that it issues for a DPoP-bound grant to a
-   certificate (Section 5.3).  A refresh token that is not bound
-   (Section 5.4) is also usable, with the client authentication that the
-   attacker replays, even when the access token issued with it is bound
-   to the key of the DPoP proof.
+   presents, is usable.  If the issuing authorization server binds a
+   grant in response to a request containing a DPoP proof, it therefore
+   binds the grant to the key of that proof (Section 3.2.2).  The
+   resource authorization server likewise does not bind the tokens that
+   it issues for a DPoP-bound grant to a certificate (Section 5.3).  A
+   refresh token that is not bound (Section 5.4) is also usable, with
+   the client authentication that the attacker replays, even when the
+   access token issued with it is bound to the key of the DPoP proof.
 
    A resource authorization server that issues unbound access tokens or
    unbound refresh tokens for DPoP-bound authorization grants SHOULD
