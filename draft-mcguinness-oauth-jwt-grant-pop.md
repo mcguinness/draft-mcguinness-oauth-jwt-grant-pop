@@ -689,7 +689,7 @@ An issuing authorization server that issues unbound authorization grants in resp
 
 Binding alone places no limit on how often a grant can be redeemed. Short lifetimes and single-use enforcement ({{Section 5.5 of ID-CHAINING}}) remain useful.
 
-Recording a grant as used on rejection lets a party without the key exhaust it. It also makes a legitimate client's retry fail after a nonce challenge ({{processing}}). The same risk applies to a single-use `subject_token` or `actor_token` at issuance ({{issuer-processing}}).
+Recording a grant as used on rejection lets a party without the key exhaust it. It also makes a legitimate client's retry fail after a nonce challenge ({{processing}}). The same risks apply to a single-use `subject_token` or `actor_token` at issuance ({{issuer-processing}}).
 
 ## Proof of Possession and Client Identity {#pop-identity}
 
