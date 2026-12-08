@@ -275,7 +275,7 @@ For a Token Exchange request for a JWT authorization grant, the issuing authoriz
 
 If several checks fail, {{errors}} determines which error to return. When it rejects a request for a JWT authorization grant, the issuing authorization server MUST NOT treat the `subject_token` or `actor_token` as used, for example by rotating a refresh token ({{single-use}}).
 
-The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. By default, a profile permits the `jkt` and `x5t#S256` confirmation methods (item 2 of {{profiles}}). The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, because an audience does not verify it, unless it would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). This does not limit restrictions that the profile or the issuing authorization server's policy imposes for other reasons, or the conditions of {{cert-binding}}. {{binding-request}} and {{cert-binding}} determine whether the request permits binding with a permitted confirmation method.
+The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request. By default, a profile permits the `jkt` and `x5t#S256` confirmation methods (item 2 of {{profiles}}). The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, because an audience does not verify it, unless it would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). This does not limit restrictions that the profile or the issuing authorization server's policy imposes for other reasons, or the conditions of {{cert-binding}}.
 
 ### Bound Subject and Actor Tokens {#bound-subject}
 
@@ -307,7 +307,7 @@ The issuing authorization server MAY bind the authorization grant to the client'
 * the request arrives over a mutual-TLS connection in which the client presented that certificate; and
 * `x5t#S256` is a permitted confirmation method for the grant.
 
-The issuing authorization server SHOULD NOT bind the grant to a TLS client certificate unless the profile of the grant requires certificate binding, or the client's registration or configuration at the issuing authorization server indicates that the client presents that certificate when it redeems the grant. A requirement for binding is not such an indication. Nor is the `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}), which concerns access tokens. Binding in any other case could give a client that does not support this specification a grant that it cannot redeem.
+The issuing authorization server SHOULD NOT bind the grant to a TLS client certificate unless the profile of the grant requires certificate binding, or the client's registration or configuration at the issuing authorization server indicates that the client presents that certificate when it redeems the grant. Neither a requirement for binding nor the `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}), which concerns access tokens, is such an indication. Binding in any other case could give a client that does not support this specification a grant that it cannot redeem.
 
 ### Required Binding {#required-binding}
 
@@ -321,7 +321,7 @@ If binding is required and the issuing authorization server does not bind the gr
 
 For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the error code instead.
 
-A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. In an error response with the `invalid_dpop_proof` error code, the issuing authorization server can include a DPoP-Nonce HTTP header field ({{Section 8.2 of RFC9449}}) so that the repeated request can include the nonce and need not first be rejected with `use_dpop_nonce`.
+A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. The issuing authorization server can include a DPoP-Nonce HTTP header field in that error response ({{Section 8.2 of RFC9449}}), so that the repeated request need not first be rejected with `use_dpop_nonce`.
 
 The following is an example of the error response to a Token Exchange request that contains no DPoP proof, when binding is required and `jkt` is a permitted confirmation method for the authorization grant:
 
@@ -342,7 +342,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
 
 To bind an authorization grant, the issuing authorization server includes a `cnf` claim ({{format}}) whose confirmation member identifies the client's key or certificate: for a DPoP binding request, the public key in the `jwk` JOSE Header Parameter of the DPoP proof; for a certificate binding, the TLS client certificate that the client presented. The issuing authorization server MUST NOT bind a grant to a key or certificate whose possession the client has not proven in the request for the grant.
 
-The issuing authorization server need not establish before issuance that the resource authorization server verifies the binding ({{non-enforcing-consumers}}). If binding is required and the issuing authorization server does not bind the grant, it MUST NOT issue the grant. For Token Exchange, {{required-binding}} gives the error code.
+The issuing authorization server need not establish before issuance that the resource authorization server verifies the binding ({{non-enforcing-consumers}}). If binding is required and the issuing authorization server does not bind the grant, it MUST NOT issue the grant.
 
 When the issued token is a key-bound authorization grant, the issuing authorization server MUST set the `token_type` response parameter to `N_A` ({{Section 2.2.1 of RFC8693}}); the `DPoP` value that {{Section 5 of RFC9449}} requires applies only to a DPoP-bound access token.
 
