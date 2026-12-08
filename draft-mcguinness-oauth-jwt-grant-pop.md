@@ -103,7 +103,7 @@ In the following figure, a client obtains an authorization grant bound to its DP
 ~~~
 {: title="Issuing and Redeeming a DPoP-Bound Authorization Grant"}
 
-The `cnf` response parameter in step (2) identifies K outside the grant, so that the client can check the binding even when the grant is encrypted {{RFC7516}} ({{client-processing}}). For a certificate-bound grant, the client proves possession in the TLS handshake ({{token-request}}). Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
+The client signs a separate DPoP proof for each endpoint with the same key K ({{te-request}}). The `cnf` response parameter in step (2) identifies K outside the grant, so that the client can check the binding even when the grant is encrypted {{RFC7516}} ({{client-processing}}). For a certificate-bound grant, the client proves possession in the TLS handshake ({{token-request}}). Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
 
 ## Relationship to Other Documents {#relationship}
 
