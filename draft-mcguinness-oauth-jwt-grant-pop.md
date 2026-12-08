@@ -73,11 +73,11 @@ This specification defines how an authorization server binds a JSON Web Token (J
 
 # Introduction
 
-A client can present a JWT authorization grant to an authorization server to obtain an access token ({{Section 2.1 of RFC7523}}). A bearer grant can also be presented by a party that obtains it and meets the server's other requirements ({{Section 5.5 of ID-CHAINING}}, {{Section 10 of WAG}}). Client authentication does not prevent this where the server accepts the grant without it ({{Section 3.1 of RFC7523}}), or where the party also obtains the client's credentials, such as a client secret.
+A client can present a JWT authorization grant to an authorization server to obtain an access token ({{Section 2.1 of RFC7523}}). So can any party that obtains a bearer grant and meets the server's other requirements ({{Section 5.5 of ID-CHAINING}}, {{Section 10 of WAG}}). Client authentication does not prevent this where the server accepts the grant without it ({{Section 3.1 of RFC7523}}), or where the party also obtains the client's credentials, such as a client secret.
 
-This specification lets the issuing authorization server bind a grant to the client's DPoP key {{RFC9449}} or TLS client certificate {{RFC8705}} by identifying the key or certificate in the grant's `cnf` claim {{RFC7800}}. The client presents the grant to the resource authorization server and proves possession; that server checks the proof against the `cnf` claim ({{processing}}) and applies the rules for binding the tokens that it issues ({{token-response}}, {{refresh}}). These rules apply however the client obtained the grant.
+This specification lets the issuing authorization server bind a grant to the client's DPoP key {{RFC9449}} or TLS client certificate {{RFC8705}} by identifying the key or certificate in the grant's `cnf` claim {{RFC7800}}. However the client obtained the grant, the resource authorization server checks the client's proof of possession against that claim ({{processing}}) and applies the rules for binding the tokens that it issues ({{token-response}}, {{refresh}}).
 
-When the client obtains the grant through Token Exchange {{RFC8693}}, it can request a DPoP binding and learn which binding was applied, even when the grant is encrypted {{RFC7516}}.
+When the client obtains the grant through Token Exchange {{RFC8693}}, it can request a DPoP binding and learn which binding was applied.
 
 In {{ID-CHAINING}} and {{ID-JAG}}, the client obtains a JWT authorization grant in one trust domain and redeems it in another; in {{WAG}}, a workload platform issues one to a workload.
 
@@ -103,7 +103,7 @@ In the following figure, a client obtains an authorization grant bound to its DP
 ~~~
 {: title="Issuing and Redeeming a DPoP-Bound Authorization Grant"}
 
-The client sends a separate DPoP proof to each authorization server, because a DPoP proof identifies the endpoint that receives it ({{te-request}}). The `cnf` response parameter in step (2) identifies K outside the grant, so that the client knows which proof to present and can check the binding even when the grant is encrypted ({{client-processing}}). For a certificate-bound grant, the client proves possession in the TLS handshake; presenting a certificate at issuance does not request certificate binding ({{cert-binding}}).
+The client sends a separate DPoP proof to each authorization server, because a DPoP proof identifies the endpoint that receives it ({{te-request}}). The `cnf` response parameter in step (2) identifies K outside the grant, so that the client knows which proof to present and can check the binding even when the grant is encrypted {{RFC7516}} ({{client-processing}}). For a certificate-bound grant, the client proves possession in the TLS handshake; presenting a certificate at issuance does not request certificate binding ({{cert-binding}}).
 
 A `subject_token` or `actor_token` presented to the issuing authorization server ({{bound-subject}}), the authorization grant ({{processing}}), and the access and refresh tokens that the resource authorization server issues ({{token-response}}, {{refresh}}) each have their own binding rules. Proof of possession shows that the presenter holds a key or certificate, not which client it is ({{pop-identity}}).
 
