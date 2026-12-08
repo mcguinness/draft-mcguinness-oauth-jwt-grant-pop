@@ -67,7 +67,7 @@ informative:
 
 --- abstract
 
-This specification defines how an authorization server binds a JSON Web Token (JWT) authorization grant (RFC 7523) to a key or certificate held by the client, using OAuth 2.0 Demonstrating Proof of Possession (DPoP) or OAuth 2.0 Mutual-TLS. It specifies how the receiving authorization server verifies the grant's binding and which keys or certificates it can use when it binds tokens issued at redemption. It profiles OAuth 2.0 Token Exchange so that a client can request a DPoP-bound grant and learn which binding was applied. It also defines a grant type that requires a key-bound authorization grant and an authorization server metadata parameter that lists the confirmation methods that a server verifies in JWT authorization grants.
+This specification defines how an authorization server binds a JSON Web Token (JWT) authorization grant (RFC 7523) to a key or certificate held by the client, using OAuth 2.0 Demonstrating Proof of Possession (DPoP) or OAuth 2.0 Mutual-TLS. It specifies how the receiving authorization server verifies the grant's binding and which keys or certificates it can use when it binds tokens issued at redemption. It profiles OAuth 2.0 Token Exchange so that a client can request a DPoP-bound grant and learn which binding was applied. It also defines an authorization server metadata parameter that lists the confirmation methods that a server verifies in JWT authorization grants, and a grant type that requires a key-bound authorization grant.
 
 --- middle
 
