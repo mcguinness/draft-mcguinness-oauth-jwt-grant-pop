@@ -222,7 +222,7 @@ The following `jwk` member matches the `jkt` member in {{ex-grant}}:
   }
 }
 ~~~
-{: title="A jwk Confirmation Member"}
+{: #ex-jwk title="A jwk Confirmation Member"}
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
@@ -251,7 +251,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 {: #ex-binding-request title="Token Exchange Request with a DPoP Proof"}
 
-The DPoP proof in that request carries the example public key ({{cnf-comparison}}) in its `jwk` JOSE Header Parameter. Its decoded claims are:
+The DPoP proof in that request carries the example public key ({{ex-jwk}}) in its `jwk` JOSE Header Parameter. Its decoded claims are:
 
 ~~~ json
 {
