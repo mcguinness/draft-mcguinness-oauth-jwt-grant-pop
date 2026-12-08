@@ -584,9 +584,9 @@ For the confirmation method being checked, {{metadata-evidence}} applies except 
 
 | Metadata | Evidence |
 |---|---|
-| Validated metadata lists the method in `jwt_grant_cnf_methods_supported` | The server verifies the method. |
-| The list is present in validated metadata and omits the method | The server does not verify the method. |
-| The list is absent, or metadata cannot be retrieved or validated | No evidence from the list. |
+| Validated metadata lists the method in `jwt_grant_cnf_methods_supported` | The server verifies the method |
+| The list is present in validated metadata and omits the method | The server does not verify the method |
+| The list is absent, or metadata cannot be retrieved or validated | No evidence from the list |
 {: #metadata-evidence title="Metadata as Evidence of a Confirmation Method"}
 
 Configuration or an established trust relationship can provide evidence that a resource authorization server verifies a confirmation method where metadata does not.
