@@ -298,7 +298,7 @@ If the issuing authorization server cannot establish both, the requesting client
 
 ### DPoP Binding {#binding-request}
 
-When it issues an authorization grant in response to a DPoP binding request, the issuing authorization server MUST bind the grant to the public key of the DPoP proof if `jkt` is a permitted confirmation method for the grant. If `jkt` is not a permitted confirmation method for the grant and binding is not required, it MUST NOT reject a DPoP binding request because it cannot bind the grant; any grant that it issues is unbound, and the response omits the `cnf` response parameter. It MUST NOT bind the grant to any other key or certificate, including when the client also presents a TLS client certificate.
+When it issues an authorization grant in response to a DPoP binding request, the issuing authorization server MUST bind the grant to the public key of the DPoP proof if `jkt` is a permitted confirmation method for the grant. If `jkt` is not a permitted confirmation method for the grant and binding is not required, it MUST NOT reject a DPoP binding request because it cannot bind the grant; any grant that it issues is unbound. It MUST NOT bind the grant to any other key or certificate, including when the client also presents a TLS client certificate.
 
 A client can therefore use a TLS client certificate solely for client authentication or to prove possession of a certificate-bound `subject_token` or `actor_token`, even if it cannot use that certificate at redemption. {{proof-replay}} explains the replay risk of selecting the certificate instead.
 
