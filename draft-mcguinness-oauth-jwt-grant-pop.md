@@ -681,7 +681,7 @@ When `jkt` is not a permitted confirmation method for the authorization grant an
 
 ## Informational Nature of the Response Parameter
 
-The `cnf` response parameter is informational. The binding is enforced by the party to which the issued token is presented, which verifies the token's `cnf` claim against the presenter's proof. A verified `cnf` response parameter tells the client only that the authorization server applied the binding; it does not tell the client that this party enforces it ({{non-enforcing-consumers}}). The client's check of the parameter ({{client-processing}}) protects against an authorization server that fails to apply a binding through error or misconfiguration, not against a malicious one, which controls the contents of the token.
+The binding of an issued token is enforced by the party to which the token is presented, which verifies the token's `cnf` claim against the presenter's proof. A verified `cnf` response parameter tells the client only that the authorization server applied the binding; it does not tell the client that this party enforces it ({{non-enforcing-consumers}}). The client's check of the parameter ({{client-processing}}) protects against an authorization server that fails to apply a binding through error or misconfiguration, not against a malicious one, which controls the contents of the token.
 
 The token endpoint requires TLS ({{Section 3.2 of RFC6749}}), which prevents an on-path attacker from removing or modifying the `cnf` response parameter.
 
