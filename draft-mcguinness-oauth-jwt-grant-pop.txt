@@ -142,9 +142,7 @@ Table of Contents
    Section 10 of [WAG]).  Client authentication does not prevent this
    where the server accepts the grant without it (Section 3.1 of
    [RFC7523]), or where the party also obtains the client's credentials,
-   such as a client secret.  In [ID-CHAINING] and [ID-JAG], the client
-   obtains a JWT authorization grant in one trust domain and redeems it
-   in another; in [WAG], a workload platform issues one to a workload.
+   such as a client secret.
 
    This specification lets the issuing authorization server bind a grant
    to the client's DPoP key [RFC9449] or TLS client certificate
@@ -158,6 +156,10 @@ Table of Contents
    When the client obtains the grant through Token Exchange [RFC8693],
    it can request a DPoP binding and learn which binding was applied,
    even when the grant is encrypted [RFC7516].
+
+   In [ID-CHAINING] and [ID-JAG], the client obtains a JWT authorization
+   grant in one trust domain and redeems it in another; in [WAG], a
+   workload platform issues one to a workload.
 
 1.1.  Protocol Overview
 
@@ -191,30 +193,26 @@ Table of Contents
    possession in the TLS handshake; presenting a certificate at issuance
    does not request certificate binding (Section 3.2.3).
 
-   This specification involves three separate bindings: that of a
-   subject_token or actor_token presented to the issuing authorization
-   server (Section 3.2.1); that of the authorization grant
-   (Section 5.2); and that of the access and refresh tokens that the
-   resource authorization server issues (Section 5.3, Section 5.4).
+   A subject_token or actor_token presented to the issuing authorization
+   server (Section 3.2.1), the authorization grant (Section 5.2), and
+   the access and refresh tokens that the resource authorization server
+   issues (Section 5.3, Section 5.4) each have their own binding rules.
    Proof of possession shows that the presenter holds a key or
    certificate, not which client it is (Section 9.6).
 
 1.2.  Relationship to Other Documents
 
-   *  [JWT-DPOP-GRANT] defines the jwt-dpop grant type.  This
-      specification replaces that document.  The jwt-pop grant type
-      (Section 5.1.1) supports both DPoP and mutual TLS.  Clients can
-      continue to use jwt-dpop as described in Section 5.1.2.
+   *  This specification replaces [JWT-DPOP-GRANT], which defines the
+      jwt-dpop grant type.  The jwt-pop grant type (Section 5.1.1)
+      supports both DPoP and mutual TLS, and clients can continue to use
+      jwt-dpop as described in Section 5.1.2.
 
-   *  [TE-CNF] specifies the use of the cnf response parameter in Token
-      Exchange.  This specification incorporates that use (Section 4)
-      and replaces [TE-CNF].  [RFC9201] registers the parameter for the
-      Authentication and Authorization for Constrained Environments
-      (ACE) framework.
+   *  This specification replaces [TE-CNF] and incorporates its use of
+      the cnf response parameter in Token Exchange (Section 4).
 
-   *  [ID-JAG] defines sender-constraining rules for the Identity
-      Assertion JWT Authorization Grant.  This specification generalizes
-      those rules.  Appendix A shows how that grant fits the profile
+   *  This specification generalizes the sender-constraining rules that
+      [ID-JAG] defines for the Identity Assertion JWT Authorization
+      Grant.  Appendix A shows how that grant fits the profile
       requirements and identifies conflicts with that document and with
       [ID-CHAINING].
 
@@ -226,13 +224,12 @@ Table of Contents
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-   This specification uses the terms "access token", "authorization
-   grant", "authorization server", "client", "confidential client",
-   "public client", "refresh token", "resource server", and "token
-   endpoint" defined by [RFC6749]; the terms "JSON Web Token (JWT)" and
-   "claim" defined by [RFC7519]; the term "confirmation method" from the
-   "JWT Confirmation Methods" registry (Section 6.2 of [RFC7800]); and
-   the term "DPoP proof" defined by [RFC9449].  It also defines the
+   This specification uses the OAuth 2.0 terms defined by [RFC6749],
+   such as "authorization grant", "confidential client", "public
+   client", and "token endpoint"; the JSON Web Token (JWT) terms defined
+   by [RFC7519], such as "claim"; the term "confirmation method" from
+   the "JWT Confirmation Methods" registry (Section 6.2 of [RFC7800]);
+   and the term "DPoP proof" defined by [RFC9449].  It also defines the
    following terms:
 
    JWT authorization grant:  A JWT used as an authorization grant as
@@ -323,24 +320,6 @@ Table of Contents
    requires only that a cnf claim "represent only a single proof-of-
    possession key".
 
-   A resource authorization server MAY also accept a jwk member
-   (Section 3.2 of [RFC7800]) in a DPoP-bound authorization grant.  Such
-   a grant comes from an issuer that does not implement this
-   specification.
-
-   A specification that defines another confirmation method for key-
-   bound authorization grants MUST define, for that method: how the
-   client requests the binding, in a request that contains no DPoP proof
-   (Section 3.2.2), and checks it in the response; how the issuing
-   authorization server establishes possession and binds the grant
-   (Section 3.2.5), and otherwise responds to a request for that binding
-   (Section 3.2.4); how the client proves possession when it redeems the
-   grant and the resource authorization server verifies it
-   (Section 5.2); and to which key or certificate the tokens issued for
-   such a grant can be bound (Section 5.3).  It can also define how a
-   client proves possession of a token bound with that method that it
-   presents as a subject_token or actor_token (Section 3.2.1).
-
    The following is an example of the claims of a DPoP-bound
    authorization grant:
 
@@ -370,6 +349,32 @@ Table of Contents
      Figure 3: Confirmation Claim of a Certificate-Bound Authorization
                                    Grant
 
+   A resource authorization server MAY also accept a jwk member
+   (Section 3.2 of [RFC7800]) in a DPoP-bound authorization grant.  Such
+   a grant comes from an issuer that does not implement this
+   specification.
+
+   A specification that defines another confirmation method for key-
+   bound authorization grants MUST define, for that method:
+
+   *  how the client requests the binding, in a request that contains no
+      DPoP proof (Section 3.2.2), and checks it in the response;
+
+   *  how the issuing authorization server establishes possession and
+      binds the grant (Section 3.2.5), and otherwise responds to a
+      request for that binding (Section 3.2.4);
+
+   *  how the client proves possession when it redeems the grant, and
+      how the resource authorization server verifies it (Section 5.2);
+      and
+
+   *  to which key or certificate the tokens issued for such a grant can
+      be bound (Section 5.3).
+
+   It can also define how a client proves possession of a token bound
+   with that method that it presents as a subject_token or actor_token
+   (Section 3.2.1).
+
 2.2.  Comparing Confirmation Members
 
    Two confirmation members, or a confirmation member and the client's
@@ -386,9 +391,8 @@ Table of Contents
    *  Members of different confirmation methods, other than a jwk and
       jkt pair, do not match.
 
-   The following is an example of a jwk member that matches a jkt member
-   with the value 0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I, the JWK
-   SHA-256 Thumbprint of its key:
+   The following jwk member matches the jkt member in Figure 2, because
+   the JWK SHA-256 Thumbprint of its key is that jkt value:
 
    {
      "jwk": {
@@ -427,33 +431,6 @@ Table of Contents
    accepts in its dpop_signing_alg_values_supported metadata parameter
    (Section 5.1 of [RFC9449], Section 2 of [RFC9728]).
 
-   Unless the client is exempt, it MUST prove possession in the request
-   of the key or certificate to which each bound subject_token or
-   actor_token is bound, as Section 3.2.1 describes.  Two consequences
-   follow:
-
-   *  A request carries at most one DPoP proof (Section 4.3 of
-      [RFC9449]).  A request whose subject_token and actor_token are
-      bound to different DPoP keys therefore proves possession of at
-      most one of them, and is rejected unless the client is exempt for
-      each token whose key the DPoP proof does not match.
-
-   *  An authorization grant issued in response to a DPoP binding
-      request is bound to the key of that request's DPoP proof, or
-      unbound (Section 3.2.2).  A key-bound grant therefore has the same
-      key as each DPoP-bound subject_token or actor_token whose
-      possession the request proves.
-
-   A TLS client certificate in a request does not ask for a certificate
-   binding (Section 3.2.3), and no request parameter lets a client
-   require a key-bound authorization grant for an individual request.  A
-   client that always needs one can request a grant whose profile
-   requires binding, or arrange for its registration at the issuing
-   authorization server to require binding (Section 3.2.4); this
-   specification defines no client metadata for that arrangement.  A
-   client that requires a key-bound grant also checks the response
-   (Section 3.3).
-
    The following is an example of a DPoP binding request for an
    authorization grant whose audience is the resource authorization
    server https://as.example/, from a client that authenticates with a
@@ -486,6 +463,33 @@ Table of Contents
 
       Figure 6: DPoP Proof Claims for the Issuing Authorization Server
 
+   Unless it is exempt, a client MUST prove possession, in its Token
+   Exchange request, of the key or certificate to which each bound
+   subject_token or actor_token is bound, as Section 3.2.1 describes.
+   Two consequences follow:
+
+   *  A request carries at most one DPoP proof (Section 4.3 of
+      [RFC9449]).  A request whose subject_token and actor_token are
+      bound to different DPoP keys therefore proves possession of at
+      most one of them, and is rejected unless the client is exempt for
+      each token whose key the DPoP proof does not match.
+
+   *  An authorization grant issued in response to a DPoP binding
+      request is bound to the key of that request's DPoP proof, or
+      unbound (Section 3.2.2).  A key-bound grant therefore has the same
+      key as each DPoP-bound subject_token or actor_token whose
+      possession the request proves.
+
+   A TLS client certificate in a request does not ask for a certificate
+   binding (Section 3.2.3), and no request parameter lets a client
+   require a key-bound authorization grant for an individual request.  A
+   client that always needs one can request a grant whose profile
+   requires binding, or arrange for its registration at the issuing
+   authorization server to require binding (Section 3.2.4); this
+   specification defines no client metadata for that arrangement.  A
+   client that requires a key-bound grant also checks the response
+   (Section 3.3).
+
 3.2.  Issuing Authorization Server Processing
 
    An issuing authorization server that supports this specification MUST
@@ -496,8 +500,8 @@ Table of Contents
 
    For a Token Exchange request for a JWT authorization grant, the
    issuing authorization server MUST also ensure the following, and MUST
-   otherwise reject the request with the indicated error code
-   (Section 6):
+   otherwise reject the request with the indicated error code, using the
+   precedence in Section 6 if several checks fail:
 
    1.  Any DPoP proof that the request contains is valid as described in
        Section 4.3 of [RFC9449]; otherwise, invalid_dpop_proof, or
@@ -512,7 +516,6 @@ Table of Contents
        binds the authorization grant (Section 3.2.2, Section 3.2.3);
        otherwise, the error code that Section 3.2.4 gives.
 
-   If several checks fail, Section 6 determines which error to return.
    When it rejects a request for a JWT authorization grant, the issuing
    authorization server MUST NOT treat the subject_token or actor_token
    as used, for example by rotating a refresh token (Section 9.5).
@@ -566,15 +569,19 @@ Table of Contents
    object that contains exactly one confirmation member whose key or
    certificate the request proves.
 
-   A requesting client, such as a resource server that exchanges an
-   access token it received (Section 2.3 of [RFC8693]), is exempt if it
-   authenticates and the token's claims or the issuing authorization
-   server's records of the token show both that the requesting client is
-   an intended audience of the token, for example through its aud claim
-   (Section 4.1.3 of [RFC7519]), and that the token was issued to
-   another client, for example through its client_id claim (Section 4.3
-   of [RFC8693]).  If the issuing authorization server cannot establish
-   these conditions, the requesting client is not exempt.
+   A requesting client is exempt if it authenticates and the issuing
+   authorization server establishes both of the following from the
+   token's claims or from its records of the token:
+
+   *  the requesting client is an intended audience of the token, for
+      example through its aud claim (Section 4.1.3 of [RFC7519]); and
+
+   *  the token was issued to another client, for example through its
+      client_id claim (Section 4.3 of [RFC8693]).
+
+   In all other cases, the requesting client is not exempt.  A resource
+   server that exchanges an access token it received (Section 2.3 of
+   [RFC8693]) can be exempt in this way.
 
 3.2.2.  DPoP Binding
 
@@ -584,9 +591,9 @@ Table of Contents
    method for the grant.  If jkt is not a permitted confirmation method
    for the grant and binding is not required, it MUST NOT reject a DPoP
    binding request because it cannot bind the grant; any grant that it
-   issues is unbound, and the response omits the cnf response parameter.
-   It MUST NOT bind the grant to any other key or certificate, including
-   when the client also presents a TLS client certificate.
+   issues is unbound.  It MUST NOT bind the grant to any other key or
+   certificate, including when the client also presents a TLS client
+   certificate.
 
    A client can therefore use a TLS client certificate solely for client
    authentication or to prove possession of a certificate-bound
@@ -616,12 +623,12 @@ Table of Contents
    client certificate unless the profile of the grant requires
    certificate binding, or the client's registration or configuration at
    the issuing authorization server indicates that the client presents
-   that certificate when it redeems the grant.  Neither a requirement
-   for binding nor the tls_client_certificate_bound_access_tokens client
-   metadata parameter (Section 3.4 of [RFC8705]), which concerns access
-   tokens, is such an indication.  Binding in any other case could give
-   a client that does not support this specification a grant that it
-   cannot redeem.
+   that certificate when it redeems the grant.  A requirement for
+   binding does not indicate this, and neither does the
+   tls_client_certificate_bound_access_tokens client metadata parameter
+   (Section 3.4 of [RFC8705]), which concerns access tokens.  Binding in
+   any other case could give a client that does not support this
+   specification a grant that it cannot redeem.
 
 3.2.4.  Required Binding
 
@@ -632,8 +639,11 @@ Table of Contents
    grant's audience verifies the binding (Section 9.1).
 
    If binding is required and the issuing authorization server does not
-   bind the grant (Section 3.2.2, Section 3.2.3), it rejects the request
-   with:
+   bind the grant (Section 3.2.2, Section 3.2.3), it rejects the
+   request.  For a request that contains no DPoP proof and requests a
+   binding with another confirmation method, the specification that
+   defines that method gives the error code.  For any other request, the
+   error code is:
 
    *  invalid_dpop_proof, if jkt is a permitted confirmation method for
       the grant and the request contains no DPoP proof;
@@ -645,10 +655,6 @@ Table of Contents
       request had one (Section 3.2.3); or
 
    *  invalid_target (Section 2.2.2 of [RFC8693]), otherwise.
-
-   For a request that contains no DPoP proof and requests a binding with
-   another confirmation method, the specification that defines that
-   method gives the error code instead.
 
    A client that receives the invalid_dpop_proof error code for a
    required binding can repeat the request with a DPoP proof.  The
@@ -693,9 +699,8 @@ Table of Contents
    N_A (Section 2.2.1 of [RFC8693]); the DPoP value that Section 5 of
    [RFC9449] requires applies only to a DPoP-bound access token.
 
-   Figure 2 shows the claims of the authorization grant issued in
-   response to the DPoP binding request in Figure 5, and the following
-   is an example of the Token Exchange response that carries it:
+   The following response to the request in Figure 5 carries the
+   authorization grant in Figure 2:
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -776,16 +781,14 @@ Table of Contents
 4.  Token Exchange Response Parameter
 
    This specification defines the use of the cnf token response
-   parameter, which [RFC9201] registers, in a Token Exchange response.
-   It applies to any token issued through Token Exchange (Section 2.1 of
-   [RFC8693]), not only to a JWT authorization grant; Section 3.3
-   describes how a client that will present the issued token as a JWT
-   authorization grant processes it.  The access_token parameter of the
-   response carries the issued token, whatever its type (Section 2.2.1
-   of [RFC8693]).  The cnf parameter identifies the key or certificate
-   to which the authorization server bound that token, including an
-   opaque or encrypted one.  It does not describe a refresh_token in the
-   same response.
+   parameter, which [RFC9201] registers, in a Token Exchange response:
+   it identifies the key or certificate to which the authorization
+   server bound the token in the access_token parameter.  That parameter
+   carries the issued token whatever its type (Section 2.2.1 of
+   [RFC8693]), so cnf applies to any token issued through Token Exchange
+   (Section 2.1 of [RFC8693]), including an opaque or encrypted one, not
+   only to a JWT authorization grant.  The cnf parameter does not
+   describe a refresh_token in the same response.
 
    cnf:  A JSON object that contains exactly one confirmation member,
       with the syntax and semantics of the cnf claim (Section 3.1 of
@@ -805,6 +808,8 @@ Table of Contents
    key or certificate as that claim (Section 2.2).  For compactness and
    privacy, the authorization server SHOULD use a thumbprint member,
    such as jkt or x5t#S256, rather than a jwk member (Section 10).
+   Section 3.3 describes how a client that will present the issued token
+   as a JWT authorization grant processes the parameter.
 
    For an access token, a token_type of DPoP shows a DPoP binding
    (Section 5 of [RFC9449]), but [RFC8705] defines no token_type value
@@ -816,10 +821,10 @@ Table of Contents
 5.1.  Access Token Request
 
    The client presents a key-bound authorization grant in an access
-   token request (Section 4.1 of [RFC7521]).  It chooses among the grant
-   types that the profile of the grant and any client registration that
-   applies to the request permit (Section 7.2), in this order of
-   preference:
+   token request (Section 4.1 of [RFC7521]).  It considers only the
+   grant types that the profile of the grant and any client registration
+   that applies to the request permit (Section 7.2).  Among those, its
+   order of preference is:
 
    1.  jwt-pop (Section 5.1.1), if the resource authorization server
        advertises it (Section 7.1).
@@ -910,25 +915,28 @@ Table of Contents
    The following differences from [JWT-DPOP-GRANT] affect existing
    implementations:
 
-   *  An issuing authorization server binds an authorization grant
-      without first checking that the resource authorization server
-      verifies the binding (Section 9.1), contrary to the recommendation
-      in Section 7.1 of [JWT-DPOP-GRANT].
+   *  An issuing authorization server:
 
-   *  An issuing authorization server binds an authorization grant only
-      to a key whose possession the client has proven in the request for
-      the grant (Section 3.2.5), whereas Section 3 of [JWT-DPOP-GRANT]
-      only recommends that the issuer verify possession before it issues
-      the grant.
+      -  binds an authorization grant without first checking that the
+         resource authorization server verifies the binding
+         (Section 9.1), contrary to the recommendation in Section 7.1 of
+         [JWT-DPOP-GRANT]; and
 
-   *  A resource authorization server verifies a key-bound authorization
-      grant presented with the jwt-bearer grant type (Section 9.2).  A
-      server that implements only [JWT-DPOP-GRANT] rejects such a grant
-      that has a jkt member and verifies no other (Section 9.1).
+      -  binds an authorization grant only to a key whose possession the
+         client has proven in the request for the grant (Section 3.2.5),
+         whereas Section 3 of [JWT-DPOP-GRANT] only recommends that the
+         issuer verify possession before it issues the grant.
 
-   *  A resource authorization server returns the invalid_grant error
-      code, not invalid_dpop_proof, for a DPoP-bound authorization grant
-      presented without a DPoP proof (Section 5.2).
+   *  A resource authorization server:
+
+      -  verifies a key-bound authorization grant presented with the
+         jwt-bearer grant type (Section 9.2), whereas a server that
+         implements only [JWT-DPOP-GRANT] rejects such a grant that has
+         a jkt member and verifies no other (Section 9.1); and
+
+      -  returns the invalid_grant error code, not invalid_dpop_proof,
+         for a DPoP-bound authorization grant presented without a DPoP
+         proof (Section 5.2).
 
 5.2.  Resource Authorization Server Processing
 
@@ -959,17 +967,14 @@ Table of Contents
    If the grant contains a cnf claim, a resource authorization server
    that supports this specification MUST also ensure the following,
    whichever grant type the request uses, and MUST otherwise reject the
-   request with the indicated error code (Section 6):
+   request with the indicated error code, using the precedence in
+   Section 6 if several checks fail:
 
-   1.  For the cnf claim:
-
-       *  it is a JSON object that contains exactly one confirmation
-          member; otherwise, invalid_grant; and
-
-       *  the resource authorization server supports its confirmation
-          method: jkt, jwk, x5t#S256, or another method whose
-          specification for JWT authorization grants it implements;
-          otherwise, invalid_grant.
+   1.  The cnf claim is a JSON object that contains exactly one
+       confirmation member, and the resource authorization server
+       supports that member's confirmation method: jkt, jwk, x5t#S256,
+       or another method whose specification for JWT authorization
+       grants it implements; otherwise, invalid_grant.
 
    2.  For a jkt or jwk member:
 
@@ -999,8 +1004,6 @@ Table of Contents
    MUST verify possession as the specification that defines it
    describes, and MUST otherwise reject the request with the error code
    that specification gives or, if it gives none, invalid_grant.
-
-   If several checks fail, Section 6 determines which error to return.
 
    Item 1 is an application-specific requirement that replaces the
    default in Section 3.1 of [RFC7800], under which implementations
@@ -1041,15 +1044,10 @@ Table of Contents
    For a key-bound authorization grant, Section 5 of [RFC9449] and
    Section 3 of [RFC8705] determine the binding of the tokens that the
    resource authorization server issues, except as this section and
-   Section 5.4 restrict it.  This specification does not restrict the
-   binding of tokens issued for an unbound authorization grant, such as
-   a binding to a key that the grant conveys in a requested_cnf claim
-   (Appendix B.3 of [ID-CHAINING]).
+   Section 5.4 restrict it.
 
    When the authorization grant is key-bound, the resource authorization
-   server SHOULD bind the access token that it issues, as Section 5 of
-   [RFC9449] or Section 3 of [RFC8705] defines; it binds a refresh token
-   as Section 5.4 describes.  For a key-bound grant, it MUST NOT bind
+   server SHOULD bind the access token that it issues, and MUST NOT bind
    the access token, or a refresh token that it issues, to a key or
    certificate other than one that Table 2 permits or, for another
    confirmation method, that the specification defining it permits
@@ -1057,6 +1055,11 @@ Table of Contents
    authorization grant therefore does not determine the binding, even
    when the client authenticates with it (Section 9.4).  Table 2 applies
    to a request that passes the checks in Section 5.2.
+
+   This specification does not restrict the binding of tokens issued for
+   an unbound authorization grant, such as a binding to a key that the
+   grant conveys in a requested_cnf claim (Appendix B.3 of
+   [ID-CHAINING]).
 
    +===============+===============================+===================+
    | Authorization | Proof in the request          | Permitted key or  |
@@ -1102,10 +1105,11 @@ Table of Contents
    certificate, within the limits of Section 5.3.  If the resource
    authorization server does not bind a refresh token that it issues to
    a public client, Section 4.14.2 of [RFC9700] requires it to rotate
-   that refresh token instead.  Whether a refresh token issued to a
-   confidential client is also bound to a key or certificate, which
-   would depart from Section 5 of [RFC9449], is open issue 6
-   (Appendix B).
+   that refresh token instead.
+
+   Whether a refresh token issued to a confidential client is also bound
+   to a key or certificate, which would depart from Section 5 of
+   [RFC9449], is open issue 6 (Appendix B).
 
 5.5.  Key-Bound Authorization Grant in Place of Client Authentication
 
@@ -1156,11 +1160,15 @@ Table of Contents
 
    3.  invalid_dpop_proof or use_dpop_nonce.
 
-   The issuing authorization server continues with invalid_request, then
-   invalid_target.  The resource authorization server continues with
-   invalid_grant, then unauthorized_client for a client identified from
-   the authorization grant (Section 7.2), then invalid_client for a
-   request without client authentication that Section 5.5 rejects.
+   The order then continues for each authorization server:
+
+   *  Issuing authorization server: invalid_request, then
+      invalid_target.
+
+   *  Resource authorization server: invalid_grant, then
+      unauthorized_client for a client identified from the authorization
+      grant (Section 7.2), then invalid_client for a request without
+      client authentication that Section 5.5 rejects.
 
 7.  Metadata
 
@@ -1185,16 +1193,15 @@ Table of Contents
    SHOULD include it in the grant_types_supported metadata parameter.
    The jwt-pop value alone indicates no confirmation method.
 
-   Table 3 shows what metadata is evidence of for one confirmation
-   method.  Validated metadata is metadata retrieved and validated as
-   described in Section 3 of [RFC8414]; Section 9.1 describes which
-   metadata a client or an issuing authorization server retrieves,
-   including the issuer identifier and an additional check for each aud
-   value of a grant.  Table 3 applies except in one case: validated
-   metadata whose grant_types_supported parameter contains jwt-dpop is
-   evidence that the resource authorization server verifies the jkt
-   confirmation method, even if its jwt_grant_cnf_methods_supported
-   parameter omits jkt or is absent (Section 5.1.2).
+   Validated metadata is metadata retrieved and validated as described
+   in Section 3 of [RFC8414]; Section 9.1 describes which metadata a
+   client or an issuing authorization server retrieves, including the
+   issuer identifier and an additional check for each aud value of a
+   grant.  Table 3 applies except in one case: validated metadata whose
+   grant_types_supported parameter contains jwt-dpop is evidence that
+   the resource authorization server verifies the jkt confirmation
+   method, even if its jwt_grant_cnf_methods_supported parameter omits
+   jkt or is absent (Section 5.1.2).
 
      +==================================+===========================+
      | Metadata                         | Evidence                  |
@@ -1232,8 +1239,6 @@ Table of Contents
      "issuer": "https://as.example/",
      "token_endpoint": "https://as.example/token",
      "grant_types_supported": [
-       "authorization_code",
-       "refresh_token",
        "urn:ietf:params:oauth:grant-type:jwt-bearer",
        "urn:ietf:params:oauth:grant-type:jwt-pop"
      ],
@@ -1245,21 +1250,25 @@ Table of Contents
 
 7.2.  Client Registration Metadata
 
-   A resource authorization server can limit an identified client to
-   key-bound authorization grants by registering it with a grant_types
-   client metadata value (Section 2 of [RFC7591]) that includes jwt-pop
-   and not jwt-bearer.  The server then rejects a jwt-bearer request
-   from that client with the unauthorized_client error code (Section 5.2
-   of [RFC6749]), and rejects an unbound grant presented with jwt-pop or
-   jwt-dpop (Section 5.1.1, Section 5.1.2).  The limit applies only when
-   the server identifies the client: by client authentication or, where
-   a key-bound grant takes the place of client authentication
-   (Section 5.5), from the grant as the profile defines.  A client is
-   registered for each grant type that it uses under Section 5.1, and
-   the server rejects, with the unauthorized_client error code, a
-   request whose grant type the client's registration does not permit.
-   Whether this limit justifies a separate grant type is open issue 1
-   (Appendix B).
+   This section applies to a client that the resource authorization
+   server identifies: by client authentication or, where a key-bound
+   authorization grant takes the place of client authentication
+   (Section 5.5), from the grant as the profile defines.  Such a client
+   is registered for each grant type that it uses under Section 5.1, and
+   the server rejects its request with the unauthorized_client error
+   code (Section 5.2 of [RFC6749]) if its registration does not permit
+   the request's grant type.
+
+   The server can therefore limit such a client to key-bound
+   authorization grants by registering it with a grant_types client
+   metadata value (Section 2 of [RFC7591]) that includes jwt-pop and not
+   jwt-bearer.  It then rejects a jwt-bearer request from that client as
+   above.  For a grant type that the client's registration permits, an
+   unbound grant presented with jwt-pop or jwt-dpop fails that grant
+   type's check with the invalid_grant error code (Section 5.1.1,
+   Section 5.1.2); if several checks fail, Section 6 determines which
+   error to return.  Whether this limit justifies a separate grant type
+   is open issue 1 (Appendix B).
 
 8.  Profiling This Specification
 
@@ -1281,21 +1290,30 @@ Table of Contents
        authorization server is required to verify, which are mandatory
        to implement, whether the jwt-pop grant type is mandatory to
        implement, and which grant types a client can use to present the
-       grant (Section 5.1).  By default, the jkt and x5t#S256
-       confirmation methods can be used; a resource authorization server
-       processes each cnf claim as Section 5.2 describes, rejecting a
-       grant whose confirmation method it does not support; and the
-       profile imposes no additional grant-type restriction.
+       grant (Section 5.1).
+
+       By default:
+
+       *  the jkt and x5t#S256 confirmation methods can be used;
+
+       *  a resource authorization server processes each cnf claim as
+          Section 5.2 describes, rejecting a grant whose confirmation
+          method it does not support; and
+
+       *  the profile imposes no additional grant-type restriction.
 
    3.  Binding policy: whether binding is optional, recommended, or
        required, and whether that varies by resource authorization
        server.  If the profile requires the binding to be enforced, and
        not only applied, who establishes that each resource
        authorization server in the authorization grant's audience
-       verifies it, and from what evidence (Section 9.1).  By default,
-       binding is optional.  A profile can also require a resource
-       authorization server to bind the access tokens that it issues for
-       a key-bound grant, which Section 5.3 only recommends.
+       verifies it, and from what evidence (Section 9.1).
+
+       By default, binding is optional.
+
+       A profile can also require a resource authorization server to
+       bind the access tokens that it issues for a key-bound grant,
+       which Section 5.3 only recommends.
 
    4.  Client identity: the claim, if any, in which the issuing
        authorization server identifies the client, and whether a
@@ -1305,10 +1323,11 @@ Table of Contents
        to the key or certificate; what the issuing authorization server
        verifies before it binds the grant; and how the resource
        authorization server maps that identity to its own client
-       registration and policy.  By default, a key-bound grant does not
-       take the place of client authentication: whether the client
-       authenticates is the resource authorization server's policy
-       (Section 3.1 of [RFC7523]).
+       registration and policy.
+
+       By default, a key-bound grant does not take the place of client
+       authentication: whether the client authenticates is the resource
+       authorization server's policy (Section 3.1 of [RFC7523]).
 
    5.  Additional processing: any error codes or processing beyond those
        in Section 6 and Section 5.2, such as an error response for a
@@ -1369,6 +1388,10 @@ Table of Contents
    If the client cannot read the grant's aud claim, it relies on
    configuration or the profile to establish the audience.
 
+   An issuing authorization server retrieves metadata only for audiences
+   that its configuration accepts, so that a client cannot direct it to
+   arbitrary URLs.
+
    A client that uses metadata to choose a confirmation method retrieves
    the metadata of the authorization server to which it presents the
    authorization grant.  When a client or an issuing authorization
@@ -1384,10 +1407,6 @@ Table of Contents
    the association, because only the issuer value of metadata is
    validated (Section 3.3 of [RFC8414], Section 1 of [RFC10070]).
 
-   An issuing authorization server retrieves metadata only for audiences
-   that its configuration accepts, so that a client cannot direct it to
-   arbitrary URLs.
-
 9.2.  Grant Type Substitution
 
    A separate grant type for key-bound authorization grants does not by
@@ -1397,8 +1416,7 @@ Table of Contents
    verifies the binding of every JWT authorization grant that contains a
    cnf claim, whichever grant type the request uses (Section 5.2).
 
-   The jwt-pop grant type adds no protection against a stolen
-   authorization grant.  It adds the following:
+   Beyond that verification, the jwt-pop grant type adds the following:
 
    *  a requirement for a key-bound grant in each request; a resource
       authorization server that does not support the grant type rejects
@@ -1448,25 +1466,27 @@ Table of Contents
    can satisfy any client authentication that the server requires, for
    example by replaying a client secret, can replay the request with its
    DPoP proof, over its own TLS connection, within the window in which
-   the server accepts the proof.  A token or grant bound to the key of
-   that proof is of no use to the attacker, except a grant presented to
-   a resource authorization server that does not verify the binding
-   (Section 9.1).  An unbound token or grant, or one bound to a TLS
-   client certificate that the attacker presents, is usable.  The
-   issuing authorization server therefore binds a grant only to the key
-   of the DPoP proof when the request contains one (Section 3.2.2), and
-   the resource authorization server does not bind the tokens that it
-   issues for a DPoP-bound grant to a certificate (Section 5.3).  A
-   refresh token that is not bound (Section 5.4) is also usable, with
-   the client authentication that the attacker replays, even when the
-   access token issued with it is bound to the key of the DPoP proof.
+   the server accepts the proof.
+
+   A token or grant bound to the key of that proof is of no use to the
+   attacker, except a grant presented to a resource authorization server
+   that does not verify the binding (Section 9.1).  An unbound token or
+   grant, or one bound to a TLS client certificate that the attacker
+   presents, is usable.  The issuing authorization server therefore
+   binds a grant only to the key of the DPoP proof when the request
+   contains one (Section 3.2.2), and the resource authorization server
+   does not bind the tokens that it issues for a DPoP-bound grant to a
+   certificate (Section 5.3).  A refresh token that is not bound
+   (Section 5.4) is also usable, with the client authentication that the
+   attacker replays, even when the access token issued with it is bound
+   to the key of the DPoP proof.
 
    A resource authorization server that issues unbound access tokens or
    unbound refresh tokens for DPoP-bound authorization grants SHOULD
    reject a DPoP proof whose jti value it has already accepted at its
-   token endpoint within that window (Section 11.1 of [RFC9449]).  A
-   server-provided nonce shortens that window but does not by itself
-   detect reuse.
+   token endpoint within the window in which it accepts the proof
+   (Section 11.1 of [RFC9449]).  A server-provided nonce shortens that
+   window but does not by itself detect reuse.
 
    An issuing authorization server that issues unbound authorization
    grants in response to requests that prove possession of a DPoP-bound
@@ -1517,23 +1537,21 @@ Table of Contents
    it obtains, including one obtained from another server, without
    holding the key.
 
-   When jkt is not a permitted confirmation method for the authorization
-   grant and binding is not required, a client that proves possession of
-   a DPoP-bound subject_token or actor_token receives an unbound grant
-   (Section 3.2.2), which is a bearer token, as it would be without this
-   specification.
+   A client that proves possession of a DPoP-bound subject_token or
+   actor_token can still receive an unbound grant, which is a bearer
+   token, as it would be without this specification (Section 3.2.2).
 
 9.8.  Informational Nature of the Response Parameter
 
-   The cnf response parameter is informational.  The binding is enforced
-   by the party to which the issued token is presented, which verifies
-   the token's cnf claim against the presenter's proof.  A verified cnf
-   response parameter tells the client only that the authorization
-   server applied the binding; it does not tell the client that this
-   party enforces it (Section 9.1).  The client's check of the parameter
-   (Section 3.3) protects against an authorization server that fails to
-   apply a binding through error or misconfiguration, not against a
-   malicious one, which controls the contents of the token.
+   The binding of an issued token is enforced by the party to which the
+   token is presented, which verifies the token's cnf claim against the
+   presenter's proof.  A verified cnf response parameter tells the
+   client only that the authorization server applied the binding; it
+   does not tell the client that this party enforces it (Section 9.1).
+   The client's check of the parameter (Section 3.3) protects against an
+   authorization server that fails to apply a binding through error or
+   misconfiguration, not against a malicious one, which controls the
+   contents of the token.
 
    The token endpoint requires TLS (Section 3.2 of [RFC6749]), which
    prevents an on-path attacker from removing or modifying the cnf
@@ -1544,16 +1562,16 @@ Table of Contents
    The privacy considerations in Section 8 of [RFC8705] apply to this
    specification.
 
-   A confirmation member is a stable identifier for the bound key or
-   certificate.  It reaches the resource authorization server whether or
-   not that server verifies the binding (Section 3.2.5).  A client that
-   uses the same key or certificate with several resource authorization
-   servers lets them correlate its requests.  A client that needs to
-   avoid such correlation uses a separate key or certificate for each
-   resource authorization server.  This is not possible when the client
-   proves possession of a DPoP-bound subject_token or actor_token,
-   because a key-bound authorization grant is then bound to that token's
-   key (Section 3.1).
+   A client that uses the same key or certificate with several resource
+   authorization servers lets them correlate its requests.  The
+   confirmation member is a stable identifier for that key or
+   certificate, and it reaches each resource authorization server
+   whether or not that server verifies the binding (Section 3.2.5).  A
+   client that needs to avoid such correlation uses a separate key or
+   certificate for each resource authorization server.  This is not
+   possible when the client proves possession of a DPoP-bound
+   subject_token or actor_token, because a key-bound authorization grant
+   is then bound to that token's key (Section 3.1).
 
    The cnf response parameter discloses the binding only to the client
    that made the request, which already holds the key or certificate.  A
@@ -1806,7 +1824,7 @@ A.1.  Identity Assertion JWT Authorization Grant
    5.  Additional processing: a Resource Authorization Server validates
        a certificate presented for a certificate-bound authorization
        grant as described in Section 2 of [RFC8705] (Section 9.11.2.2 of
-       [ID-JAG]), and rejects an unbound grant with the invalid_grant
+       [ID-JAG]).  It rejects an unbound grant with the invalid_grant
        error code when the resource requires sender-constrained access
        tokens and the request carries neither a DPoP proof nor a TLS
        client certificate (Section 9.11.1.2.4 of [ID-JAG],
@@ -1817,17 +1835,20 @@ A.2.  Conflicts
    Each conflict could be resolved by a change to this specification or
    to the other document (item 2 of Appendix B):
 
-   *  Certificate binding with a DPoP proof.  Section 9.11 of [ID-JAG]
-      lets the IdP Authorization Server's local policy choose a
-      certificate binding when a request carries both a DPoP proof and a
-      TLS client certificate, whereas under this specification the
-      issuing authorization server binds only to the key of the DPoP
-      proof (Section 3.2.2, Section 9.4).  At redemption,
-      Section 9.11.2.2 of [ID-JAG] likewise permits a Resource
-      Authorization Server to issue a certificate-bound access token for
-      a DPoP-bound ID-JAG when the client presents a TLS client
-      certificate, whereas Table 2 permits only the key of the DPoP
-      proof; binding the access token to that key satisfies both.
+   *  Certificate binding with a DPoP proof:
+
+      -  At issuance: Section 9.11 of [ID-JAG] lets the IdP
+         Authorization Server's local policy choose a certificate
+         binding when a request carries both a DPoP proof and a TLS
+         client certificate, whereas under this specification the
+         issuing authorization server binds only to the key of the DPoP
+         proof (Section 3.2.2, Section 9.4).
+
+      -  At redemption: Section 9.11.2.2 of [ID-JAG] permits a Resource
+         Authorization Server to issue a certificate-bound access token
+         for a DPoP-bound ID-JAG when the client presents a TLS client
+         certificate, whereas Table 2 permits only the key of the DPoP
+         proof; binding the access token to that key satisfies both.
 
    *  Required jwt-bearer registration.  Section 8 of [ID-JAG] requires
       a client that includes urn:ietf:params:oauth:grant-profile:id-jag
@@ -1880,16 +1901,12 @@ Appendix B.  Open Issues
    6.  Refresh tokens for confidential clients.  Should a resource
        authorization server, departing from Section 5 of [RFC9449], bind
        a refresh token that it issues to a confidential client for a
-       key-bound authorization grant to a key or certificate, with an
-       exception for a client that authenticates using mutual TLS and
-       that the grant identifies?  Without that binding, an attacker
-       that replays a captured access token request while its DPoP proof
-       is still accepted, and replays a client secret or a client
-       assertion that the server accepts more than once, obtains a
-       refresh token that it can use.  A related question is whether
-       Table 2 also limits the tokens issued at a later refresh.
-       https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
-       pop/issues/48
+       key-bound authorization grant to a key or certificate, given the
+       replay risk that Section 9.4 describes?  If so, should a client
+       that authenticates using mutual TLS and that the grant identifies
+       be an exception?  Should Table 2 also limit the tokens issued at
+       a later refresh? https://github.com/mcguinness/draft-mcguinness-
+       oauth-jwt-grant-pop/issues/48
 
 Acknowledgments
 
@@ -1902,11 +1919,6 @@ Document History
    -00
 
    *  Initial version, building on [JWT-DPOP-GRANT] and [TE-CNF].
-
-   *  Generalizes the jwt-dpop grant type into the method-neutral jwt-
-      pop grant type, adds the jwt_grant_cnf_methods_supported metadata
-      parameter, keeps jwt-dpop as a legacy grant type, and verifies
-      key-bound authorization grants whatever their grant type.
 
 Author's Address
 
