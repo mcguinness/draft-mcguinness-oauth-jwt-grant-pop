@@ -460,7 +460,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
 
 ### Legacy DPoP-Bound Grant Type {#legacy-jwt-dpop}
 
-The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy grant type; {{token-request}} describes when a client uses it, and withdrawing support for it breaks clients that are registered for it. A resource authorization server:
+The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy grant type; {{token-request}} describes when a client uses it. A resource authorization server:
 
 * MAY support `jwt-dpop`;
 * SHOULD, if it supports `jwt-dpop`, include that value in its `grant_types_supported` metadata parameter; and
