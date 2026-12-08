@@ -660,14 +660,14 @@ A client that uses metadata to choose a confirmation method retrieves the metada
 
 ## Grant Type Substitution {#grant-type-substitution}
 
-A separate grant type for key-bound authorization grants does not by itself prevent substitution: a party holding a stolen key-bound grant can present it with the `jwt-bearer` grant type. A resource authorization server that supports this specification therefore verifies the binding of every JWT authorization grant that contains a `cnf` claim, whichever grant type the request uses ({{processing}}).
+A separate grant type does not by itself prevent substitution: a party holding a stolen key-bound authorization grant can present it with the `jwt-bearer` grant type. A resource authorization server that supports this specification therefore verifies the binding of every JWT authorization grant that contains a `cnf` claim, whichever grant type the request uses ({{processing}}).
 
 Beyond that verification, the `jwt-pop` grant type adds the following:
 
 * a requirement for a key-bound grant in each request; a resource authorization server that does not support the grant type rejects the request with the `unsupported_grant_type` error code ({{Section 5.2 of RFC6749}}), whereas a server ignores client metadata that it does not understand ({{Section 2 of RFC7591}}); and
 * a way to limit an identified client to key-bound grants through its registration ({{client-metadata}}).
 
-Verifying a key-bound grant presented with the `jwt-bearer` grant type, instead of rejecting it as {{JWT-DPOP-GRANT}} does for a grant with a `jkt` member, lets clients registered only for that grant type continue to work.
+Verifying a key-bound grant presented with the `jwt-bearer` grant type, instead of rejecting it as {{JWT-DPOP-GRANT}} does for a grant with a `jkt` member, lets clients registered only for `jwt-bearer` keep working.
 
 Adopting this specification can make a resource authorization server reject authorization grants that it previously accepted ({{processing}}), and an issuing authorization server reject Token Exchange requests that it previously accepted ({{bound-subject}}).
 
