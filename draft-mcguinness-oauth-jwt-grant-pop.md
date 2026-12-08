@@ -191,7 +191,7 @@ The following is an example of the `cnf` claim of a certificate-bound authorizat
 ~~~
 {: #cert-example title="Confirmation Claim of a Certificate-Bound Authorization Grant"}
 
-A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuer that does not implement this specification.
+A resource authorization server MAY also accept a `jwk` member ({{Section 3.2 of RFC7800}}) in a DPoP-bound authorization grant. Such a grant comes from an issuing authorization server that does not implement this specification.
 
 A specification that defines another confirmation method for key-bound authorization grants MUST define, for that method:
 
