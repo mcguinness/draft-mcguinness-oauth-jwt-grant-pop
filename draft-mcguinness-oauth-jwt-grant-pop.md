@@ -490,9 +490,7 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
    * the request contains a DPoP proof; otherwise, `invalid_grant`, not `use_dpop_nonce`;
    * the DPoP proof is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}; and
    * the public key of the DPoP proof matches the `jkt` or `jwk` member ({{cnf-comparison}}); otherwise, `invalid_grant`.
-3. For an `x5t#S256` member:
-   * the request was received on a TLS connection in whose handshake the client presented a certificate and proved possession of its private key; otherwise, `invalid_grant`; and
-   * that certificate matches the `x5t#S256` member ({{cnf-comparison}}); otherwise, `invalid_grant`.
+3. For an `x5t#S256` member, the request proves possession of the certificate that the member identifies, as {{cnf-comparison}} specifies; otherwise, `invalid_grant`.
 
 For another confirmation method, the resource authorization server MUST verify possession as the specification that defines it describes, and MUST otherwise reject the request with the error code that specification gives or, if it gives none, `invalid_grant`.
 
