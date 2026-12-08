@@ -476,9 +476,9 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
 
 1. For the `cnf` claim:
    * it is a JSON object that contains exactly one confirmation member; otherwise, `invalid_grant`; and
-   * the resource authorization server supports its confirmation method, which is `jkt`, `jwk`, `x5t#S256`, or another method for which the server implements a specification that defines how to verify possession in a JWT authorization grant; otherwise, `invalid_grant`.
+   * the resource authorization server supports its confirmation method: `jkt`, `jwk`, `x5t#S256`, or another method whose specification for JWT authorization grants it implements; otherwise, `invalid_grant`.
 2. For a `jkt` or `jwk` member:
-   * the request contains a DPoP proof; otherwise, `invalid_grant`;
+   * the request contains a DPoP proof; otherwise, `invalid_grant`, not `use_dpop_nonce`;
    * the DPoP proof is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}; and
    * the JWK SHA-256 Thumbprint {{RFC7638}} of the public key in the `jwk` JOSE Header Parameter of the DPoP proof equals the `jkt` value, or the JWK SHA-256 Thumbprint of the key in the `jwk` member ({{cnf-comparison}}); otherwise, `invalid_grant`.
 3. For an `x5t#S256` member:
@@ -489,11 +489,7 @@ For another confirmation method, the resource authorization server MUST verify p
 
 If several checks fail, {{errors}} determines which error to return.
 
-Item 1 is an application-specific requirement that replaces the default in {{Section 3.1 of RFC7800}}, under which implementations ignore confirmation members they do not understand. Client authentication does not take the place of any of these checks.
-
-A resource authorization server that supports DPoP rejects an invalid DPoP proof ({{Section 5 of RFC9449}}) whatever the binding of the grant. A request that presents a DPoP-bound grant without a DPoP proof is rejected with the `invalid_grant` error code (item 2), not `use_dpop_nonce`.
-
-For an `x5t#S256` member, the resource authorization server need not authenticate the client with the certificate or trust the certificate's issuer ({{Section 4 of RFC8705}}).
+Item 1 is an application-specific requirement that replaces the default in {{Section 3.1 of RFC7800}}, under which implementations ignore confirmation members they do not understand. For item 3, the resource authorization server need not authenticate the client with the certificate or trust the certificate's issuer ({{Section 4 of RFC8705}}). Client authentication does not take the place of any of these checks. A resource authorization server that supports DPoP rejects an invalid DPoP proof ({{Section 5 of RFC9449}}) whatever the binding of the grant.
 
 A resource authorization server that detects reuse of a JWT authorization grant, bound or not, for example by its `jti` claim ({{Section 4.1.7 of RFC7519}}), MUST NOT record the grant as used when it rejects the request ({{single-use}}).
 
