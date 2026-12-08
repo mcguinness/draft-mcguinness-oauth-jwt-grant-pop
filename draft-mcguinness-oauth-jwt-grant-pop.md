@@ -701,7 +701,7 @@ Binding the issued authorization grant does not protect a bearer `subject_token`
 
 The exemption in {{bound-subject}} can weaken binding when several resource servers share one audience value. Each server that qualifies for the exemption can exchange a bound `subject_token` that it obtains, including one obtained from another server, without holding the key.
 
-When `jkt` is not a permitted confirmation method for the authorization grant and binding is not required, a client that proves possession of a DPoP-bound `subject_token` or `actor_token` receives an unbound grant ({{binding-request}}), which is a bearer token, as it would be without this specification.
+A client that proves possession of a DPoP-bound `subject_token` or `actor_token` can still receive an unbound grant, which is a bearer token, as it would be without this specification ({{binding-request}}).
 
 ## Informational Nature of the Response Parameter
 
