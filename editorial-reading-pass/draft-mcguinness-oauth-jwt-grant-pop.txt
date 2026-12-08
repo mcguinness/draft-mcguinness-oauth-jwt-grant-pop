@@ -579,10 +579,9 @@ Table of Contents
    *  the token was issued to another client, for example through its
       client_id claim (Section 4.3 of [RFC8693]).
 
-   If the issuing authorization server cannot establish both, the
-   requesting client is not exempt.  A resource server that exchanges an
-   access token it received (Section 2.3 of [RFC8693]) can be exempt in
-   this way.
+   In all other cases, the requesting client is not exempt.  A resource
+   server that exchanges an access token it received (Section 2.3 of
+   [RFC8693]) can be exempt in this way.
 
 3.2.2.  DPoP Binding
 
@@ -1264,9 +1263,11 @@ Table of Contents
    authorization grants by registering it with a grant_types client
    metadata value (Section 2 of [RFC7591]) that includes jwt-pop and not
    jwt-bearer.  It then rejects a jwt-bearer request from that client as
-   above, and rejects an unbound grant presented with jwt-pop or jwt-
-   dpop with the invalid_grant error code (Section 5.1.1,
-   Section 5.1.2).  Whether this limit justifies a separate grant type
+   above.  For a grant type that the client's registration permits, an
+   unbound grant presented with jwt-pop or jwt-dpop fails that grant
+   type's check with the invalid_grant error code (Section 5.1.1,
+   Section 5.1.2); if several checks fail, Section 6 determines which
+   error to return.  Whether this limit justifies a separate grant type
    is open issue 1 (Appendix B).
 
 8.  Profiling This Specification
