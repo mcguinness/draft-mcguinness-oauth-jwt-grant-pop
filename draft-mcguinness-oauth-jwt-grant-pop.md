@@ -797,7 +797,7 @@ This appendix is informative. It shows how {{ID-JAG}} would answer the items in 
 
 ## Conflicts
 
-Each conflict could be resolved by changing either document (item 2 of {{open-issues}}):
+Each conflict could be resolved by changing either document (open issue 2 in {{open-issues}}):
 
 * Certificate binding with a DPoP proof:
   * At issuance, for a request with both a DPoP proof and a TLS client certificate, the IdP Authorization Server's local policy can choose a certificate binding ({{Section 9.11 of ID-JAG}}); under this specification, the issuing authorization server binds only to the key of the DPoP proof ({{binding-request}}, {{proof-replay}}).
