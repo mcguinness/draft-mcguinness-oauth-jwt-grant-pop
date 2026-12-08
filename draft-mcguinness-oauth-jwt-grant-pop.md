@@ -416,7 +416,7 @@ For an access token, a `token_type` of `DPoP` shows a DPoP binding ({{Section 5 
 
 ## Access Token Request {#token-request}
 
-The client presents a key-bound authorization grant in an access token request ({{Section 4.1 of RFC7521}}). It chooses among the grant types that the profile of the grant and any client registration that applies to the request permit ({{client-metadata}}), in this order of preference:
+The client presents a key-bound authorization grant in an access token request ({{Section 4.1 of RFC7521}}). It considers only the grant types that the profile of the grant and any client registration that applies to the request permit ({{client-metadata}}). Among those, its order of preference is:
 
 1. `jwt-pop` ({{jwt-pop}}), if the resource authorization server advertises it ({{as-metadata}}).
 2. `jwt-dpop` ({{legacy-jwt-dpop}}): otherwise, for a grant with a `jkt` member, the client SHOULD use it if the resource authorization server advertises it.
