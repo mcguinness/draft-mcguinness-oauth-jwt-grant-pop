@@ -181,12 +181,14 @@ Table of Contents
 
       Figure 1: Issuing and Redeeming a DPoP-Bound Authorization Grant
 
-   The cnf response parameter in step (2) identifies K outside the
-   grant, so that the client can check the binding even when the grant
-   is encrypted [RFC7516] (Section 3.3).  For a certificate-bound grant,
-   the client proves possession in the TLS handshake (Section 5.1).
-   Proof of possession shows that the presenter holds a key or
-   certificate, not which client it is (Section 9.6).
+   The client signs a separate DPoP proof for each endpoint with the
+   same key K (Section 3.1).  The cnf response parameter in step (2)
+   identifies K outside the grant, so that the client can check the
+   binding even when the grant is encrypted [RFC7516] (Section 3.3).
+   For a certificate-bound grant, the client proves possession in the
+   TLS handshake (Section 5.1).  Proof of possession shows that the
+   presenter holds a key or certificate, not which client it is
+   (Section 9.6).
 
 1.2.  Relationship to Other Documents
 
@@ -890,9 +892,11 @@ Table of Contents
    *  A resource authorization server:
 
       -  verifies a key-bound authorization grant presented with the
-         jwt-bearer grant type (Section 9.2), which a server that
-         implements only [JWT-DPOP-GRANT] rejects if the grant has a jkt
-         member and otherwise does not verify (Section 9.1); and
+         jwt-bearer grant type (Section 9.2); under jwt-bearer, a server
+         that implements only [JWT-DPOP-GRANT] rejects a grant that
+         contains a jkt member and, for other confirmation methods,
+         applies its usual grant checks without verifying the binding
+         (Section 9.1); and
 
       -  returns the invalid_grant error code, not invalid_dpop_proof,
          for a DPoP-bound authorization grant presented without a DPoP
@@ -1447,10 +1451,8 @@ Table of Contents
 
    Recording a grant as used on rejection lets a party without the key
    exhaust it.  It also makes a legitimate client's retry fail after a
-   nonce challenge.  The same risk applies to a single-use subject_token
-   or actor_token at issuance.  Neither authorization server therefore
-   records a grant or token as used when it rejects a request
-   (Section 5.2, Section 3.2).
+   nonce challenge (Section 5.2).  The same risk applies to a single-use
+   subject_token or actor_token at issuance (Section 3.2).
 
 9.6.  Proof of Possession and Client Identity
 
