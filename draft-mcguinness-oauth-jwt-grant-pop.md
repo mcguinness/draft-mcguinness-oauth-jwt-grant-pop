@@ -228,7 +228,7 @@ The following `jwk` member matches the `jkt` member in {{ex-grant}}, because the
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
-This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server decides whether to issue a JWT for use as an authorization grant from its policy, its configuration for `audience` and `resource`, and the requested token type (`requested_token_type`), which a profile can define. For other issuance interfaces, see {{other-issuance}}.
+This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server determines whether a request is for a JWT authorization grant, and a profile can define the `requested_token_type` value for one (item 1 of {{profiles}}). For other issuance interfaces, see {{other-issuance}}.
 
 ## Token Exchange Request {#te-request}
 
