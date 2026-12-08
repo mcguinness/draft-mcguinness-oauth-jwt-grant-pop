@@ -625,7 +625,7 @@ A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses
 4. Client identity: the claim, if any, in which the issuing authorization server identifies the client, and whether a resource authorization server can accept a key-bound authorization grant in place of client authentication ({{client-auth}}). If so: how the client's identity is tied to the key or certificate, what the issuing authorization server verifies before binding the grant, and how the resource authorization server maps that identity to its client registration and policy.
 5. Additional processing: any error codes or processing beyond those in {{errors}} and {{processing}}, such as an error response for a request that carries no proof of possession when the requested resource requires a sender-constrained access token.
 
-Where a profile does not address item 2, 3, or 4, the default for that item applies:
+For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
 
 * Item 2:
   * the `jkt` and `x5t#S256` confirmation methods can be used;
