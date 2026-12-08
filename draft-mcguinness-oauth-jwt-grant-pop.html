@@ -2586,6 +2586,10 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
         <dd>
 <span class="refAuthor">Fett, D.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">D. Waite</span>, <span class="refTitle">"OAuth 2.0 Demonstrating Proof of Possession (DPoP)"</span>, <span class="seriesInfo">RFC 9449</span>, <span class="seriesInfo">DOI 10.17487/RFC9449</span>, <time datetime="2023-09" class="refDate">September 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9449">https://www.rfc-editor.org/rfc/rfc9449</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC9700">[RFC9700]</dt>
+        <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC10070">[RFC10070]</dt>
       <dd>
 <span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, and <span class="refAuthor">F. Skokan</span>, <span class="refTitle">"Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants"</span>, <span class="seriesInfo">RFC 10070</span>, <span class="seriesInfo">DOI 10.17487/RFC10070</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10070">https://www.rfc-editor.org/rfc/rfc10070</a>&gt;</span>. </dd>
@@ -2626,10 +2630,6 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
 <dt id="RFC8725">[RFC8725]</dt>
         <dd>
 <span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Hardt, D.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"JSON Web Token Best Current Practices"</span>, <span class="seriesInfo">BCP 225</span>, <span class="seriesInfo">RFC 8725</span>, <span class="seriesInfo">DOI 10.17487/RFC8725</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8725">https://www.rfc-editor.org/rfc/rfc8725</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9700">[RFC9700]</dt>
-        <dd>
-<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9728">[RFC9728]</dt>
         <dd>
@@ -2722,7 +2722,7 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
           <p id="appendix-B-1.5.1">Holder of the key. Should a profile state whether the proven key belongs to the client, the subject, or an actor, and when proof of possession can then take the place of client authentication? <span><a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31">https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31</a></span><a href="#appendix-B-1.5.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-B-1.6">
-          <p id="appendix-B-1.6.1">Refresh tokens for confidential clients. Should a resource authorization server, departing from <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, bind a refresh token that it issues to a confidential client for a key-bound authorization grant to a key or certificate, with an exception for a client that authenticates using mutual TLS and that the grant identifies? Without that binding, an attacker that replays a captured access token request while its DPoP proof is still accepted, and replays a client secret or a client assertion that the server accepts more than once, obtains a refresh token that it can use. A related question is whether <a href="#binding-outcomes" class="auto internal xref">Table 2</a> also limits the tokens issued at a later refresh.<a href="#appendix-B-1.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-1.6.1">Refresh tokens for confidential clients. Should a resource authorization server, departing from <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, bind a refresh token that it issues to a confidential client for a key-bound authorization grant to a key or certificate, with an exception for a client that authenticates using mutual TLS and that the grant identifies? Without that binding, an attacker that replays a captured access token request while its DPoP proof is still accepted, and replays a client secret or a client assertion that the server accepts more than once, obtains a refresh token that it can use. A related question is whether <a href="#binding-outcomes" class="auto internal xref">Table 2</a> also limits the tokens issued at a later refresh. <span><a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48">https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48</a></span><a href="#appendix-B-1.6.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
