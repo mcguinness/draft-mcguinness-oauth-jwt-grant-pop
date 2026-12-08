@@ -699,11 +699,11 @@ Proof of possession shows that the presenter holds the key or certificate, not w
 
 ## Theft of the Subject Token {#subject-token-theft}
 
-Binding the issued authorization grant does not protect a bearer `subject_token` that is stolen before the exchange. An attacker that holds such a `subject_token`, and can satisfy any client authentication that the issuing authorization server requires, can request a grant bound to the attacker's own key. Protection of a bearer `subject_token` is outside the scope of this specification; see {{RFC9700}}.
+Binding the issued authorization grant does not protect a bearer `subject_token` stolen before the exchange: an attacker that holds one, and can satisfy any client authentication that the issuing authorization server requires, can request a grant bound to the attacker's own key. Protection of a bearer `subject_token` is outside the scope of this specification; see {{RFC9700}}.
 
-The exemption in {{bound-subject}} can weaken binding when several resource servers share one audience value. Each server that qualifies for the exemption can exchange a bound `subject_token` that it obtains, including one obtained from another server, without holding the key.
+The exemption in {{bound-subject}} can weaken binding when several resource servers share one audience value: each server that qualifies can exchange, without holding the key, a bound `subject_token` that it obtains, even one obtained from another server.
 
-A client that proves possession of a DPoP-bound `subject_token` or `actor_token` can still receive an unbound grant, which is a bearer token, as it would be without this specification ({{binding-request}}).
+A client that proves possession of a DPoP-bound `subject_token` or `actor_token` can still receive an unbound grant, which is a bearer token ({{binding-request}}).
 
 ## Informational Nature of the Response Parameter
 
