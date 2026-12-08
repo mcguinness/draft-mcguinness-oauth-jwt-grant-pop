@@ -570,7 +570,7 @@ This specification defines the following authorization server metadata parameter
 
 A resource authorization server that supports the `jwt-pop` grant type SHOULD include it in the `grant_types_supported` metadata parameter. The `jwt-pop` value alone indicates no confirmation method.
 
-{{metadata-evidence}} shows what metadata is evidence of for one confirmation method. Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; {{non-enforcing-consumers}} describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each `aud` value of a grant. {{metadata-evidence}} applies except in one case: validated metadata whose `grant_types_supported` parameter contains `jwt-dpop` is evidence that the resource authorization server verifies the `jkt` confirmation method, even if its `jwt_grant_cnf_methods_supported` parameter omits `jkt` or is absent ({{legacy-jwt-dpop}}).
+Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; {{non-enforcing-consumers}} describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each `aud` value of a grant. {{metadata-evidence}} applies except in one case: validated metadata whose `grant_types_supported` parameter contains `jwt-dpop` is evidence that the resource authorization server verifies the `jkt` confirmation method, even if its `jwt_grant_cnf_methods_supported` parameter omits `jkt` or is absent ({{legacy-jwt-dpop}}).
 
 | Metadata | Evidence |
 |---|---|
