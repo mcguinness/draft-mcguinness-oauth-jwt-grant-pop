@@ -705,7 +705,7 @@ A client that proves possession of a DPoP-bound `subject_token` or `actor_token`
 
 ## Informational Nature of the Response Parameter
 
-The party to which a token is presented enforces its binding. A verified `cnf` response parameter tells the client only that the authorization server applied the binding, not that this party enforces it ({{non-enforcing-consumers}}). The client's check of the parameter ({{client-processing}}) protects against an authorization server that fails to apply a binding through error or misconfiguration, not against a malicious one, which controls the contents of the token.
+Only the party to which a token is presented can enforce its binding. A verified `cnf` response parameter tells the client only that the authorization server applied the binding, not that the party to which the token is presented enforces it ({{non-enforcing-consumers}}). The client's check of the parameter ({{client-processing}}) protects against an authorization server that fails to apply a binding through error or misconfiguration, not against a malicious one, which controls the contents of the token.
 
 The token endpoint requires TLS ({{Section 3.2 of RFC6749}}), which prevents an on-path attacker from removing or modifying the `cnf` response parameter.
 
