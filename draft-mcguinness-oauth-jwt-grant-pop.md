@@ -303,7 +303,7 @@ A requesting client is exempt if it authenticates and the issuing authorization 
 * the requesting client is an intended audience of the token, for example through its `aud` claim ({{Section 4.1.3 of RFC7519}}); and
 * the token was issued to another client, for example through its `client_id` claim ({{Section 4.3 of RFC8693}}).
 
-If the issuing authorization server cannot establish both, the requesting client is not exempt. A resource server that exchanges an access token it received ({{Section 2.3 of RFC8693}}) can be exempt in this way.
+In all other cases, the requesting client is not exempt. A resource server that exchanges an access token it received ({{Section 2.3 of RFC8693}}) can be exempt in this way.
 
 ### DPoP Binding {#binding-request}
 
