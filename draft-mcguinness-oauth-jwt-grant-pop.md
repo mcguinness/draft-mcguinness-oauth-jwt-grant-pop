@@ -523,9 +523,11 @@ The client then repeats the request with the same grant and a DPoP proof that co
 
 ## Access Token Response {#token-response}
 
-For a key-bound authorization grant, {{Section 5 of RFC9449}} and {{Section 3 of RFC8705}} determine the binding of the tokens that the resource authorization server issues, except as this section and {{refresh}} restrict it. This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}).
+For a key-bound authorization grant, {{Section 5 of RFC9449}} and {{Section 3 of RFC8705}} determine the binding of the tokens that the resource authorization server issues, except as this section and {{refresh}} restrict it.
 
-When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, as {{Section 5 of RFC9449}} or {{Section 3 of RFC8705}} defines; it binds a refresh token as {{refresh}} describes. For a key-bound grant, it MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits or, for another confirmation method, that the specification defining it permits ({{cnf-claim}}). A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}}.
+When the authorization grant is key-bound, the resource authorization server SHOULD bind the access token that it issues, and MUST NOT bind the access token, or a refresh token that it issues, to a key or certificate other than one that {{binding-outcomes}} permits or, for another confirmation method, that the specification defining it permits ({{cnf-claim}}). A TLS client certificate presented with a DPoP-bound authorization grant therefore does not determine the binding, even when the client authenticates with it ({{proof-replay}}). {{binding-outcomes}} applies to a request that passes the checks in {{processing}}.
+
+This specification does not restrict the binding of tokens issued for an unbound authorization grant, such as a binding to a key that the grant conveys in a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}).
 
 | Authorization grant's confirmation member | Proof in the request | Permitted key or certificate when the token is bound |
 |---|---|---|
