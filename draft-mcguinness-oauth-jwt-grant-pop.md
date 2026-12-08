@@ -228,7 +228,7 @@ The following `jwk` member matches the `jkt` member in {{ex-grant}}, because the
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
 
-This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server decides whether to issue a JWT for use as an authorization grant from its policy, its configuration for `audience` and `resource`, and the requested token type (`requested_token_type`), which a profile can define. For other issuance interfaces, see {{other-issuance}}.
+This section covers JWT authorization grants issued through Token Exchange ({{Section 2.1 of RFC8693}}). The issuing authorization server determines whether a request is for a JWT authorization grant, and a profile can define the `requested_token_type` value for one (item 1 of {{profiles}}). For other issuance interfaces, see {{other-issuance}}.
 
 ## Token Exchange Request {#te-request}
 
@@ -270,7 +270,7 @@ Unless it is exempt, a client MUST prove possession, in its Token Exchange reque
 * A request carries at most one DPoP proof ({{Section 4.3 of RFC9449}}). A request whose `subject_token` and `actor_token` are bound to different DPoP keys therefore proves possession of at most one of them, and is rejected unless the client is exempt for each token whose key the DPoP proof does not match.
 * An authorization grant issued in response to a DPoP binding request is bound to the key of that request's DPoP proof, or unbound ({{binding-request}}). A key-bound grant therefore has the same key as each DPoP-bound `subject_token` or `actor_token` whose possession the request proves.
 
-A TLS client certificate in a request does not ask for a certificate binding ({{cert-binding}}), and no request parameter lets a client require a key-bound authorization grant for an individual request. A client that always needs one can request a grant whose profile requires binding, or arrange for its registration at the issuing authorization server to require binding ({{required-binding}}); this specification defines no client metadata for that arrangement. A client that requires a key-bound grant also checks the response ({{client-processing}}).
+A TLS client certificate in a request does not ask for a certificate binding ({{cert-binding}}). A grant's profile, or the client's registration at the issuing authorization server, can require binding ({{required-binding}}). This specification defines no per-request option for requiring binding, and no client metadata for registering that requirement. A client that requires a key-bound grant also checks the response ({{client-processing}}).
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
@@ -460,7 +460,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
 
 ### Legacy DPoP-Bound Grant Type {#legacy-jwt-dpop}
 
-The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy grant type; {{token-request}} describes when a client uses it, and withdrawing support for it breaks clients that are registered for it. A resource authorization server:
+The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy grant type; {{token-request}} describes when a client uses it. A resource authorization server:
 
 * MAY support `jwt-dpop`;
 * SHOULD, if it supports `jwt-dpop`, include that value in its `grant_types_supported` metadata parameter; and
