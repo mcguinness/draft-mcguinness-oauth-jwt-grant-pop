@@ -489,9 +489,7 @@ If the profile of the authorization grant requires binding and the grant has no 
 
 If the grant contains a `cnf` claim, a resource authorization server that supports this specification MUST also ensure the following, whichever grant type the request uses, and MUST otherwise reject the request with the indicated error code, using the precedence in {{errors}} if several checks fail:
 
-1. For the `cnf` claim:
-   * it is a JSON object that contains exactly one confirmation member; otherwise, `invalid_grant`; and
-   * the resource authorization server supports its confirmation method: `jkt`, `jwk`, `x5t#S256`, or another method whose specification for JWT authorization grants it implements; otherwise, `invalid_grant`.
+1. The `cnf` claim is a JSON object that contains exactly one confirmation member, and the resource authorization server supports that member's confirmation method: `jkt`, `jwk`, `x5t#S256`, or another method whose specification for JWT authorization grants it implements; otherwise, `invalid_grant`.
 2. For a `jkt` or `jwk` member:
    * the request contains a DPoP proof; otherwise, `invalid_grant`, not `use_dpop_nonce`;
    * the DPoP proof is valid as described in {{Section 4.3 of RFC9449}}; otherwise, `invalid_dpop_proof`, or `use_dpop_nonce` as described in {{Section 8 of RFC9449}}; and
