@@ -371,10 +371,11 @@ A client that will present the issued token as a JWT authorization grant determi
 
 * it requires a key-bound grant, and neither the `cnf` response parameter nor a readable `cnf` claim is present;
 * a `cnf` response parameter that is present, or a `cnf` claim that the client can read, is not a JSON object that contains exactly one confirmation member;
-* the `cnf` response parameter is present, the client can read the token, and the token contains no `cnf` claim;
-* it sent a DPoP binding request, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the public key of its DPoP proof;
-* it requested a binding with another confirmation method in a request that contained no DPoP proof, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate for which it requested the binding, as the specification that defines that method determines; or
-* it did neither, and a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match a TLS client certificate that it presented in the request.
+* the `cnf` response parameter is present, the client can read the token, and the token contains no `cnf` claim; or
+* a confirmation member of the `cnf` response parameter or of a readable `cnf` claim does not match the key or certificate that the client expects for its request:
+  * for a DPoP binding request, the public key of its DPoP proof;
+  * for a request that contained no DPoP proof and requested a binding with another confirmation method, the key or certificate for which it requested the binding, as the specification that defines that method determines; and
+  * for any other request, the TLS client certificate that it presented in the request, if any; without one, no confirmation member matches.
 
 Otherwise, it presents the token with proof of possession of the key or certificate that the confirmation member identifies, if any ({{token-request}}).
 
