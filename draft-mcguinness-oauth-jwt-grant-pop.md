@@ -521,8 +521,10 @@ When the authorization grant is key-bound, the resource authorization server SHO
 |---|---|---|
 | `jkt` or `jwk` | DPoP proof, with or without a TLS client certificate | Authorization grant's key, which is the key of the DPoP proof |
 | `x5t#S256` | TLS client certificate, with no DPoP proof or at a resource authorization server that does not support DPoP | Authorization grant's certificate |
-| `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof; for a refresh token issued to a public client, the key of the DPoP proof, with or without the certificate ({{Section 5 of RFC9449}}) |
+| `x5t#S256` | TLS client certificate and a valid DPoP proof, at a resource authorization server that supports DPoP | Authorization grant's certificate or key of the DPoP proof |
 {: #binding-outcomes title="Permitted Binding of Tokens Issued for a Key-Bound Authorization Grant"}
+
+For a refresh token issued to a public client ({{refresh}}), the last row of {{binding-outcomes}} permits the key of the DPoP proof, alone or together with the certificate, but not the certificate alone ({{Section 5 of RFC9449}}).
 
 ## Refresh Tokens {#refresh}
 
