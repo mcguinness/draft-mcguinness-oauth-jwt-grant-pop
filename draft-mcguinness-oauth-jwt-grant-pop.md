@@ -75,7 +75,7 @@ This specification defines how an authorization server binds a JSON Web Token (J
 
 A client can present a JWT authorization grant to an authorization server to obtain an access token ({{Section 2.1 of RFC7523}}). So can any party that obtains a bearer grant and meets the server's other requirements ({{Section 5.5 of ID-CHAINING}}, {{Section 10 of WAG}}). Client authentication does not prevent this where the server accepts the grant without it ({{Section 3.1 of RFC7523}}), or where the party also obtains the client's credentials, such as a client secret.
 
-This specification lets the issuing authorization server bind a grant to the client's DPoP key {{RFC9449}} or TLS client certificate {{RFC8705}} by identifying the key or certificate in the grant's `cnf` claim {{RFC7800}}. However the client obtained the grant, the resource authorization server checks the client's proof of possession against that claim ({{processing}}) and applies the rules for binding the tokens that it issues ({{token-response}}, {{refresh}}).
+This specification lets the issuing authorization server bind a grant to the client's DPoP key {{RFC9449}} or TLS client certificate {{RFC8705}} by identifying the key or certificate in the grant's `cnf` claim {{RFC7800}}. No matter how the client obtained the grant, the resource authorization server checks the client's proof of possession against that claim ({{processing}}) and applies the rules for binding the tokens that it issues ({{token-response}}, {{refresh}}).
 
 When the client obtains the grant through Token Exchange {{RFC8693}}, it can request a DPoP binding and learn which binding was applied.
 
