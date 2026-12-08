@@ -496,11 +496,11 @@ If the grant contains a `cnf` claim, a resource authorization server that suppor
 
 For another confirmation method, the resource authorization server MUST verify possession as the specification that defines it describes, and MUST otherwise reject the request with the error code that specification gives or, if it gives none, `invalid_grant`.
 
-Item 1 is an application-specific requirement that replaces the default in {{Section 3.1 of RFC7800}}, under which implementations ignore confirmation members they do not understand. For item 3, the resource authorization server need not authenticate the client with the certificate or trust the certificate's issuer ({{Section 4 of RFC8705}}). Client authentication does not take the place of any of these checks. A resource authorization server that supports DPoP rejects an invalid DPoP proof ({{Section 5 of RFC9449}}) whatever the binding of the grant.
+Item 1 replaces the default of {{Section 3.1 of RFC7800}}, under which implementations ignore confirmation members they do not understand. For item 3, the resource authorization server need not authenticate the client with the certificate or trust the certificate's issuer ({{Section 4 of RFC8705}}). Client authentication does not take the place of any of these checks, and a resource authorization server that supports DPoP rejects an invalid DPoP proof ({{Section 5 of RFC9449}}) whatever the binding of the grant.
 
 A resource authorization server that detects reuse of a JWT authorization grant, bound or not, for example by its `jti` claim ({{Section 4.1.7 of RFC7519}}), MUST NOT record the grant as used when it rejects the request ({{single-use}}).
 
-The following is an example of the response to the request in {{ex-redeem}} from a resource authorization server that requires a DPoP nonce:
+The following is an example of a nonce challenge in response to the request in {{ex-redeem}}:
 
 ~~~ http-message
 HTTP/1.1 400 Bad Request
