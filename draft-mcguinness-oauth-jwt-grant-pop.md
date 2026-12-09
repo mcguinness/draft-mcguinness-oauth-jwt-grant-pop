@@ -651,7 +651,11 @@ A client that uses metadata to choose a confirmation method retrieves the metada
 
 An issuing authorization server retrieves metadata only for audiences that its configuration accepts, so that a client cannot direct it to arbitrary URLs.
 
-When a client or an issuing authorization server uses metadata to learn which confirmation methods the audience of a grant verifies, it retrieves and validates metadata ({{Section 3 of RFC8414}}) for each `aud` value, using as the issuer identifier either that `aud` value or an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}). When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal it; that equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
+When a client or an issuing authorization server uses metadata to learn which confirmation methods the audience of a grant verifies, it does the following for each `aud` value:
+
+1. It uses as the issuer identifier either that `aud` value or an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}).
+2. It retrieves and validates metadata for that issuer identifier ({{Section 3 of RFC8414}}).
+3. When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal that `aud` value; that equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
 
 ## Grant Type Substitution {#grant-type-substitution}
 
