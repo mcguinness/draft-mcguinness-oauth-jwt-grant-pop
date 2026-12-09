@@ -650,8 +650,8 @@ An issuing authorization server retrieves metadata only for audiences its config
 
 When a client or an issuing authorization server uses metadata to learn which methods an audience verifies, it takes these steps for each `aud` value:
 
-1. Use the `aud` value as the issuer identifier, or use the issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}).
-2. Retrieve and validate that issuer's metadata ({{Section 3 of RFC8414}}).
+1. It uses the `aud` value as the issuer identifier, or the issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}).
+2. It retrieves and validates that issuer's metadata ({{Section 3 of RFC8414}}).
 3. If the `aud` value is a token endpoint URL, the metadata's `token_endpoint` has to equal that `aud` value. This match alone cannot establish the issuer association in step 1 because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
 
 ### How Other Servers Process the Grant
