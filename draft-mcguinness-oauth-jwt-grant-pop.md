@@ -626,7 +626,7 @@ A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses
 For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
 
 * Item 2:
-  * the `jkt` and `x5t#S256` confirmation methods can be used;
+  * the profile permits the `jkt` and `x5t#S256` confirmation methods;
   * a resource authorization server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support; and
   * the profile imposes no additional grant-type restriction.
 * Item 3: binding of the authorization grant is optional.
