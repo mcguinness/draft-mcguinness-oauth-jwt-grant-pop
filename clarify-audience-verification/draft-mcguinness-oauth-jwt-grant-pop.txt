@@ -112,7 +112,7 @@ Table of Contents
    9.  Security Considerations
      9.1.  Non-Enforcing Resource Authorization Servers
        9.1.1.  Checking Audience Support
-       9.1.2.  How Other Servers Process the Grant
+       9.1.2.  Existing Implementations
      9.2.  Grant Type Substitution
      9.3.  Cross-JWT Confusion
      9.4.  DPoP Proof Replay
@@ -1164,7 +1164,7 @@ Table of Contents
    The jwt-pop value alone indicates no confirmation method.
 
    Validated metadata is metadata retrieved and validated as described
-   in Section 3 of [RFC8414]; Section 9.1 describes which metadata a
+   in Section 3 of [RFC8414]; Section 9.1.1 describes which metadata a
    client or an issuing authorization server retrieves, including the
    issuer identifier and an additional check for each aud value of a
    grant.
@@ -1263,10 +1263,10 @@ Table of Contents
        server.  If the profile requires the binding to be enforced, and
        not only applied, the profile states who establishes that each
        resource authorization server in the grant's audience verifies
-       the binding, and from what evidence (Section 9.1).  A profile can
-       also require a resource authorization server to bind the access
-       tokens that it issues for a key-bound authorization grant, which
-       Section 5.3 only recommends.
+       the binding, and from what evidence (Section 9.1.1).  A profile
+       can also require a resource authorization server to bind the
+       access tokens that it issues for a key-bound authorization grant,
+       which Section 5.3 only recommends.
 
    4.  Client identity: the claim, if any, in which the issuing
        authorization server identifies the client, and whether a
@@ -1315,20 +1315,20 @@ Table of Contents
 
    Consider a grant for two authorization servers.  Server A verifies
    the binding.  Server B ignores it.  A party that steals the grant and
-   meets B's other checks can redeem it at B without the key.  Leaving
-   the grant unbound for B would also remove protection at A because one
-   cnf claim covers both.  Section 3.2 limits when the issuing
-   authorization server can decline a method or omit a certificate
-   binding for this reason.
+   meets B's other checks can redeem it at B without the key.  One cnf
+   claim covers both servers.  If the issuing authorization server
+   leaves the grant unbound because B ignores the binding, A loses that
+   protection.  Section 3.2 limits when the issuing authorization server
+   can decline a method or omit a certificate binding for this reason.
 
    The issuing authorization server can bind a grant without first
    checking audience support, even with incomplete or stale information
    (Section 3.2.5).  When binding is optional, choosing to bind makes a
    stolen grant no easier to redeem and protects it wherever the binding
    is verified.  A server can reject a bound grant it would accept
-   unbound, for example if it does not support the method.  Servers that
-   ignore the binding still receive the confirmation member
-   (Section 10).
+   unbound, for example if it does not support the grant's confirmation
+   method.  Servers that ignore the binding still receive the
+   confirmation member (Section 10).
 
 9.1.1.  Checking Audience Support
 
@@ -1336,11 +1336,13 @@ Table of Contents
    issuing authorization server's policy establishes that every audience
    verifies the binding (Section 8).  A client that needs this assurance
    obtains evidence for each audience from validated metadata
-   (Section 7.1), configuration, or the profile.  If it cannot read aud,
-   it identifies the audience from configuration or the profile.
+   (Section 7.1), configuration, or the profile, and relies on
+   configuration or the profile for the audience of a grant whose aud
+   claim it cannot read.
 
-   To choose a confirmation method using metadata, the client looks up
-   the server where it will present the grant.
+   A client that uses metadata to choose a confirmation method retrieves
+   the metadata of the authorization server to which it presents the
+   grant.
 
    An issuing authorization server retrieves metadata only for audiences
    its configuration accepts.  This prevents a client from directing it
@@ -1350,12 +1352,12 @@ Table of Contents
    learn which methods an audience verifies, it takes these steps for
    each aud value:
 
-   1.  Use the aud value as the issuer identifier, or use the issuer
-       identifier that configuration associates with it.  For example,
-       configuration can associate a token endpoint URL with its issuer
-       (Section 4 of [RFC10070]).
+   1.  It uses the aud value as the issuer identifier, or the issuer
+       identifier that its configuration associates with that aud value,
+       for example when the aud value is a token endpoint URL (Section 4
+       of [RFC10070]).
 
-   2.  Retrieve and validate that issuer's metadata (Section 3 of
+   2.  It retrieves and validates that issuer's metadata (Section 3 of
        [RFC8414]).
 
    3.  If the aud value is a token endpoint URL, the metadata's
@@ -1364,7 +1366,7 @@ Table of Contents
        the issuer value of metadata is validated (Section 3.3 of
        [RFC8414], Section 1 of [RFC10070]).
 
-9.1.2.  How Other Servers Process the Grant
+9.1.2.  Existing Implementations
 
    [RFC7523] defines no processing for cnf.  JWT implementations ignore
    claims and confirmation members they do not understand (Section 4 of
