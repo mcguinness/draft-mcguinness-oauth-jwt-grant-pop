@@ -636,24 +636,29 @@ The security considerations in {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}
 
 ## Non-Enforcing Resource Authorization Servers {#non-enforcing-consumers}
 
-{{RFC7523}} defines no processing of the `cnf` claim, and JWT implementations ignore claims and confirmation members that they do not understand ({{Section 4 of RFC7519}}, {{Section 3.1 of RFC7800}}). A resource authorization server that implements neither this specification nor another that verifies the binding, such as {{JWT-DPOP-GRANT}} or {{ID-JAG}}, therefore accepts a key-bound authorization grant as a bearer grant, which a party that obtains it can redeem without the key. A server that implements only {{JWT-DPOP-GRANT}} verifies only the `jkt` confirmation method ({{Section 5 of JWT-DPOP-GRANT}}, {{Section 5.2 of JWT-DPOP-GRANT}}): it can accept a certificate-bound grant presented with the `jwt-bearer` grant type as a bearer grant if the grant passes its other checks, and it rejects a grant with a `jkt` member presented that way ({{token-request}}).
+Consider a grant for two authorization servers. Server A verifies the binding. Server B ignores it. A party that steals the grant and meets B's other checks can redeem it at B without the key. Leaving the grant unbound for B would also remove protection at A because one `cnf` claim covers both. {{issuer-processing}} limits when the issuing authorization server can decline a method or omit a certificate binding for this reason.
 
-When binding is optional, the alternative is an unbound grant, so, against a stolen grant, binding is never weaker: a key-bound grant is protected wherever its binding is verified. The issuing authorization server can therefore bind a grant without first checking the audience's support ({{bind}}), even if its information about the audience is incomplete or stale. Binding has two costs:
+The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A server can reject a bound grant it would accept unbound, for example if it does not support the method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
 
-* A key-bound grant can be rejected where an unbound one is accepted, as above or by a server that does not support its confirmation method. Declining a method for a grant with several audiences because one does not verify it could leave the grant unbound at every audience, including those that do; {{issuer-processing}} therefore limits when the issuing authorization server declines a method or omits a certificate binding.
-* The confirmation member reaches servers that do not verify it ({{privacy}}).
+### Checking Audience Support
 
-A party holding a grant can present it to any authorization server in its audience, so, where enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every such server verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
+When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile. If it cannot read `aud`, it identifies the audience from configuration or the profile.
 
-A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the grant.
+To choose a confirmation method using metadata, the client looks up the server where it will present the grant.
 
-An issuing authorization server retrieves metadata only for audiences that its configuration accepts, so that a client cannot direct it to arbitrary URLs.
+An issuing authorization server retrieves metadata only for audiences its configuration accepts. This prevents a client from directing it to arbitrary URLs.
 
-When a client or an issuing authorization server uses metadata to learn which confirmation methods the audience of a grant verifies, it does the following for each `aud` value:
+When a client or an issuing authorization server uses metadata to learn which methods an audience verifies, it takes these steps for each `aud` value:
 
-1. It uses as the issuer identifier either that `aud` value or an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}).
-2. It retrieves and validates metadata for that issuer identifier ({{Section 3 of RFC8414}}).
-3. When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal that `aud` value; that equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
+1. Use the `aud` value as the issuer identifier, or use the issuer identifier that configuration associates with it. For example, configuration can associate a token endpoint URL with its issuer ({{Section 4 of RFC10070}}).
+2. Retrieve and validate that issuer's metadata ({{Section 3 of RFC8414}}).
+3. If the `aud` value is a token endpoint URL, the metadata's `token_endpoint` has to equal that `aud` value. This match alone cannot establish the issuer association in step 1 because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
+
+### How Other Servers Process the Grant
+
+{{RFC7523}} defines no processing for `cnf`. JWT implementations ignore claims and confirmation members they do not understand ({{Section 4 of RFC7519}}, {{Section 3.1 of RFC7800}}). A resource authorization server therefore treats the grant as a bearer grant unless it implements this specification or another that verifies the binding, such as {{JWT-DPOP-GRANT}} or {{ID-JAG}}.
+
+A server implementing only {{JWT-DPOP-GRANT}} verifies only `jkt` ({{Section 5 of JWT-DPOP-GRANT}}, {{Section 5.2 of JWT-DPOP-GRANT}}). When the request uses `jwt-bearer`, it rejects a grant with a `jkt` member ({{token-request}}). It can accept a certificate-bound grant in such a request as a bearer grant if the grant passes its other checks.
 
 ## Grant Type Substitution {#grant-type-substitution}
 
