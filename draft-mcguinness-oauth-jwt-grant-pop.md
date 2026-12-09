@@ -626,7 +626,7 @@ A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses
 For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
 
 * Item 2:
-  * the `jkt` and `x5t#S256` confirmation methods can be used;
+  * the profile permits the `jkt` and `x5t#S256` confirmation methods;
   * a resource authorization server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support; and
   * the profile imposes no additional grant-type restriction.
 * Item 3: binding of the authorization grant is optional.
@@ -647,9 +647,15 @@ When binding is optional, the alternative is an unbound grant, so, against a sto
 
 A party holding a grant can present it to any authorization server in its audience, so, where enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every such server verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
 
+A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the grant.
+
 An issuing authorization server retrieves metadata only for audiences that its configuration accepts, so that a client cannot direct it to arbitrary URLs.
 
-A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the grant. When a client or an issuing authorization server uses metadata to learn which confirmation methods the audience of a grant verifies, it retrieves and validates metadata ({{Section 3 of RFC8414}}) for each `aud` value, using as the issuer identifier either that `aud` value or an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}). When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal it; that equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
+When a client or an issuing authorization server uses metadata to learn which confirmation methods the audience of a grant verifies, it does the following for each `aud` value:
+
+1. It uses as the issuer identifier either that `aud` value or an issuer identifier that its configuration associates with that `aud` value, for example when the `aud` value is a token endpoint URL ({{Section 4 of RFC10070}}).
+2. It retrieves and validates metadata for that issuer identifier ({{Section 3 of RFC8414}}).
+3. When the `aud` value is a token endpoint URL, the `token_endpoint` value of the metadata also has to equal that `aud` value; that equality alone does not establish the association, because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
 
 ## Grant Type Substitution {#grant-type-substitution}
 
