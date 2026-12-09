@@ -654,7 +654,7 @@ When a client or an issuing authorization server uses metadata to learn which me
 2. It retrieves and validates that issuer's metadata ({{Section 3 of RFC8414}}).
 3. If the `aud` value is a token endpoint URL, the metadata's `token_endpoint` has to equal that `aud` value. This match alone cannot establish the issuer association in step 1 because only the `issuer` value of metadata is validated ({{Section 3.3 of RFC8414}}, {{Section 1 of RFC10070}}).
 
-### How Other Servers Process the Grant
+### Existing Implementations {#existing-implementations}
 
 {{RFC7523}} defines no processing for `cnf`. JWT implementations ignore claims and confirmation members they do not understand ({{Section 4 of RFC7519}}, {{Section 3.1 of RFC7800}}). A resource authorization server therefore treats the grant as a bearer grant unless it implements this specification or another that verifies the binding, such as {{JWT-DPOP-GRANT}} or {{ID-JAG}}.
 
