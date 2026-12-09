@@ -1286,11 +1286,17 @@ Table of Contents
 
    *  Item 2:
 
-      -  the profile permits the jkt and x5t#S256 confirmation methods;
+      -  the profile permits the jkt and x5t#S256 confirmation methods.
+         An issuing authorization server supports one or both
+         (Section 3.2);
 
-      -  a resource authorization server processes each cnf claim as
-         Section 5.2 describes, rejecting a grant whose confirmation
-         method it does not support; and
+      -  the profile requires no particular confirmation method at a
+         resource authorization server.  The server processes each cnf
+         claim as Section 5.2 describes, rejecting a grant whose
+         confirmation method it does not support;
+
+      -  the profile does not require implementation of the jwt-pop
+         grant type; and
 
       -  the profile imposes no additional grant-type restriction.
 
