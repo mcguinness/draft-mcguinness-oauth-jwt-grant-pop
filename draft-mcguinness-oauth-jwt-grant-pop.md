@@ -615,19 +615,20 @@ The server can therefore limit such a client to key-bound authorization grants b
 
 # Profiling This Specification {#profiles}
 
-A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses this specification by stating the following items.
+A profile states the following items.
 
-1. Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues ({{Section 3.12 of RFC8725}}) or that a resource authorization server accepts, including the grant's `typ` value ({{Section 3.11 of RFC8725}}) and whether those rules rely on it, and, if the grant is issued through Token Exchange, its `requested_token_type` value.
-2. Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, which are mandatory to implement, whether the `jwt-pop` grant type is mandatory to implement, and which grant types a client can use to present the grant ({{token-request}}).
-3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server; if the profile requires the binding to be enforced, and not only applied, who establishes that each resource authorization server in the grant's audience verifies it, and from what evidence ({{non-enforcing-consumers}}). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
+1. Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues ({{Section 3.12 of RFC8725}}) or that a resource authorization server accepts, including the grant's `typ` value ({{Section 3.11 of RFC8725}}) and whether those rules rely on it. For a grant issued through Token Exchange, the profile also states the grant's `requested_token_type` value.
+2. Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, and which are mandatory to implement. The profile also states whether the `jwt-pop` grant type is mandatory to implement and which grant types a client can use to present the grant ({{token-request}}).
+3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server. If the profile requires the binding to be enforced, and not only applied, the profile states who establishes that each resource authorization server in the grant's audience verifies the binding, and from what evidence ({{non-enforcing-consumers}}). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
 4. Client identity: the claim, if any, in which the issuing authorization server identifies the client, and whether a resource authorization server can accept a key-bound authorization grant in place of client authentication ({{client-auth}}). If so: how the client's identity is tied to the key or certificate, what the issuing authorization server verifies before binding the grant, and how the resource authorization server maps that identity to its client registration and policy.
 5. Additional processing: any error codes or processing beyond those in {{errors}} and {{processing}}, such as an error response for a request that carries no proof of possession when the requested resource requires a sender-constrained access token.
 
 For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
 
 * Item 2:
-  * the profile permits the `jkt` and `x5t#S256` confirmation methods;
-  * a resource authorization server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support; and
+  * the profile permits the `jkt` and `x5t#S256` confirmation methods, of which an issuing authorization server supports one or both ({{issuer-processing}});
+  * the profile requires no particular confirmation method at a resource authorization server, which processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support;
+  * the profile does not require implementation of the `jwt-pop` grant type; and
   * the profile imposes no additional grant-type restriction.
 * Item 3: binding of the authorization grant is optional.
 * Item 4: a key-bound authorization grant does not take the place of client authentication. Whether the client authenticates is the resource authorization server's policy ({{Section 3.1 of RFC7523}}).
