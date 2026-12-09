@@ -576,7 +576,7 @@ This specification defines the following authorization server metadata parameter
 
 A resource authorization server that supports the `jwt-pop` grant type SHOULD include it in the `grant_types_supported` metadata parameter. The `jwt-pop` value alone indicates no confirmation method.
 
-Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; {{non-enforcing-consumers}} describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each `aud` value of a grant.
+Validated metadata is metadata retrieved and validated as described in {{Section 3 of RFC8414}}; {{audience-support}} describes which metadata a client or an issuing authorization server retrieves, including the issuer identifier and an additional check for each `aud` value of a grant.
 
 For the confirmation method being checked, {{metadata-evidence}} applies except in one case: validated metadata whose `grant_types_supported` parameter contains `jwt-dpop` is evidence that the resource authorization server verifies the `jkt` confirmation method, even if its `jwt_grant_cnf_methods_supported` parameter omits `jkt` or is absent ({{legacy-jwt-dpop}}).
 
@@ -619,7 +619,7 @@ A profile states the following items.
 
 1. Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues ({{Section 3.12 of RFC8725}}) or that a resource authorization server accepts, including the grant's `typ` value ({{Section 3.11 of RFC8725}}) and whether those rules rely on it. For a grant issued through Token Exchange, the profile also states the grant's `requested_token_type` value.
 2. Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, and which are mandatory to implement. The profile also states whether the `jwt-pop` grant type is mandatory to implement and which grant types a client can use to present the grant ({{token-request}}).
-3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server. If the profile requires the binding to be enforced, and not only applied, the profile states who establishes that each resource authorization server in the grant's audience verifies the binding, and from what evidence ({{non-enforcing-consumers}}). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
+3. Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server. If the profile requires the binding to be enforced, and not only applied, the profile states who establishes that each resource authorization server in the grant's audience verifies the binding, and from what evidence ({{audience-support}}). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which {{token-response}} only recommends.
 4. Client identity: the claim, if any, in which the issuing authorization server identifies the client, and whether a resource authorization server can accept a key-bound authorization grant in place of client authentication ({{client-auth}}). If so: how the client's identity is tied to the key or certificate, what the issuing authorization server verifies before binding the grant, and how the resource authorization server maps that identity to its client registration and policy.
 5. Additional processing: any error codes or processing beyond those in {{errors}} and {{processing}}, such as an error response for a request that carries no proof of possession when the requested resource requires a sender-constrained access token.
 
@@ -640,7 +640,7 @@ Consider a grant for two authorization servers. Server A verifies the binding. S
 
 The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A server can reject a bound grant it would accept unbound, for example if it does not support the grant's confirmation method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
 
-### Checking Audience Support
+### Checking Audience Support {#audience-support}
 
 When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
 
