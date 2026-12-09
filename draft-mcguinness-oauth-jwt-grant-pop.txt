@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         8 December 2026
-Expires: 11 June 2027
+Intended status: Standards Track                         9 December 2026
+Expires: 12 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -59,7 +59,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 11 June 2027.
+   This Internet-Draft will expire on 12 June 2027.
 
 Copyright Notice
 
@@ -1286,7 +1286,7 @@ Table of Contents
 
    *  Item 2:
 
-      -  the jkt and x5t#S256 confirmation methods can be used;
+      -  the profile permits the jkt and x5t#S256 confirmation methods;
 
       -  a resource authorization server processes each cnf claim as
          Section 5.2 describes, rejecting a grant whose confirmation
@@ -1350,23 +1350,31 @@ Table of Contents
    and relies on configuration or the profile for the audience of a
    grant whose aud claim it cannot read.
 
+   A client that uses metadata to choose a confirmation method retrieves
+   the metadata of the authorization server to which it presents the
+   grant.
+
    An issuing authorization server retrieves metadata only for audiences
    that its configuration accepts, so that a client cannot direct it to
    arbitrary URLs.
 
-   A client that uses metadata to choose a confirmation method retrieves
-   the metadata of the authorization server to which it presents the
-   grant.  When a client or an issuing authorization server uses
-   metadata to learn which confirmation methods the audience of a grant
-   verifies, it retrieves and validates metadata (Section 3 of
-   [RFC8414]) for each aud value, using as the issuer identifier either
-   that aud value or an issuer identifier that its configuration
-   associates with that aud value, for example when the aud value is a
-   token endpoint URL (Section 4 of [RFC10070]).  When the aud value is
-   a token endpoint URL, the token_endpoint value of the metadata also
-   has to equal it; that equality alone does not establish the
-   association, because only the issuer value of metadata is validated
-   (Section 3.3 of [RFC8414], Section 1 of [RFC10070]).
+   When a client or an issuing authorization server uses metadata to
+   learn which confirmation methods the audience of a grant verifies, it
+   does the following for each aud value:
+
+   1.  It uses as the issuer identifier either that aud value or an
+       issuer identifier that its configuration associates with that aud
+       value, for example when the aud value is a token endpoint URL
+       (Section 4 of [RFC10070]).
+
+   2.  It retrieves and validates metadata for that issuer identifier
+       (Section 3 of [RFC8414]).
+
+   3.  When the aud value is a token endpoint URL, the token_endpoint
+       value of the metadata also has to equal that aud value; that
+       equality alone does not establish the association, because only
+       the issuer value of metadata is validated (Section 3.3 of
+       [RFC8414], Section 1 of [RFC10070]).
 
 9.2.  Grant Type Substitution
 
