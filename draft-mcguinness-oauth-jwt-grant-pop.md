@@ -626,8 +626,8 @@ A profile states the following items.
 For items 2, 3, and 4, the following defaults apply to choices that a profile leaves unspecified:
 
 * Item 2:
-  * the profile permits the `jkt` and `x5t#S256` confirmation methods. An issuing authorization server supports one or both ({{issuer-processing}});
-  * the profile requires no particular confirmation method at a resource authorization server. The server processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support;
+  * the profile permits the `jkt` and `x5t#S256` confirmation methods, of which an issuing authorization server supports one or both ({{issuer-processing}});
+  * the profile requires no particular confirmation method at a resource authorization server, which processes each `cnf` claim as {{processing}} describes, rejecting a grant whose confirmation method it does not support;
   * the profile does not require implementation of the `jwt-pop` grant type; and
   * the profile imposes no additional grant-type restriction.
 * Item 3: binding of the authorization grant is optional.
