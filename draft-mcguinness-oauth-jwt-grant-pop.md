@@ -615,7 +615,7 @@ The server can therefore limit such a client to key-bound authorization grants b
 
 # Profiling This Specification {#profiles}
 
-A specification that defines a JWT authorization grant, such as {{ID-JAG}}, uses this specification by stating the following items.
+A profile states the following items.
 
 1. Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues ({{Section 3.12 of RFC8725}}) or that a resource authorization server accepts, including the grant's `typ` value ({{Section 3.11 of RFC8725}}) and whether those rules rely on it, and, if the grant is issued through Token Exchange, its `requested_token_type` value.
 2. Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, which are mandatory to implement, whether the `jwt-pop` grant type is mandatory to implement, and which grant types a client can use to present the grant ({{token-request}}).
