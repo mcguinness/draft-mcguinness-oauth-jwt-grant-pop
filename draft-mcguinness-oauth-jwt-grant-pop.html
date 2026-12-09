@@ -2281,16 +2281,16 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
       <h2 id="name-profiling-this-specificatio">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-profiling-this-specificatio" class="section-name selfRef">Profiling This Specification</a>
       </h2>
-<p id="section-8-1">A specification that defines a JWT authorization grant, such as <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, uses this specification by stating the following items.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-1">A profile states the following items.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-8-2">
 <li id="section-8-2.1">
-          <p id="section-8-2.1.1">Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>) or that a resource authorization server accepts, including the grant's <code>typ</code> value (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>) and whether those rules rely on it, and, if the grant is issued through Token Exchange, its <code>requested_token_type</code> value.<a href="#section-8-2.1.1" class="pilcrow">¶</a></p>
+          <p id="section-8-2.1.1">Validation rules: the rules that distinguish the grant from other kinds of JWTs that its issuing authorization server issues (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>) or that a resource authorization server accepts, including the grant's <code>typ</code> value (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>) and whether those rules rely on it. For a grant issued through Token Exchange, the profile also states the grant's <code>requested_token_type</code> value.<a href="#section-8-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-8-2.2">
-          <p id="section-8-2.2.1">Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, which are mandatory to implement, whether the <code>jwt-pop</code> grant type is mandatory to implement, and which grant types a client can use to present the grant (<a href="#token-request" class="auto internal xref">Section 5.1</a>).<a href="#section-8-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-8-2.2.1">Confirmation methods and grant types: which confirmation methods an issuing authorization server can apply, which a resource authorization server is required to verify, and which are mandatory to implement. The profile also states whether the <code>jwt-pop</code> grant type is mandatory to implement and which grant types a client can use to present the grant (<a href="#token-request" class="auto internal xref">Section 5.1</a>).<a href="#section-8-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-8-2.3">
-          <p id="section-8-2.3.1">Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server; if the profile requires the binding to be enforced, and not only applied, who establishes that each resource authorization server in the grant's audience verifies it, and from what evidence (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which <a href="#token-response" class="auto internal xref">Section 5.3</a> only recommends.<a href="#section-8-2.3.1" class="pilcrow">¶</a></p>
+          <p id="section-8-2.3.1">Binding policy: whether binding is optional, recommended, or required, and whether that varies by resource authorization server. If the profile requires the binding to be enforced, and not only applied, the profile states who establishes that each resource authorization server in the grant's audience verifies the binding, and from what evidence (<a href="#non-enforcing-consumers" class="auto internal xref">Section 9.1</a>). A profile can also require a resource authorization server to bind the access tokens that it issues for a key-bound authorization grant, which <a href="#token-response" class="auto internal xref">Section 5.3</a> only recommends.<a href="#section-8-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-8-2.4">
           <p id="section-8-2.4.1">Client identity: the claim, if any, in which the issuing authorization server identifies the client, and whether a resource authorization server can accept a key-bound authorization grant in place of client authentication (<a href="#client-auth" class="auto internal xref">Section 5.5</a>). If so: how the client's identity is tied to the key or certificate, what the issuing authorization server verifies before binding the grant, and how the resource authorization server maps that identity to its client registration and policy.<a href="#section-8-2.4.1" class="pilcrow">¶</a></p>
@@ -2305,13 +2305,16 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
           <p id="section-8-4.1.1">Item 2:<a href="#section-8-4.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8-4.1.2.1">
-              <p id="section-8-4.1.2.1.1">the profile permits the <code>jkt</code> and <code>x5t#S256</code> confirmation methods;<a href="#section-8-4.1.2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-8-4.1.2.1.1">the profile permits the <code>jkt</code> and <code>x5t#S256</code> confirmation methods, of which an issuing authorization server supports one or both (<a href="#issuer-processing" class="auto internal xref">Section 3.2</a>);<a href="#section-8-4.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-8-4.1.2.2">
-              <p id="section-8-4.1.2.2.1">a resource authorization server processes each <code>cnf</code> claim as <a href="#processing" class="auto internal xref">Section 5.2</a> describes, rejecting a grant whose confirmation method it does not support; and<a href="#section-8-4.1.2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-8-4.1.2.2.1">the profile requires no particular confirmation method at a resource authorization server, which processes each <code>cnf</code> claim as <a href="#processing" class="auto internal xref">Section 5.2</a> describes, rejecting a grant whose confirmation method it does not support;<a href="#section-8-4.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-8-4.1.2.3">
-              <p id="section-8-4.1.2.3.1">the profile imposes no additional grant-type restriction.<a href="#section-8-4.1.2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-8-4.1.2.3.1">the profile does not require implementation of the <code>jwt-pop</code> grant type; and<a href="#section-8-4.1.2.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8-4.1.2.4">
+              <p id="section-8-4.1.2.4.1">the profile imposes no additional grant-type restriction.<a href="#section-8-4.1.2.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </li>

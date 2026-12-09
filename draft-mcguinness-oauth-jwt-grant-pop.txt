@@ -1239,32 +1239,32 @@ Table of Contents
 
 8.  Profiling This Specification
 
-   A specification that defines a JWT authorization grant, such as
-   [ID-JAG], uses this specification by stating the following items.
+   A profile states the following items.
 
    1.  Validation rules: the rules that distinguish the grant from other
        kinds of JWTs that its issuing authorization server issues
        (Section 3.12 of [RFC8725]) or that a resource authorization
        server accepts, including the grant's typ value (Section 3.11 of
-       [RFC8725]) and whether those rules rely on it, and, if the grant
-       is issued through Token Exchange, its requested_token_type value.
+       [RFC8725]) and whether those rules rely on it.  For a grant
+       issued through Token Exchange, the profile also states the
+       grant's requested_token_type value.
 
    2.  Confirmation methods and grant types: which confirmation methods
        an issuing authorization server can apply, which a resource
-       authorization server is required to verify, which are mandatory
-       to implement, whether the jwt-pop grant type is mandatory to
-       implement, and which grant types a client can use to present the
-       grant (Section 5.1).
+       authorization server is required to verify, and which are
+       mandatory to implement.  The profile also states whether the jwt-
+       pop grant type is mandatory to implement and which grant types a
+       client can use to present the grant (Section 5.1).
 
    3.  Binding policy: whether binding is optional, recommended, or
        required, and whether that varies by resource authorization
-       server; if the profile requires the binding to be enforced, and
-       not only applied, who establishes that each resource
-       authorization server in the grant's audience verifies it, and
-       from what evidence (Section 9.1).  A profile can also require a
-       resource authorization server to bind the access tokens that it
-       issues for a key-bound authorization grant, which Section 5.3
-       only recommends.
+       server.  If the profile requires the binding to be enforced, and
+       not only applied, the profile states who establishes that each
+       resource authorization server in the grant's audience verifies
+       the binding, and from what evidence (Section 9.1).  A profile can
+       also require a resource authorization server to bind the access
+       tokens that it issues for a key-bound authorization grant, which
+       Section 5.3 only recommends.
 
    4.  Client identity: the claim, if any, in which the issuing
        authorization server identifies the client, and whether a
@@ -1286,11 +1286,17 @@ Table of Contents
 
    *  Item 2:
 
-      -  the profile permits the jkt and x5t#S256 confirmation methods;
+      -  the profile permits the jkt and x5t#S256 confirmation methods,
+         of which an issuing authorization server supports one or both
+         (Section 3.2);
 
-      -  a resource authorization server processes each cnf claim as
-         Section 5.2 describes, rejecting a grant whose confirmation
-         method it does not support; and
+      -  the profile requires no particular confirmation method at a
+         resource authorization server, which processes each cnf claim
+         as Section 5.2 describes, rejecting a grant whose confirmation
+         method it does not support;
+
+      -  the profile does not require implementation of the jwt-pop
+         grant type; and
 
       -  the profile imposes no additional grant-type restriction.
 
