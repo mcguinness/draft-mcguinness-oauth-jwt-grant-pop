@@ -642,7 +642,7 @@ The issuing authorization server can bind a grant without first checking audienc
 
 ### Checking Audience Support {#audience-support}
 
-When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
+When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding (item 3 of {{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
 
 A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the grant.
 
