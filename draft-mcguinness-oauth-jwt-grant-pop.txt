@@ -716,9 +716,22 @@ Table of Contents
    grant determines the binding from the cnf response parameter
    (Section 4) and, if it can read the issued token, from the token's
    cnf claim.  It compares confirmation members as described in
-   Section 2.2, and a confirmation member that it does not recognize
-   does not match.  Whatever the value of the token_type response
-   parameter, such a client MUST discard the issued token if:
+   Section 2.2, and an unrecognized confirmation member does not match.
+
+   Such a client expects the following key or certificate:
+
+   *  for a DPoP binding request, the public key of its DPoP proof;
+
+   *  for a request that contained no DPoP proof and requested a binding
+      with another confirmation method, the key or certificate for which
+      it requested the binding, as the specification that defines that
+      method determines; and
+
+   *  for any other request, the TLS client certificate that it
+      presented, if any (without one, no confirmation member matches).
+
+   Whatever the value of the token_type response parameter, such a
+   client MUST discard the issued token if:
 
    *  it requires a key-bound authorization grant, and neither the cnf
       response parameter nor a readable cnf claim is present;
@@ -731,19 +744,7 @@ Table of Contents
       token, and the token contains no cnf claim; or
 
    *  a confirmation member of the cnf response parameter or of a
-      readable cnf claim does not match the key or certificate that the
-      client expects for its request:
-
-      -  for a DPoP binding request, the public key of its DPoP proof;
-
-      -  for a request that contained no DPoP proof and requested a
-         binding with another confirmation method, the key or
-         certificate for which it requested the binding, as the
-         specification that defines that method determines; and
-
-      -  for any other request, the TLS client certificate that it
-         presented in the request, if any (without one, no confirmation
-         member matches).
+      readable cnf claim does not match the expected key or certificate.
 
    Otherwise, it presents the token with proof of possession of the key
    or certificate that the confirmation member identifies, if any
