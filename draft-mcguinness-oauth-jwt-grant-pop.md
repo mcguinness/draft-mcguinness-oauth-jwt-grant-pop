@@ -298,7 +298,7 @@ Item 2 of {{issuer-processing}} applies to a bound `subject_token` or `actor_tok
 
 A request cannot prove possession for a member that the issuing authorization server does not recognize.
 
-For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate ({{token-response}}), possession is instead proven only if the request proves possession of both and, if the token contains a `cnf` claim, that claim is a JSON object that contains exactly one confirmation member whose key or certificate the request proves.
+For a refresh token that the issuing authorization server's own records bind to both a DPoP key and a certificate ({{token-response}}), possession is instead proven only if the request proves possession of both and, if the token contains a `cnf` claim, that claim is a JSON object that contains exactly one confirmation member whose key or certificate the request proves possession of.
 
 A requesting client is exempt if it authenticates and the issuing authorization server establishes both of the following from the token's claims or from its records of the token:
 
