@@ -741,7 +741,7 @@ Specification document(s):
 
 ## OAuth URI Registration
 
-This specification requests registration of the following values in the "OAuth URI" registry {{IANA.oauth-parameters}} established by {{RFC6755}}:
+This specification requests registration of the following value in the "OAuth URI" registry {{IANA.oauth-parameters}} established by {{RFC6755}}:
 
 URN:
 : `urn:ietf:params:oauth:grant-type:jwt-pop`
@@ -755,17 +755,7 @@ Change Controller:
 Specification Document(s):
 : {{jwt-pop}} of this document
 
-URN:
-: `urn:ietf:params:oauth:grant-type:jwt-dpop`
-
-Common Name:
-: DPoP-Bound JWT Authorization Grant
-
-Change Controller:
-: IETF
-
-Specification Document(s):
-: {{JWT-DPOP-GRANT}} and {{legacy-jwt-dpop}} of this document
+This specification does not request registration of `urn:ietf:params:oauth:grant-type:jwt-dpop`, which {{Section 9.1 of JWT-DPOP-GRANT}} requests. Which document registers that URN, and with which change controller, is part of open issue 2 ({{open-issues}}).
 
 ## OAuth Authorization Server Metadata Registration
 
@@ -788,7 +778,7 @@ Specification Document(s):
 # Open Issues {#open-issues}
 
 1. Grant type or metadata. Should key-bound authorization grants keep the `jwt-pop` grant type, or use `jwt-bearer` with metadata that requires key-bound grants? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
-2. Alignment with other documents. How should {{ID-JAG}} adopt this specification's rules for binding at issuance and redemption, signaling the binding to the client, and selecting grant types? Should a profile be able to use a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}) to select a key outside the permitted bindings in {{binding-outcomes}}? Should a client metadata parameter let a client opt into a certificate binding? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
+2. Alignment with other documents. How should {{ID-JAG}} adopt this specification's rules for binding at issuance and redemption, signaling the binding to the client, and selecting grant types? Should a profile be able to use a `requested_cnf` claim ({{Appendix B.3 of ID-CHAINING}}) to select a key outside the permitted bindings in {{binding-outcomes}}? Should a client metadata parameter let a client opt into a certificate binding? Which document should register the `jwt-dpop` grant type, and with which change controller? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
 3. Required binding. Is a per-request "bind or fail" option needed, and should a required binding also require establishing that each authorization server in the grant's audience verifies it? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Mandatory-to-implement confirmation method. Should `jkt` be mandatory to implement for both authorization servers by default? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
 5. Holder of the key. Should a profile state whether the proven key belongs to the client, the subject, or an actor, and when proof of possession can then take the place of client authentication? [](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
