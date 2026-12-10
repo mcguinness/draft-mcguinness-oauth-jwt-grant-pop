@@ -467,15 +467,6 @@ The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy gran
 * SHOULD, if it supports `jwt-dpop`, include that value in its `grant_types_supported` metadata parameter; and
 * processes a `jwt-dpop` request by the rules for `jwt-pop` ({{jwt-pop}}), and MUST also reject it with the `invalid_grant` error code if the confirmation member of the grant's `cnf` claim is not `jkt`.
 
-The following differences from {{JWT-DPOP-GRANT}} affect existing implementations:
-
-* An issuing authorization server:
-  * can bind an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}; and
-  * binds an authorization grant only to a key whose possession the request for the grant proves ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends verifying possession.
-* A resource authorization server:
-  * verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}), whereas, under `jwt-bearer`, a server that implements only {{JWT-DPOP-GRANT}} rejects a grant that contains a `jkt` member and, for other confirmation methods, applies its usual grant checks without verifying the binding ({{non-enforcing-consumers}}); and
-  * returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
-
 ## Resource Authorization Server Processing {#processing}
 
 A resource authorization server validates a JWT authorization grant as defined in {{Section 3 of RFC7523}}, as updated by {{Section 4 of RFC10070}}, and as the profile of the grant defines.
@@ -539,7 +530,9 @@ For a refresh token issued to a public client ({{refresh}}), the last row of {{b
 
 ## Refresh Tokens {#refresh}
 
-In this section and in {{token-response}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that the resource authorization server issues for a key-bound authorization grant, it applies {{Section 5 of RFC9449}}, which requires binding a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends binding a refresh token issued to a public client to the client's certificate. Both apply within the limits of {{token-response}}. If the resource authorization server does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead.
+In this section and in {{token-response}}, a client that does not authenticate in the request is treated as a public client. For a refresh token that the resource authorization server issues for a key-bound authorization grant, it applies {{Section 5 of RFC9449}}, which requires binding a refresh token issued to a public client to the key of the DPoP proof, and {{Section 4 of RFC8705}}, which recommends binding a refresh token issued to a public client to the client's certificate. Both apply within the limits of {{token-response}}.
+
+If the resource authorization server does not bind a refresh token that it issues to a public client, {{Section 4.14.2 of RFC9700}} requires it to rotate that refresh token instead.
 
 Whether to bind a refresh token issued to a confidential client to a key or certificate, departing from {{Section 5 of RFC9449}}, is open issue 6 ({{open-issues}}).
 
@@ -676,8 +669,6 @@ Beyond that verification, the `jwt-pop` grant type adds the following:
 
 Verifying a key-bound grant presented with the `jwt-bearer` grant type, instead of rejecting it as {{JWT-DPOP-GRANT}} does for a grant with a `jkt` member, lets clients registered only for `jwt-bearer` keep working.
 
-Adopting this specification can make a resource authorization server reject authorization grants that it previously accepted ({{processing}}), and an issuing authorization server reject Token Exchange requests that it previously accepted ({{bound-subject}}).
-
 ## Cross-JWT Confusion {#cross-jwt}
 
 A key-bound authorization grant and a DPoP-bound JWT access token for the same client can carry the same `jkt` value, so a party that receives one could present it where the other is expected. The `aud` claim of a grant identifies an authorization server ({{Section 4 of RFC10070}}), and an explicit `typ` value ({{Section 3.11 of RFC8725}}) lets a recipient reject a JWT of the wrong kind ({{Section 3.12 of RFC8725}}). {{processing}} gives the `typ` checks of a resource authorization server.
@@ -688,7 +679,13 @@ The DPoP replay protections ({{Section 11.1 of RFC9449}}) and server-provided no
 
 A DPoP proof does not cover the authorization grant, `subject_token`, or `actor_token` that it accompanies, or the TLS connection that carries it. An attacker that captures a request, and can satisfy any client authentication that the server requires, for example by replaying a client secret, can replay the request, including its DPoP proof, over the attacker's own TLS connection while the server still accepts the proof.
 
-A token or grant bound to the key of that proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding ({{non-enforcing-consumers}}). An unbound token or grant, or one bound to a TLS client certificate that the attacker presents, is usable. If the issuing authorization server binds a grant in response to a request containing a DPoP proof, it therefore binds the grant to the key of that proof ({{binding-request}}). The resource authorization server likewise does not bind the tokens that it issues for a DPoP-bound grant to a certificate ({{token-response}}). A refresh token that is not bound ({{refresh}}) is also usable, with the client authentication that the attacker replays, even when the access token issued with it is bound to the key of the DPoP proof.
+Whether the attacker can use a token or grant issued in response to the replayed request depends on its binding:
+
+* A token or grant bound to the key of that proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding ({{non-enforcing-consumers}}).
+* An unbound token or grant, or one bound to a TLS client certificate that the attacker presents, is usable.
+* A refresh token that is not bound ({{refresh}}) is also usable, with the client authentication that the attacker replays, even when the access token issued with it is bound to the key of the DPoP proof.
+
+If the issuing authorization server binds a grant in response to a request containing a DPoP proof, it therefore binds the grant to the key of that proof ({{binding-request}}). The resource authorization server likewise does not bind the tokens that it issues for a DPoP-bound grant to a certificate ({{token-response}}).
 
 Each of the following authorization servers SHOULD reject a DPoP proof whose `jti` value it has already accepted at its token endpoint within the window in which it accepts the proof ({{Section 11.1 of RFC9449}}):
 
