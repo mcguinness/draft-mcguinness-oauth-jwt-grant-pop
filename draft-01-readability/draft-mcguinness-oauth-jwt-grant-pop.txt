@@ -205,34 +205,6 @@ Table of Contents
       resolve the differences between this specification and [ID-JAG] or
       [ID-CHAINING] is open issue 2 (Appendix A).
 
-   The following differences from [JWT-DPOP-GRANT] affect existing
-   implementations:
-
-   *  An issuing authorization server:
-
-      -  can bind an authorization grant without first checking that the
-         resource authorization server verifies the binding
-         (Section 9.1), contrary to the recommendation in Section 7.1 of
-         [JWT-DPOP-GRANT]; and
-
-      -  binds an authorization grant only to a key whose possession the
-         request for the grant proves (Section 3.2.5), whereas Section 3
-         of [JWT-DPOP-GRANT] only recommends verifying possession.
-
-   *  A resource authorization server:
-
-      -  verifies a key-bound authorization grant presented with the
-         jwt-bearer grant type (Section 9.2, Section 9.1.2); and
-
-      -  returns the invalid_grant error code, not invalid_dpop_proof,
-         for a DPoP-bound authorization grant presented without a DPoP
-         proof (Section 5.2).
-
-   Adopting this specification can make a resource authorization server
-   reject authorization grants that it previously accepted
-   (Section 5.2), and an issuing authorization server reject Token
-   Exchange requests that it previously accepted (Section 3.2.1).
-
 1.3.  Conventions and Terminology
 
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -272,9 +244,7 @@ Table of Contents
       authorization grant without a cnf claim is unbound.
 
    DPoP binding request:  A Token Exchange request that contains a DPoP
-      proof (Section 3.1).  This includes a request whose DPoP proof
-      proves possession of a DPoP-bound subject_token or actor_token
-      (Section 3.2.1).
+      proof (Section 3.1).
 
    Profile:  A specification that defines a particular kind of JWT
       authorization grant, such as [ID-JAG] or [WAG].  Section 8 lists
@@ -920,9 +890,6 @@ Table of Contents
       (Section 5.1.1), and MUST also reject it with the invalid_grant
       error code if the confirmation member of the grant's cnf claim is
       not jkt.
-
-   Section 1.2 lists the differences from [JWT-DPOP-GRANT] that affect
-   existing implementations.
 
 5.2.  Resource Authorization Server Processing
 
