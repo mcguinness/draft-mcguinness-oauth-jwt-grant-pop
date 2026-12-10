@@ -334,7 +334,7 @@ Binding is required if the grant's profile requires it. The issuing authorizatio
 If binding is required and the issuing authorization server does not bind the grant ({{binding-request}}, {{cert-binding}}), it rejects the request. For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the error code. For any other request, the error code is:
 
 * `invalid_dpop_proof`, if `jkt` is a permitted confirmation method for the grant and the request contains no DPoP proof;
-* `invalid_request`, if the request contains neither a DPoP proof nor a TLS client certificate, `x5t#S256` is a permitted confirmation method and `jkt` is not, and the issuing authorization server would bind the grant to the client's TLS client certificate if the request had one ({{cert-binding}}); or
+* `invalid_request`, if the request contains neither a DPoP proof nor a TLS client certificate, `x5t#S256` is a permitted confirmation method but `jkt` is not, and the issuing authorization server would bind the grant to the client's TLS client certificate if the request had one ({{cert-binding}}); or
 * `invalid_target` ({{Section 2.2.2 of RFC8693}}), otherwise.
 
 A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. The issuing authorization server can include a DPoP-Nonce HTTP header field in that error response ({{Section 8.2 of RFC9449}}) to spare the repeated request a `use_dpop_nonce` rejection.
@@ -638,11 +638,11 @@ The security considerations in {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}
 
 Consider a grant for two authorization servers. Server A verifies the binding. Server B ignores it. A party that steals the grant and meets B's other checks can redeem it at B without the key. One `cnf` claim covers both servers. If the issuing authorization server leaves the grant unbound because B ignores the binding, A loses that protection. {{issuer-processing}} limits when the issuing authorization server can decline a method or omit a certificate binding for this reason.
 
-The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A server can reject a bound grant it would accept unbound, for example if it does not support the grant's confirmation method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
+The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A resource authorization server can reject a bound grant it would accept unbound, for example if it does not support the grant's confirmation method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
 
 ### Checking Audience Support {#audience-support}
 
-When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding ({{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
+When enforcement is required, the profile, configuration, or the issuing authorization server's policy establishes that every audience verifies the binding (item 3 of {{profiles}}). A client that needs this assurance obtains evidence for each audience from validated metadata ({{as-metadata}}), configuration, or the profile, and relies on configuration or the profile for the audience of a grant whose `aud` claim it cannot read.
 
 A client that uses metadata to choose a confirmation method retrieves the metadata of the authorization server to which it presents the grant.
 
@@ -684,7 +684,7 @@ A DPoP proof does not cover the authorization grant, `subject_token`, or `actor_
 Whether the attacker can use a token or grant issued in response to the replayed request depends on its binding:
 
 * A token or grant bound to the key of that proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding ({{non-enforcing-consumers}}).
-* An unbound token or grant, or one bound to a TLS client certificate that the attacker presents, is usable.
+* An unbound token or grant, or one bound only to a TLS client certificate that the attacker presents, is usable.
 * A refresh token that is not bound ({{refresh}}) is also usable, with the client authentication that the attacker replays, even when the access token issued with it is bound to the key of the DPoP proof.
 
 If the issuing authorization server binds a grant in response to a request containing a DPoP proof, it therefore binds the grant to the key of that proof ({{binding-request}}). The resource authorization server likewise does not bind the tokens that it issues for a DPoP-bound grant to a certificate ({{token-response}}).
@@ -726,7 +726,7 @@ The privacy considerations in {{Section 8 of RFC8705}} apply to this specificati
 
 A client that uses the same key or certificate with several resource authorization servers lets them correlate its requests: the confirmation member is a stable identifier for that key or certificate, and it reaches each resource authorization server whether or not that server verifies the binding ({{bind}}). A client avoids this by using a separate key or certificate for each, except when it proves possession of a DPoP-bound `subject_token` or `actor_token`, because a key-bound authorization grant is then bound to that token's key ({{te-request}}).
 
-The `cnf` response parameter discloses the binding only to the requesting client, which already holds the key or certificate. A thumbprint member discloses less than a `jwk` member and suffices for the client's check, which is why {{cnf-param}} recommends it.
+The `cnf` response parameter discloses the binding only to the requesting client. For a key-bound authorization grant, that client already holds the key or certificate ({{bind}}). A thumbprint member discloses less than a `jwk` member and suffices for the client's check, which is why {{cnf-param}} recommends it.
 
 # IANA Considerations {#iana}
 
