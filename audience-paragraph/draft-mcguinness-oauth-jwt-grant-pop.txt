@@ -530,8 +530,8 @@ Table of Contents
    binding that Section 3.2.3 permits, on the grounds that an audience
    does not verify it, unless the issuing authorization server would do
    so for each audience of the grant considered separately
-   (Section 9.1).  This does not limit other restrictions that the
-   profile or policy imposes, or the conditions of Section 3.2.3.
+   (Section 9.1).  Restrictions that the profile or policy imposes for
+   other reasons still apply, as do the conditions of Section 3.2.3.
 
 3.2.1.  Bound Subject and Actor Tokens
 
