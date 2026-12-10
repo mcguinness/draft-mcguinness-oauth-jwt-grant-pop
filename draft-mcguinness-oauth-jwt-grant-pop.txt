@@ -560,7 +560,7 @@ Table of Contents
    possession is instead proven only if the request proves possession of
    both and, if the token contains a cnf claim, that claim is a JSON
    object that contains exactly one confirmation member whose key or
-   certificate the request proves.
+   certificate the request proves possession of.
 
    A requesting client is exempt if it authenticates and the issuing
    authorization server establishes both of the following from the
@@ -926,10 +926,10 @@ Table of Contents
 
    When the profile of a grant defines a typ value, a resource
    authorization server SHOULD reject, with the invalid_grant error
-   code, a grant that does not carry it, and MUST do so when the profile
-   states that its validation rules rely on that value to distinguish
-   its grants from other kinds of JWTs (item 1 of Section 8,
-   Section 9.3).
+   code, a grant without that typ value, and MUST reject such a grant
+   with that error code when the profile states that its validation
+   rules rely on that value to distinguish its grants from other kinds
+   of JWTs (item 1 of Section 8, Section 9.3).
 
    A resource authorization server MUST reject, with the invalid_grant
    error code, a JWT presented as an authorization grant whose typ value
@@ -1457,18 +1457,20 @@ Table of Contents
    the client authentication that the attacker replays, even when the
    access token issued with it is bound to the key of the DPoP proof.
 
-   A resource authorization server that issues unbound access tokens or
-   unbound refresh tokens for DPoP-bound authorization grants SHOULD
-   reject a DPoP proof whose jti value it has already accepted at its
-   token endpoint within the window in which it accepts the proof
-   (Section 11.1 of [RFC9449]).  A server-provided nonce shortens that
-   window but does not by itself detect reuse.
+   Each of the following authorization servers SHOULD reject a DPoP
+   proof whose jti value it has already accepted at its token endpoint
+   within the window in which it accepts the proof (Section 11.1 of
+   [RFC9449]):
 
-   An issuing authorization server that issues unbound authorization
-   grants in response to requests that prove possession of a DPoP-bound
-   subject_token or actor_token SHOULD likewise reject a DPoP proof
-   whose jti value it has already accepted at its token endpoint within
-   the window in which it accepts the proof (Section 11.1 of [RFC9449]).
+   *  a resource authorization server that issues unbound access tokens
+      or unbound refresh tokens for DPoP-bound authorization grants; and
+
+   *  an issuing authorization server that issues unbound authorization
+      grants in response to requests that prove possession of a DPoP-
+      bound subject_token or actor_token.
+
+   A server-provided nonce shortens that window but does not by itself
+   detect reuse.
 
 9.5.  Exhaustion of Single-Use Authorization Grants
 
