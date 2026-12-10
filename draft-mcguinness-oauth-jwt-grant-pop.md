@@ -638,7 +638,7 @@ The security considerations in {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}
 
 Consider a grant for two authorization servers. Server A verifies the binding. Server B ignores it. A party that steals the grant and meets B's other checks can redeem it at B without the key. One `cnf` claim covers both servers. If the issuing authorization server leaves the grant unbound because B ignores the binding, A loses that protection. {{issuer-processing}} limits when the issuing authorization server can decline a method or omit a certificate binding for this reason.
 
-The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A server can reject a bound grant it would accept unbound, for example if it does not support the grant's confirmation method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
+The issuing authorization server can bind a grant without first checking audience support, even with incomplete or stale information ({{bind}}). When binding is optional, choosing to bind makes a stolen grant no easier to redeem and protects it wherever the binding is verified. A resource authorization server can reject a bound grant it would accept unbound, for example if it does not support the grant's confirmation method. Servers that ignore the binding still receive the confirmation member ({{privacy}}).
 
 ### Checking Audience Support {#audience-support}
 
