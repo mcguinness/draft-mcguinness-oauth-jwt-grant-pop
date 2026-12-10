@@ -462,15 +462,6 @@ The `jwt-dpop` grant type, first defined in {{JWT-DPOP-GRANT}}, is a legacy gran
 * SHOULD, if it supports `jwt-dpop`, include that value in its `grant_types_supported` metadata parameter; and
 * processes a `jwt-dpop` request by the rules for `jwt-pop` ({{jwt-pop}}), and MUST also reject it with the `invalid_grant` error code if the confirmation member of the grant's `cnf` claim is not `jkt`.
 
-The following differences from {{JWT-DPOP-GRANT}} affect existing implementations:
-
-* An issuing authorization server:
-  * can bind an authorization grant without first checking that the resource authorization server verifies the binding ({{non-enforcing-consumers}}), contrary to the recommendation in {{Section 7.1 of JWT-DPOP-GRANT}}; and
-  * binds an authorization grant only to a key whose possession the request for the grant proves ({{bind}}), whereas {{Section 3 of JWT-DPOP-GRANT}} only recommends verifying possession.
-* A resource authorization server:
-  * verifies a key-bound authorization grant presented with the `jwt-bearer` grant type ({{grant-type-substitution}}), whereas, under `jwt-bearer`, a server that implements only {{JWT-DPOP-GRANT}} rejects a grant that contains a `jkt` member and, for other confirmation methods, applies its usual grant checks without verifying the binding ({{non-enforcing-consumers}}); and
-  * returns the `invalid_grant` error code, not `invalid_dpop_proof`, for a DPoP-bound authorization grant presented without a DPoP proof ({{processing}}).
-
 ## Resource Authorization Server Processing {#processing}
 
 A resource authorization server validates a JWT authorization grant as defined in {{Section 3 of RFC7523}}, as updated by {{Section 4 of RFC10070}}, and as the profile of the grant defines.
@@ -672,8 +663,6 @@ Beyond that verification, the `jwt-pop` grant type adds the following:
 * a way to limit an identified client to key-bound grants through its registration ({{client-metadata}}).
 
 Verifying a key-bound grant presented with the `jwt-bearer` grant type, instead of rejecting it as {{JWT-DPOP-GRANT}} does for a grant with a `jkt` member, lets clients registered only for `jwt-bearer` keep working.
-
-Adopting this specification can make a resource authorization server reject authorization grants that it previously accepted ({{processing}}), and an issuing authorization server reject Token Exchange requests that it previously accepted ({{bound-subject}}).
 
 ## Cross-JWT Confusion {#cross-jwt}
 
