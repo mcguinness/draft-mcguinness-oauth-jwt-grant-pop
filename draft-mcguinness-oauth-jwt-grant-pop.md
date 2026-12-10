@@ -726,7 +726,7 @@ The privacy considerations in {{Section 8 of RFC8705}} apply to this specificati
 
 A client that uses the same key or certificate with several resource authorization servers lets them correlate its requests: the confirmation member is a stable identifier for that key or certificate, and it reaches each resource authorization server whether or not that server verifies the binding ({{bind}}). A client avoids this by using a separate key or certificate for each, except when it proves possession of a DPoP-bound `subject_token` or `actor_token`, because a key-bound authorization grant is then bound to that token's key ({{te-request}}).
 
-The `cnf` response parameter discloses the binding only to the requesting client, which already holds the key or certificate. A thumbprint member discloses less than a `jwk` member and suffices for the client's check, which is why {{cnf-param}} recommends it.
+The `cnf` response parameter discloses the binding only to the requesting client. For a key-bound authorization grant, that client already holds the key or certificate ({{bind}}). A thumbprint member discloses less than a `jwk` member and suffices for the client's check, which is why {{cnf-param}} recommends it.
 
 # IANA Considerations {#iana}
 
