@@ -685,9 +685,12 @@ A DPoP proof does not cover the authorization grant, `subject_token`, or `actor_
 
 A token or grant bound to the key of that proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding ({{non-enforcing-consumers}}). An unbound token or grant, or one bound to a TLS client certificate that the attacker presents, is usable. If the issuing authorization server binds a grant in response to a request containing a DPoP proof, it therefore binds the grant to the key of that proof ({{binding-request}}). The resource authorization server likewise does not bind the tokens that it issues for a DPoP-bound grant to a certificate ({{token-response}}). A refresh token that is not bound ({{refresh}}) is also usable, with the client authentication that the attacker replays, even when the access token issued with it is bound to the key of the DPoP proof.
 
-A resource authorization server that issues unbound access tokens or unbound refresh tokens for DPoP-bound authorization grants SHOULD reject a DPoP proof whose `jti` value it has already accepted at its token endpoint within the window in which it accepts the proof ({{Section 11.1 of RFC9449}}). A server-provided nonce shortens that window but does not by itself detect reuse.
+Each of the following authorization servers SHOULD reject a DPoP proof whose `jti` value it has already accepted at its token endpoint within the window in which it accepts the proof ({{Section 11.1 of RFC9449}}):
 
-An issuing authorization server that issues unbound authorization grants in response to requests that prove possession of a DPoP-bound `subject_token` or `actor_token` SHOULD likewise reject a DPoP proof whose `jti` value it has already accepted at its token endpoint within the window in which it accepts the proof ({{Section 11.1 of RFC9449}}).
+* a resource authorization server that issues unbound access tokens or unbound refresh tokens for DPoP-bound authorization grants; and
+* an issuing authorization server that issues unbound authorization grants in response to requests that prove possession of a DPoP-bound `subject_token` or `actor_token`.
+
+A server-provided nonce shortens that window but does not by itself detect reuse.
 
 ## Exhaustion of Single-Use Authorization Grants {#single-use}
 
