@@ -684,7 +684,7 @@ A DPoP proof does not cover the authorization grant, `subject_token`, or `actor_
 Whether the attacker can use a token or grant issued in response to the replayed request depends on its binding:
 
 * A token or grant bound to the key of that proof is of no use to the attacker, except a grant presented to a resource authorization server that does not verify the binding ({{non-enforcing-consumers}}).
-* An unbound token or grant, or one bound to a TLS client certificate that the attacker presents, is usable.
+* An unbound token or grant, or one bound only to a TLS client certificate that the attacker presents, is usable.
 * A refresh token that is not bound ({{refresh}}) is also usable, with the client authentication that the attacker replays, even when the access token issued with it is bound to the key of the DPoP proof.
 
 If the issuing authorization server binds a grant in response to a request containing a DPoP proof, it therefore binds the grant to the key of that proof ({{binding-request}}). The resource authorization server likewise does not bind the tokens that it issues for a DPoP-bound grant to a certificate ({{token-response}}).
