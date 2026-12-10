@@ -520,17 +520,18 @@ Table of Contents
    The issuing authorization server determines which confirmation
    methods are permitted independently of the proofs in the request; by
    default, a profile permits the jkt and x5t#S256 confirmation methods
-   (item 2 of Section 8).  The issuing authorization server's policy can
-   decline a method for an audience that does not verify it, based on
-   configuration, an established trust relationship, or metadata
-   (Section 7.1).  Because a grant carries one cnf claim for all of its
-   audiences, the issuing authorization server MUST NOT decline a
-   method, or omit a certificate binding that Section 3.2.3 permits, on
-   the grounds that an audience does not verify it, unless the issuing
-   authorization server would do so for each audience of the grant
-   considered separately (Section 9.1).  This does not limit
-   restrictions that the profile or the issuing authorization server's
-   policy imposes for other reasons, or the conditions of Section 3.2.3.
+   (item 2 of Section 8).
+
+   The issuing authorization server's policy can decline a method for an
+   audience that does not verify it, based on configuration, an
+   established trust relationship, or metadata (Section 7.1).  Because a
+   grant carries one cnf claim for all of its audiences, the issuing
+   authorization server MUST NOT decline a method, or omit a certificate
+   binding that Section 3.2.3 permits, on the grounds that an audience
+   does not verify it, unless the issuing authorization server would do
+   so for each audience of the grant considered separately
+   (Section 9.1).  Restrictions that the profile or policy imposes for
+   other reasons still apply, as do the conditions of Section 3.2.3.
 
 3.2.1.  Bound Subject and Actor Tokens
 
