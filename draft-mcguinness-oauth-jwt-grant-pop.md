@@ -289,7 +289,7 @@ When it rejects a request for a JWT authorization grant, the issuing authorizati
 
 The issuing authorization server determines which confirmation methods are permitted independently of the proofs in the request; by default, a profile permits the `jkt` and `x5t#S256` confirmation methods (item 2 of {{profiles}}).
 
-The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, on the grounds that an audience does not verify it, unless the issuing authorization server would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). This does not limit other restrictions that the profile or policy imposes, or the conditions of {{cert-binding}}.
+The issuing authorization server's policy can decline a method for an audience that does not verify it, based on configuration, an established trust relationship, or metadata ({{as-metadata}}). Because a grant carries one `cnf` claim for all of its audiences, the issuing authorization server MUST NOT decline a method, or omit a certificate binding that {{cert-binding}} permits, on the grounds that an audience does not verify it, unless the issuing authorization server would do so for each audience of the grant considered separately ({{non-enforcing-consumers}}). Restrictions that the profile or policy imposes for other reasons still apply, as do the conditions of {{cert-binding}}.
 
 ### Bound Subject and Actor Tokens {#bound-subject}
 
