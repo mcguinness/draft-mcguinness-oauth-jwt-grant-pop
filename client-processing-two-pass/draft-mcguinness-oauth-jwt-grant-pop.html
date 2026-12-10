@@ -1847,8 +1847,8 @@ Cache-Control: no-store
         <h3 id="name-client-processing-of-the-re">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-client-processing-of-the-re" class="section-name selfRef">Client Processing of the Response</a>
         </h3>
-<p id="section-3.3-1">A client that will present the issued token as a JWT authorization grant determines the binding from the <code>cnf</code> response parameter (<a href="#cnf-param" class="auto internal xref">Section 4</a>) and, if it can read the issued token, from the token's <code>cnf</code> claim. It compares confirmation members as described in <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>, and a confirmation member that it does not recognize does not match.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">The key or certificate that such a client expects for its request is:<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">A client that will present the issued token as a JWT authorization grant determines the binding from the <code>cnf</code> response parameter (<a href="#cnf-param" class="auto internal xref">Section 4</a>) and, if it can read the issued token, from the token's <code>cnf</code> claim. It compares confirmation members as described in <a href="#cnf-comparison" class="auto internal xref">Section 2.2</a>, and an unrecognized confirmation member does not match.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">Such a client expects the following key or certificate:<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.3-3.1">
             <p id="section-3.3-3.1.1">for a DPoP binding request, the public key of its DPoP proof;<a href="#section-3.3-3.1.1" class="pilcrow">¶</a></p>
@@ -1857,7 +1857,7 @@ Cache-Control: no-store
             <p id="section-3.3-3.2.1">for a request that contained no DPoP proof and requested a binding with another confirmation method, the key or certificate for which it requested the binding, as the specification that defines that method determines; and<a href="#section-3.3-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-3.3">
-            <p id="section-3.3-3.3.1">for any other request, the TLS client certificate that it presented in the request, if any (without one, no confirmation member matches).<a href="#section-3.3-3.3.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-3.3.1">for any other request, the TLS client certificate that it presented, if any (without one, no confirmation member matches).<a href="#section-3.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.3-4">Whatever the value of the <code>token_type</code> response parameter, such a client <span class="bcp14">MUST</span> discard the issued token if:<a href="#section-3.3-4" class="pilcrow">¶</a></p>
@@ -1872,7 +1872,7 @@ Cache-Control: no-store
             <p id="section-3.3-5.3.1">the <code>cnf</code> response parameter is present, the client can read the token, and the token contains no <code>cnf</code> claim; or<a href="#section-3.3-5.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.3-5.4">
-            <p id="section-3.3-5.4.1">a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the key or certificate that the client expects.<a href="#section-3.3-5.4.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-5.4.1">a confirmation member of the <code>cnf</code> response parameter or of a readable <code>cnf</code> claim does not match the expected key or certificate.<a href="#section-3.3-5.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.3-6">Otherwise, it presents the token with proof of possession of the key or certificate that the confirmation member identifies, if any (<a href="#token-request" class="auto internal xref">Section 5.1</a>).<a href="#section-3.3-6" class="pilcrow">¶</a></p>
