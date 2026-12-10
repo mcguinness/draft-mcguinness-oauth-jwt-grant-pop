@@ -334,7 +334,7 @@ Binding is required if the grant's profile requires it. The issuing authorizatio
 If binding is required and the issuing authorization server does not bind the grant ({{binding-request}}, {{cert-binding}}), it rejects the request. For a request that contains no DPoP proof and requests a binding with another confirmation method, the specification that defines that method gives the error code. For any other request, the error code is:
 
 * `invalid_dpop_proof`, if `jkt` is a permitted confirmation method for the grant and the request contains no DPoP proof;
-* `invalid_request`, if the request contains neither a DPoP proof nor a TLS client certificate, `x5t#S256` is a permitted confirmation method and `jkt` is not, and the issuing authorization server would bind the grant to the client's TLS client certificate if the request had one ({{cert-binding}}); or
+* `invalid_request`, if the request contains neither a DPoP proof nor a TLS client certificate, `x5t#S256` is a permitted confirmation method but `jkt` is not, and the issuing authorization server would bind the grant to the client's TLS client certificate if the request had one ({{cert-binding}}); or
 * `invalid_target` ({{Section 2.2.2 of RFC8693}}), otherwise.
 
 A client that receives the `invalid_dpop_proof` error code for a required binding can repeat the request with a DPoP proof. The issuing authorization server can include a DPoP-Nonce HTTP header field in that error response ({{Section 8.2 of RFC9449}}) to spare the repeated request a `use_dpop_nonce` rejection.
