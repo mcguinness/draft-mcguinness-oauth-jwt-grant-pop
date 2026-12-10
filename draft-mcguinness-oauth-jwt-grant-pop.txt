@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         9 December 2026
-Expires: 12 June 2027
+Intended status: Standards Track                        10 December 2026
+Expires: 13 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -59,7 +59,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 12 June 2027.
+   This Internet-Draft will expire on 13 June 2027.
 
 Copyright Notice
 
@@ -1029,7 +1029,10 @@ Table of Contents
    (Section 2.1).  A TLS client certificate presented with a DPoP-bound
    authorization grant therefore does not determine the binding, even
    when the client authenticates with it (Section 9.4).  Table 2 applies
-   to a request that passes the checks in Section 5.2.
+   to a request that passes the checks in Section 5.2.  If the resource
+   authorization server's policy requires an access token binding that
+   is not permitted, the server rejects the request with the
+   invalid_grant error code.
 
    +===============+===============================+===================+
    | Authorization | Proof in the request          | Permitted key or  |
@@ -1154,10 +1157,11 @@ Table of Contents
       from the "JWT Confirmation Methods" registry (Section 6.2 of
       [RFC7800]) that lists each confirmation method whose binding the
       authorization server verifies in a JWT authorization grant
-      (Section 5.2), whatever the grant type of the request or the
-      profile of the authorization grant.  Listing one confirmation
-      method does not indicate support for another; in particular, jkt
-      does not indicate jwk.
+      (Section 5.2).  The authorization server does not accept a grant
+      that uses a listed method without verifying the grant's binding,
+      whatever the request's grant type or the grant's profile.  Listing
+      one confirmation method does not indicate support for another; in
+      particular, jkt does not indicate jwk.
 
    A resource authorization server that supports the jwt-pop grant type
    SHOULD include it in the grant_types_supported metadata parameter.
