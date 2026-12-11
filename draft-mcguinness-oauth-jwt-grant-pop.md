@@ -382,7 +382,7 @@ Specification Document(s):
 
 # Open Issues {#open-issues}
 
-Issues #27, #29, #30, and #48 concern core protocol decisions. Issues #28, #31, and #71 concern integration with grant profiles. Issues #69 and #72 concern possible extensions beyond the initial specification.
+Issues #27, #29, #30, #48, and #69 concern core protocol decisions. Issues #28, #31, and #71 concern integration with grant profiles. Issue #72 concerns a possible extension beyond the initial specification.
 
 1. Grant type and capability signaling. Is a distinct grant type needed to require binding, or are existing JWT authorization grant processing, metadata, and profile requirements sufficient? [Issue #27](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
 2. Alignment with other specifications. What additional requirements are needed to integrate this specification with {{ID-JAG}}, {{ID-CHAINING}}, and {{WAG}}? [Issue #28](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
