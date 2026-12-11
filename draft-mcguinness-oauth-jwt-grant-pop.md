@@ -101,7 +101,7 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
 
-A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. Relationships between a key and a client, subject, actor, or workload belong to the profile.
+A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. A profile can also define relationships between a key and a client, subject, actor, or workload.
 
 Key substitution, changes of confirmation method, workload key provisioning and attestation, and additional confirmation methods are outside the scope of this specification. Sender-constrained Token Exchange inputs require independent processing rules ({{issuer-processing}}). Existing OAuth specifications govern refresh token lifecycles ({{refresh-tokens}}).
 
