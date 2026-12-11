@@ -1151,6 +1151,11 @@ svg {
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
             <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-conventions-and-terminology" class="internal xref">Conventions and Terminology</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
             <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-grant-format-and-confirmati" class="internal xref">Grant Format and Confirmation Methods</a></p>
@@ -1159,7 +1164,7 @@ svg {
                 <p id="section-toc.1-1.2.2.1.1" class="keepWithNext"><a href="#section-2.1" class="auto internal xref">2.1</a>.  <a href="#name-dpop-key-binding" class="internal xref">DPoP Key Binding</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.2">
-                <p id="section-toc.1-1.2.2.2.1" class="keepWithNext"><a href="#section-2.2" class="auto internal xref">2.2</a>.  <a href="#name-mutual-tls-certificate-bind" class="internal xref">Mutual-TLS Certificate Binding</a></p>
+                <p id="section-toc.1-1.2.2.2.1"><a href="#section-2.2" class="auto internal xref">2.2</a>.  <a href="#name-mutual-tls-certificate-bind" class="internal xref">Mutual-TLS Certificate Binding</a></p>
 </li>
             </ul>
 </li>
@@ -1285,11 +1290,12 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">A party that obtains a bearer JWT authorization grant can redeem it at the token endpoint if it meets the authorization server's other requirements (<span><a href="https://rfc-editor.org/rfc/rfc7523#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>). Binding the grant to a key or certificate lets the server require evidence that the presenter holds the corresponding private key.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">The <em>issuing authorization server</em> (the <em>issuer</em>) identifies the key or certificate in the grant. The <em>resource authorization server</em> is the authorization server at which the client redeems the grant. It verifies the binding however the client obtained the grant. For example, in <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and <span>[<a href="#ID-CHAINING" class="cite xref">ID-CHAINING</a>]</span> the client obtains a grant in one trust domain and redeems it in another. In <span>[<a href="#WAG" class="cite xref">WAG</a>]</span>, a workload identity provider can issue the grant directly.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">In the following example, the client uses OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to obtain a grant bound to its DPoP key K.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-1">The JWT authorization grant of <span><a href="https://rfc-editor.org/rfc/rfc7523#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> is a bearer credential. A party that obtains such a grant can redeem it at the token endpoint if the party meets the authorization server's other requirements. <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> defines the <code>cnf</code> claim for declaring a proof-of-possession key in a JWT, and DPoP <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> sender-constrain access tokens. Neither <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> nor <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> specifies how a token endpoint verifies possession of such a key for a JWT authorization grant.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This specification defines how to bind such a grant and how to verify the binding. An issuing authorization server binds a grant to a DPoP key or a mutual-TLS client certificate by including a <code>cnf</code> claim (<a href="#format" class="auto internal xref">Section 2</a>). The resource authorization server verifies the binding when the client redeems the grant (<a href="#redemption" class="auto internal xref">Section 3</a>). If it binds an access token or refresh token to a key or certificate in the redemption response, it uses the grant's key or certificate (<a href="#token-response" class="auto internal xref">Section 3.3</a>). This specification also profiles OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> for obtaining key-bound grants (<a href="#issuance" class="auto internal xref">Section 4</a>) and defines metadata for advertising the confirmation methods a server enforces (<a href="#as-metadata" class="auto internal xref">Section 5</a>).<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The client can obtain a grant in one trust domain and redeem it in another, as in <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and <span>[<a href="#ID-CHAINING" class="cite xref">ID-CHAINING</a>]</span>, or obtain it from a workload identity provider, as in <span>[<a href="#WAG" class="cite xref">WAG</a>]</span>. The resource authorization server verifies the binding however the client obtained the grant.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">In the following example, the client uses Token Exchange to obtain a grant bound to its DPoP key K.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <span id="name-issuing-and-redeeming-a-dpo"></span><figure id="figure-1">
-        <div class="alignLeft art-ascii-art art-text artwork" id="section-1-4.1">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-1-5.1">
 <pre>
 +--------+                                 +---------------+
 |        |--(1) Token Exchange request ---&gt;|    Issuing    |
@@ -1310,16 +1316,44 @@ svg {
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
 <a href="#name-issuing-and-redeeming-a-dpo" class="selfRef">Issuing and Redeeming a DPoP-Bound Authorization Grant</a>
         </figcaption></figure>
-<p id="section-1-5">The client signs a fresh DPoP proof for each endpoint with K. The issuer identifies K in the response so the client can check the binding even when the grant is encrypted. At redemption, the resource authorization server checks the proof against the signed grant.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The <code>jwt-pop</code> grant type requires a key-bound grant. A client can also present a key-bound grant using <code>jwt-bearer</code> when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. A profile can also define relationships between a key and a client, subject, actor, or workload.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8"><a href="#redemption" class="auto internal xref">Section 3</a> applies however the client obtained the grant. <a href="#issuance" class="auto internal xref">Section 4</a> describes issuance through Token Exchange and the requirements for other issuance mechanisms.<a href="#section-1-8" class="pilcrow">¶</a></p>
-<p id="section-1-9">Key substitution, changes of confirmation method, workload key provisioning and attestation, and additional confirmation methods are outside the scope of this specification. Sender-constrained Token Exchange inputs require independent processing rules (<a href="#issuer-processing" class="auto internal xref">Section 4.2</a>). Existing OAuth specifications govern refresh token lifecycles (<a href="#refresh-tokens" class="auto internal xref">Section 3.3.1</a>).<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">This specification replaces <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span>. The <code>jwt-pop</code> grant type (<a href="#token-request" class="auto internal xref">Section 3.1</a>) takes the place of the <code>jwt-dpop</code> grant type of <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span> and supports both DPoP and mutual TLS. For JWT authorization grants, <a href="#cnf-param" class="auto internal xref">Section 4.3</a> takes the place of <span>[<a href="#TE-CNF" class="cite xref">TE-CNF</a>]</span>.<a href="#section-1-10" class="pilcrow">¶</a></p>
-<p id="section-1-11">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+<p id="section-1-6">The client signs a fresh DPoP proof for each endpoint with K. The issuer identifies K in the response so the client can check the binding even when the grant is encrypted. At redemption, the resource authorization server checks the proof against the signed grant. Certificate binding follows the same steps when the grant profile or issuer configuration enables it, with the client presenting its certificate over mutual TLS instead of sending DPoP proofs.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The <code>jwt-pop</code> grant type requires a key-bound grant. A client can also present a key-bound grant using <code>jwt-bearer</code> when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">This specification does not define key substitution, changes of confirmation method, workload key provisioning or attestation, or confirmation methods beyond the two in <a href="#format" class="auto internal xref">Section 2</a>. Authorization and proof-of-possession rules for sender-constrained Token Exchange inputs are left to other specifications and grant profiles (<a href="#validate-inputs" class="auto internal xref">Section 4.2.1</a>). Beyond the binding rules in <a href="#token-response" class="auto internal xref">Section 3.3</a>, existing OAuth specifications govern refresh tokens.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">This specification replaces <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span>. The <code>jwt-pop</code> grant type (<a href="#token-request" class="auto internal xref">Section 3.1</a>) takes the place of the <code>jwt-dpop</code> grant type of <span>[<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span> and supports both DPoP and mutual TLS. For JWT authorization grants, <a href="#cnf-param" class="auto internal xref">Section 4.3</a> takes the place of <span>[<a href="#TE-CNF" class="cite xref">TE-CNF</a>]</span>.<a href="#section-1-9" class="pilcrow">¶</a></p>
+<div id="conventions-and-terminology">
+<section id="section-1.1">
+        <h3 id="name-conventions-and-terminology">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-conventions-and-terminology" class="section-name selfRef">Conventions and Terminology</a>
+        </h3>
+<p id="section-1.1-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
-appear in all capitals, as shown here.<a href="#section-1-11" class="pilcrow">¶</a></p>
+appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">This specification uses the terms "access token", "refresh token", "authorization server", "token endpoint", "grant type", "client", "public client", and "confidential client" defined by <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>. It defines the following terms.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.1-3">
+          <dt id="section-1.1-3.1">Issuing authorization server (issuer):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.1-3.2">
+            <p id="section-1.1-3.2.1">The authorization server that issues a JWT authorization grant. For a key-bound grant, the issuer identifies the key or certificate in the grant's <code>cnf</code> claim.<a href="#section-1.1-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.1-3.3">Resource authorization server:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.1-3.4">
+            <p id="section-1.1-3.4.1">The authorization server at which the client redeems a JWT authorization grant.<a href="#section-1.1-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.1-3.5">Key-bound grant (bound grant):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.1-3.6">
+            <p id="section-1.1-3.6.1">A JWT authorization grant with a <code>cnf</code> claim as defined in <a href="#format" class="auto internal xref">Section 2</a>. The grant is DPoP-bound if the claim has a <code>jkt</code> member and certificate-bound if the claim has an <code>x5t#S256</code> member. A grant without a <code>cnf</code> claim is unbound.<a href="#section-1.1-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.1-3.7">Grant profile:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.1-3.8">
+            <p id="section-1.1-3.8.1">A specification or deployment agreement that defines a kind of JWT authorization grant. A grant profile can require binding, restrict the confirmation methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. It can also define relationships between a key and a client, subject, actor, or workload.<a href="#section-1.1-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
 </section>
 </div>
 <div id="format">
