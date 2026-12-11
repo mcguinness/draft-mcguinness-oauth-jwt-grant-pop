@@ -129,12 +129,12 @@ Table of Contents
    the binding.  An issuing authorization server binds a grant to a DPoP
    key or a mutual-TLS client certificate by including a cnf claim
    (Section 2).  The resource authorization server verifies the binding
-   when the client redeems the grant, and uses the grant's key or
-   certificate for any tokens that it sender-constrains in the
-   redemption response (Section 3).  This specification also profiles
-   OAuth 2.0 Token Exchange [RFC8693] for obtaining key-bound grants
-   (Section 4) and defines metadata for advertising the confirmation
-   methods a server enforces (Section 5).
+   when the client redeems the grant (Section 3).  If it binds an access
+   token or refresh token to a key or certificate in the redemption
+   response, it uses the grant's key or certificate (Section 3.3).  This
+   specification also profiles OAuth 2.0 Token Exchange [RFC8693] for
+   obtaining key-bound grants (Section 4) and defines metadata for
+   advertising the confirmation methods a server enforces (Section 5).
 
    The client can obtain a grant in one trust domain and redeem it in
    another, as in [ID-JAG] and [ID-CHAINING], or obtain it from a
