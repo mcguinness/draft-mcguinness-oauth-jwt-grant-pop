@@ -79,19 +79,19 @@ Table of Contents
    2.  Grant Format and Confirmation Methods
      2.1.  DPoP Key Binding
      2.2.  Mutual-TLS Certificate Binding
-   3.  Redeeming a Key-Bound Authorization Grant
-     3.1.  Token Request
-     3.2.  Resource Authorization Server Processing
-     3.3.  Binding Tokens Issued at Redemption
-       3.3.1.  Refresh Tokens at Issuance and Redemption
-   4.  Issuing a Key-Bound Authorization Grant
+   3.  Authorization Grant Redemption
+     3.1.  Access Token Request
+     3.2.  Authorization Grant Processing
+     3.3.  Access Token Response
+       3.3.1.  Refresh Token Binding
+   4.  Authorization Grant Issuance
      4.1.  Token Exchange Request
-     4.2.  Issuing Authorization Server Processing
-       4.2.1.  Validating the Exchange and Its Inputs
-       4.2.2.  Validating the Proof and Selecting the Grant Binding
-       4.2.3.  Applying the Selection
+     4.2.  Token Exchange Request Processing
+       4.2.1.  Input Token Validation
+       4.2.2.  Proof Validation and Grant Binding Selection
+       4.2.3.  Grant Issuance and Error Responses
      4.3.  Token Exchange Response
-     4.4.  Other Issuance Interfaces
+     4.4.  Other Issuance Mechanisms
    5.  Authorization Server Metadata
    6.  Security Considerations
      6.1.  Non-Enforcing Recipients and Grant Type Substitution
@@ -249,9 +249,9 @@ Table of Contents
      Figure 3: Confirmation Claim of a Certificate-Bound Authorization
                                    Grant
 
-3.  Redeeming a Key-Bound Authorization Grant
+3.  Authorization Grant Redemption
 
-3.1.  Token Request
+3.1.  Access Token Request
 
    The client sends the JWT authorization grant in the assertion
    parameter of the token request.  It uses a grant type that the
@@ -295,7 +295,7 @@ Table of Contents
 
     Figure 4: Access Token Request with a DPoP-Bound Authorization Grant
 
-3.2.  Resource Authorization Server Processing
+3.2.  Authorization Grant Processing
 
    The resource authorization server MUST perform the following checks
    before issuing tokens, regardless of the issuance interface or grant
@@ -348,7 +348,7 @@ Table of Contents
    can retry with the same single-use grant and a fresh proof containing
    the nonce (Section 6.4).
 
-3.3.  Binding Tokens Issued at Redemption
+3.3.  Access Token Response
 
    When redeeming a key-bound grant, the resource authorization server
    SHOULD sender-constrain the access token.  If it binds an access
@@ -374,7 +374,7 @@ Table of Contents
    issued in the redemption response.  Subsequent refresh operations
    follow the applicable OAuth specifications.
 
-3.3.1.  Refresh Tokens at Issuance and Redemption
+3.3.1.  Refresh Token Binding
 
    A Token Exchange response can include a refresh token alongside the
    JWT grant (Section 2.2.1 of [RFC8693]).  A redemption response can
@@ -403,7 +403,7 @@ Table of Contents
       authentication at refresh.  Such a refresh token can still be used
       with replayable client credentials (Section 6.3).
 
-4.  Issuing a Key-Bound Authorization Grant
+4.  Authorization Grant Issuance
 
 4.1.  Token Exchange Request
 
@@ -447,13 +447,13 @@ Table of Contents
    and does not by itself request grant binding.  This specification
    defines no additional request parameter or client metadata.
 
-4.2.  Issuing Authorization Server Processing
+4.2.  Token Exchange Request Processing
 
    If the issuer rejects the exchange at any stage, it MUST NOT consume
    a single-use subject or actor token, including by rotating a refresh
    token.
 
-4.2.1.  Validating the Exchange and Its Inputs
+4.2.1.  Input Token Validation
 
    The issuing authorization server MUST validate the exchange under
    [RFC8693], including the subject token and any actor token.  It MUST
@@ -476,7 +476,7 @@ Table of Contents
    client's presence in an input token's audience is sufficient by
    itself to satisfy that token's sender constraint.
 
-4.2.2.  Validating the Proof and Selecting the Grant Binding
+4.2.2.  Proof Validation and Grant Binding Selection
 
    The issuer determines the permitted and required bindings from the
    grant profile, its capabilities, and policy.  An issuer that does not
@@ -502,7 +502,7 @@ Table of Contents
        the client proved possession in the handshake.  Otherwise, select
        no binding.
 
-4.2.3.  Applying the Selection
+4.2.3.  Grant Issuance and Error Responses
 
    If the selection does not satisfy a required binding, the issuer MUST
    reject the exchange.  In that case, return the first applicable
@@ -592,7 +592,7 @@ Table of Contents
    resource authorization server enforces the binding in the validated
    grant (Section 3.2).
 
-4.4.  Other Issuance Interfaces
+4.4.  Other Issuance Mechanisms
 
    To issue a key-bound grant through Token Exchange, the issuer must
    establish possession in that exchange request (Section 4.2).
