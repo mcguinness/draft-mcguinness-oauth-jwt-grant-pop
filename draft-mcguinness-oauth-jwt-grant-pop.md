@@ -75,9 +75,11 @@ It defines the `jwt-pop` grant type for requests that require a key-bound grant,
 
 The JWT authorization grant of {{Section 2.1 of RFC7523}} is a bearer credential. A party that obtains such a grant can redeem it at the token endpoint if the party meets the authorization server's other requirements. {{RFC7800}} defines the `cnf` claim for declaring a proof-of-possession key in a JWT, and DPoP {{RFC9449}} and mutual TLS {{RFC8705}} sender-constrain access tokens. Neither {{RFC7523}} nor {{RFC7800}} specifies how a token endpoint verifies possession of such a key for a JWT authorization grant.
 
-This specification defines how to bind such a grant and how to verify the binding. An issuing authorization server binds a grant to a DPoP key or a mutual-TLS client certificate by including a `cnf` claim ({{format}}). The resource authorization server verifies the binding when the client redeems the grant ({{redemption}}). If it binds an access token or refresh token to a key or certificate in the redemption response, it uses the grant's key or certificate ({{token-response}}). This specification also profiles OAuth 2.0 Token Exchange {{RFC8693}} for obtaining key-bound grants ({{issuance}}) and defines metadata for advertising the confirmation methods a server enforces ({{as-metadata}}).
+This specification defines how to bind such a grant and how to verify the binding. A grant issuer binds a grant to a DPoP key or a mutual-TLS client certificate by including a `cnf` claim ({{format}}). The resource authorization server verifies the binding when the client redeems the grant ({{redemption}}). If it binds an access token or refresh token to a key or certificate in the redemption response, it uses the grant's key or certificate ({{token-response}}). This specification also profiles OAuth 2.0 Token Exchange {{RFC8693}} for obtaining key-bound grants ({{issuance}}) and defines metadata for advertising the confirmation methods a server enforces ({{as-metadata}}).
 
 The client can obtain a grant in one trust domain and redeem it in another, as in {{ID-JAG}} and {{ID-CHAINING}}, or obtain it from a workload identity provider, as in {{WAG}}. The resource authorization server verifies the binding however the client obtained the grant.
+
+A grant profile can adopt the grant format ({{format}}) and redemption requirements ({{redemption}}) independently of the Token Exchange procedure. A profile that uses another issuance mechanism applies {{other-issuance}}.
 
 In the following example, the client uses Token Exchange to obtain a grant bound to its DPoP key K.
 
@@ -113,8 +115,8 @@ This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{toke
 
 This specification uses the terms "access token", "refresh token", "authorization server", "token endpoint", "grant type", "client", "public client", and "confidential client" defined by {{RFC6749}}. It defines the following terms.
 
-Issuing authorization server (issuer):
-: The authorization server that issues a JWT authorization grant. For a key-bound grant, the issuer identifies the key or certificate in the grant's `cnf` claim.
+Grant issuer (issuer):
+: The entity that issues a JWT authorization grant. For a key-bound grant, the issuer identifies the key or certificate in the grant's `cnf` claim. In Token Exchange, the grant issuer is the issuing authorization server.
 
 Resource authorization server:
 : The authorization server at which the client redeems a JWT authorization grant.
@@ -127,9 +129,9 @@ Grant profile:
 
 # Grant Format and Confirmation Methods {#format}
 
-An issuing authorization server binds a JWT authorization grant by including a `cnf` claim ({{Section 3.1 of RFC7800}}). An absent claim indicates an unbound grant. A present claim MUST be a JSON object containing exactly one member, either `jkt` or `x5t#S256`, with the thumbprint value defined below. A recipient MUST compare thumbprints as exact strings.
+The issuer binds a JWT authorization grant by including a `cnf` claim ({{Section 3.1 of RFC7800}}). An absent claim indicates an unbound grant. A present claim MUST be a JSON object containing exactly one member, either `jkt` or `x5t#S256`, with the thumbprint value defined below. A recipient MUST compare thumbprints as exact strings.
 
-An implementation MUST support at least one of these two confirmation methods in each authorization server role it implements. A client and both authorization servers need a common method to issue and redeem a key-bound grant.
+An implementation MUST support at least one of these two confirmation methods in each role it performs as a grant issuer or resource authorization server. The client, grant issuer, and resource authorization server need a common method to issue and redeem a key-bound grant.
 
 ## DPoP Key Binding {#dpop-binding}
 
