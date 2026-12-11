@@ -265,9 +265,10 @@ Cache-Control: no-store
 
 The client checks the binding before using the grant. After a DPoP request the expected binding is `jkt` for the key of the proof. For a request without DPoP, the client can accept `x5t#S256` for the presented certificate if certificate binding is expected under its profile or configuration. The client MUST discard the grant if any of the following conditions applies.
 
+* The `token_type` value is not `N_A`, compared case-insensitively ({{Section 2.2.1 of RFC8693}}).
 * The response omits `cnf` and the client requires binding.
 * The response includes `cnf` but the client expects no binding.
-* The response includes `cnf` and any check on a bound grant fails. The token type MUST be `N_A`, the parameter MUST have the form in {{format}}, and its member name and thumbprint MUST match the expected binding.
+* The response includes `cnf`, and the parameter does not have the form in {{format}} or its member name and thumbprint do not match the expected binding.
 * The client can read the grant and the parameter and claim differ in presence, member name, or thumbprint, or the claim is malformed.
 
 Only the last check requires reading the grant. The client applies all the response checks even if it treats the grant as opaque or the issuer encrypted it for the resource authorization server {{RFC7516}}. With optional binding, absence of the parameter signals an unbound grant. The response parameter communicates the issuer's decision over the TLS-protected token endpoint. Only the resource authorization server can enforce it, and that server uses the validated grant as its source of the binding ({{processing}}).
