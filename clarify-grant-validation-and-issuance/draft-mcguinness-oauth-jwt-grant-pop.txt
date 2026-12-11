@@ -309,12 +309,12 @@ Table of Contents
    For a certificate-bound grant, reject a missing or mismatched
    certificate with invalid_grant.  Checking the certificate binding
    does not require authenticating the client with that certificate or
-   trusting its issuer (Section 4 of [RFC8705]).  A server supporting
-   DPoP MUST reject a request combining a certificate-bound grant with a
-   DPoP header.  With a matching certificate and valid proof, return
-   invalid_request.  Consequently, a client required to send DPoP on
-   every token request cannot redeem a certificate-bound grant at that
-   server (Section 5.2 of [RFC9449]).
+   trusting the certificate's issuer (Section 4 of [RFC8705]).  A server
+   supporting DPoP MUST reject a request combining a certificate-bound
+   grant with a DPoP header.  With a matching certificate and valid
+   proof, return invalid_request.  Consequently, a client required to
+   send DPoP on every token request cannot redeem a certificate-bound
+   grant at that server (Section 5.2 of [RFC9449]).
 
    The server MUST NOT consume or otherwise invalidate a grant solely
    because it rejects the request.  After a nonce challenge, the client
