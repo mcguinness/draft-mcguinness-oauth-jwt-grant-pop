@@ -260,7 +260,7 @@ For certificate binding, the client presents the certificate it will use at rede
 
 A DPoP proof affects grant binding selection even when the client sends it to satisfy an input token constraint or a client registration requirement ({{select-binding}}). A client required to send such a proof cannot obtain a certificate-bound grant through this procedure.
 
-If binding is optional for the issuer and DPoP binding is prohibited for the grant, the issuer can return an unbound grant even when the client presents a valid DPoP proof. A client that requires binding discards the grant, but the successful exchange may already have consumed a single-use input ({{apply-binding}}, {{cnf-param}}).
+If binding is optional and DPoP binding is prohibited for the grant, a successful exchange returns an unbound grant even when the client presents a valid DPoP proof. A client that requires binding discards the grant, but the exchange might already have consumed a single-use input ({{apply-binding}}, {{cnf-param}}).
 
 ## Token Exchange Request Processing {#issuer-processing}
 
