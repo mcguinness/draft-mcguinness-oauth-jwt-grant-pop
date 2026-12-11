@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        10 December 2026
-Expires: 13 June 2027
+Intended status: Standards Track                        11 December 2026
+Expires: 14 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -59,7 +59,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 13 June 2027.
+   This Internet-Draft will expire on 14 June 2027.
 
 Copyright Notice
 
@@ -644,7 +644,7 @@ Table of Contents
 
    *  invalid_request, if the request contains neither a DPoP proof nor
       a TLS client certificate, x5t#S256 is a permitted confirmation
-      method and jkt is not, and the issuing authorization server would
+      method but jkt is not, and the issuing authorization server would
       bind the grant to the client's TLS client certificate if the
       request had one (Section 3.2.3); or
 
@@ -1305,17 +1305,17 @@ Table of Contents
    checking audience support, even with incomplete or stale information
    (Section 3.2.5).  When binding is optional, choosing to bind makes a
    stolen grant no easier to redeem and protects it wherever the binding
-   is verified.  A server can reject a bound grant it would accept
-   unbound, for example if it does not support the grant's confirmation
-   method.  Servers that ignore the binding still receive the
-   confirmation member (Section 10).
+   is verified.  A resource authorization server can reject a bound
+   grant it would accept unbound, for example if it does not support the
+   grant's confirmation method.  Servers that ignore the binding still
+   receive the confirmation member (Section 10).
 
 9.1.1.  Checking Audience Support
 
    When enforcement is required, the profile, configuration, or the
    issuing authorization server's policy establishes that every audience
-   verifies the binding (Section 8).  A client that needs this assurance
-   obtains evidence for each audience from validated metadata
+   verifies the binding (item 3 of Section 8).  A client that needs this
+   assurance obtains evidence for each audience from validated metadata
    (Section 7.1), configuration, or the profile, and relies on
    configuration or the profile for the audience of a grant whose aud
    claim it cannot read.
@@ -1422,7 +1422,7 @@ Table of Contents
       the attacker, except a grant presented to a resource authorization
       server that does not verify the binding (Section 9.1).
 
-   *  An unbound token or grant, or one bound to a TLS client
+   *  An unbound token or grant, or one bound only to a TLS client
       certificate that the attacker presents, is usable.
 
    *  A refresh token that is not bound (Section 5.4) is also usable,
@@ -1523,9 +1523,10 @@ Table of Contents
    that token's key (Section 3.1).
 
    The cnf response parameter discloses the binding only to the
-   requesting client, which already holds the key or certificate.  A
-   thumbprint member discloses less than a jwk member and suffices for
-   the client's check, which is why Section 4 recommends it.
+   requesting client.  For a key-bound authorization grant, that client
+   already holds the key or certificate (Section 3.2.5).  A thumbprint
+   member discloses less than a jwk member and suffices for the client's
+   check, which is why Section 4 recommends it.
 
 11.  IANA Considerations
 
@@ -1767,15 +1768,29 @@ Appendix A.  Open Issues
        https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
        pop/issues/31
 
-   6.  Refresh tokens for confidential clients.  Should a resource
+   6.  Binding of tokens issued at redemption.  Should this
+       specification require a resource authorization server to bind the
+       access token that it issues for a key-bound authorization grant,
+       which Section 5.3 only recommends?  Which deployments need a
+       bearer access token for such a grant?  Should the resource
        authorization server, departing from Section 5 of [RFC9449], bind
        to a key or certificate a refresh token that it issues to a
-       confidential client for a key-bound authorization grant, given
-       the replay risk in Section 9.4?  If so, should a client that
-       authenticates using mutual TLS and that the grant identifies be
-       an exception?  Should Table 2 also limit tokens issued at a later
-       refresh? https://github.com/mcguinness/draft-mcguinness-oauth-
-       jwt-grant-pop/issues/48
+       confidential client for such a grant, given the replay risk in
+       Section 9.4?  If so, should a client that authenticates using
+       mutual TLS and that the grant identifies be an exception?  Should
+       Table 2 also limit tokens issued at a later refresh?
+       https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
+       pop/issues/48
+
+   7.  Exchange by an intended audience.  Should a requesting client
+       that authenticates and is an intended audience of a bound
+       subject_token or actor_token issued to another client be exempt
+       by default from proving possession of the token's key or
+       certificate (Section 3.2.1)?  Should the exemption instead apply
+       only where a profile permits it, given that several resource
+       servers can share an audience value (Section 9.7)?
+       https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
+       pop/issues/69
 
 Acknowledgments
 
