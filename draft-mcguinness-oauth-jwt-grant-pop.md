@@ -153,9 +153,9 @@ The following example identifies the certificate in a certificate-bound grant.
 ~~~
 {: #cert-example title="Confirmation Claim of a Certificate-Bound Authorization Grant"}
 
-# Redeeming a Key-Bound Authorization Grant {#redemption}
+# Authorization Grant Redemption {#redemption}
 
-## Token Request {#token-request}
+## Access Token Request {#token-request}
 
 The client sends the JWT authorization grant in the `assertion` parameter of the token request. It uses a grant type that the resource authorization server supports and that the grant profile and applicable client registration permit.
 
@@ -180,7 +180,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
 ~~~
 {: #ex-redeem title="Access Token Request with a DPoP-Bound Authorization Grant"}
 
-## Resource Authorization Server Processing {#processing}
+## Authorization Grant Processing {#processing}
 
 The resource authorization server MUST perform the following checks before issuing tokens, regardless of the issuance interface or grant type, including `jwt-bearer`. Token endpoint error responses follow {{Section 5.2 of RFC6749}}.
 
@@ -194,7 +194,7 @@ For a certificate-bound grant, reject a missing or mismatched certificate with `
 
 The server MUST NOT consume or otherwise invalidate a grant solely because it rejects the request. After a nonce challenge, the client can retry with the same single-use grant and a fresh proof containing the nonce ({{single-use}}).
 
-## Binding Tokens Issued at Redemption {#token-response}
+## Access Token Response {#token-response}
 
 When redeeming a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. If it binds an access token or refresh token to a key or certificate in the redemption response, it MUST use the same DPoP key or the same certificate as the grant. A TLS certificate used for client authentication during redemption of a DPoP-bound grant does not change this rule.
 
@@ -204,7 +204,7 @@ For a DPoP-bound access token, the server returns `token_type=DPoP` ({{Section 5
 
 The same-key or same-certificate requirement applies only to tokens issued in the redemption response. Subsequent refresh operations follow the applicable OAuth specifications.
 
-### Refresh Tokens at Issuance and Redemption {#refresh-tokens}
+### Refresh Token Binding {#refresh-tokens}
 
 A Token Exchange response can include a refresh token alongside the JWT grant ({{Section 2.2.1 of RFC8693}}). A redemption response can likewise include a refresh token alongside the access token. At either endpoint, determine the refresh token's protection from the client and the proof presented in that request. For this purpose, a client that makes the request without client authentication is treated as a public client.
 
@@ -213,7 +213,7 @@ A Token Exchange response can include a refresh token alongside the JWT grant ({
 * A public client's refresh token that is not sender-constrained requires rotation under {{Section 4.14.2 of RFC9700}}. Rotation is not an alternative for a public client that presents a valid DPoP proof to a server supporting DPoP.
 * For an authenticated confidential client, {{Section 5 of RFC9449}} relies on the refresh token's binding to the client and client authentication at refresh. Such a refresh token can still be used with replayable client credentials ({{proof-replay}}).
 
-# Issuing a Key-Bound Authorization Grant {#issuance}
+# Authorization Grant Issuance {#issuance}
 
 ## Token Exchange Request {#te-request}
 
@@ -240,11 +240,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 For certificate binding, the client presents the certificate it will use at redemption, using the issuer's mutual-TLS token endpoint alias when published ({{Section 5 of RFC8705}}). The grant profile or issuer configuration must enable certificate binding for the grant. A certificate used for client authentication alone does not request binding. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) concerns access tokens and does not by itself request grant binding. This specification defines no additional request parameter or client metadata.
 
-## Issuing Authorization Server Processing {#issuer-processing}
+## Token Exchange Request Processing {#issuer-processing}
 
 If the issuer rejects the exchange at any stage, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token.
 
-### Validating the Exchange and Its Inputs {#validate-inputs}
+### Input Token Validation {#validate-inputs}
 
 The issuing authorization server MUST validate the exchange under {{RFC8693}}, including the subject token and any actor token. It MUST NOT disregard a sender constraint on either token, whether the constraint comes from the token, token validation, or server records.
 
@@ -254,7 +254,7 @@ The issuer MUST verify that the request satisfies the applicable rules. If the r
 
 Neither a request for a particular grant binding nor the requesting client's presence in an input token's audience is sufficient by itself to satisfy that token's sender constraint.
 
-### Validating the Proof and Selecting the Grant Binding {#select-binding}
+### Proof Validation and Grant Binding Selection {#select-binding}
 
 The issuer determines the permitted and required bindings from the grant profile, its capabilities, and policy. An issuer that does not support DPoP MUST reject a request carrying a DPoP header with `invalid_request`.
 
@@ -265,7 +265,7 @@ For an otherwise acceptable exchange, the issuer MUST select the grant binding a
 1. With a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant. If DPoP binding is not permitted, select no binding. The issuer MUST NOT select a certificate when a DPoP header is present.
 2. Without a DPoP header, select the presented TLS client certificate if certificate binding is enabled for the grant and the client proved possession in the handshake. Otherwise, select no binding.
 
-### Applying the Selection {#apply-binding}
+### Grant Issuance and Error Responses {#apply-binding}
 
 If the selection does not satisfy a required binding, the issuer MUST reject the exchange. In that case, return the first applicable error.
 
@@ -313,7 +313,7 @@ Before using the grant, the client MUST perform the following checks and discard
 
 The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. The parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
 
-## Other Issuance Interfaces {#other-issuance}
+## Other Issuance Mechanisms {#other-issuance}
 
 To issue a key-bound grant through Token Exchange, the issuer must establish possession in that exchange request ({{issuer-processing}}).
 
