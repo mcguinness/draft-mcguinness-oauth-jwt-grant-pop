@@ -125,24 +125,29 @@ Table of Contents
    [RFC7800] specifies how a token endpoint verifies possession of such
    a key for a JWT authorization grant.
 
-   This specification defines how to bind such a grant and how to verify
-   the binding.  A grant issuer binds a grant to a DPoP key or a mutual-
-   TLS client certificate by including a cnf claim (Section 2).  The
-   resource authorization server verifies the binding when the client
-   redeems the grant (Section 3).  If it binds an access token or
-   refresh token to a key or certificate in the redemption response, it
-   uses the grant's key or certificate (Section 3.3).  This
-   specification also profiles OAuth 2.0 Token Exchange [RFC8693] for
-   obtaining key-bound grants (Section 4) and defines metadata for
-   advertising the confirmation methods a server enforces (Section 5).
+   JWT authorization grant profiles can differ in how grants are issued,
+   which claims they require, and how clients authenticate.  This
+   specification defines common rules that profiles can use to identify
+   a key or certificate and verify possession of the corresponding
+   private key at redemption.
+
+   A grant issuer binds a grant to a DPoP key or a mutual-TLS client
+   certificate by including a cnf claim (Section 2).  The resource
+   authorization server verifies the binding at redemption regardless of
+   how the client obtained the grant (Section 3).  If the resource
+   authorization server binds an access token or refresh token to a key
+   or certificate in the redemption response, it uses the grant's key or
+   certificate (Section 3.3).  This specification also profiles OAuth
+   2.0 Token Exchange [RFC8693] for obtaining key-bound grants
+   (Section 4) and defines metadata for advertising the confirmation
+   methods a server enforces (Section 5).
 
    The client can obtain a grant in one trust domain and redeem it in
    another, as in [ID-JAG] and [ID-CHAINING], or obtain it from a
-   workload identity provider, as in [WAG].  The resource authorization
-   server verifies the binding however the client obtained the grant.  A
-   grant profile can use the grant format (Section 2) and the redemption
-   requirements (Section 3) without Token Exchange.  Section 4.4 covers
-   other issuance mechanisms.
+   workload identity provider, as in [WAG].  A grant profile can use the
+   grant format (Section 2) and the redemption requirements (Section 3)
+   without Token Exchange.  Section 4.4 covers other issuance
+   mechanisms.
 
    In the following example, the client uses Token Exchange to obtain a
    grant bound to its DPoP key K.
@@ -298,7 +303,9 @@ Table of Contents
    urn:ietf:params:oauth:grant-type:jwt-pop (jwt-pop).  It uses the
    request parameters and processing of urn:ietf:params:oauth:grant-
    type:jwt-bearer (jwt-bearer, Section 2.1 of [RFC7523]) and requires a
-   key-bound JWT authorization grant.
+   key-bound JWT authorization grant.  By selecting jwt-pop, the client
+   can require the server to reject an unbound grant even when the
+   server accepts unbound grants under jwt-bearer.
 
    For a DPoP-bound grant, the client MUST include a DPoP proof in the
    DPoP HTTP header field, signed with the key identified by the grant.
@@ -458,9 +465,9 @@ Table of Contents
    key it will use at redemption.  Both authorization servers need to
    accept the signing algorithm.
 
-   In Figure 5, the requested token type identifies the JWT format.  The
-   exchange context tells the issuer that the client is requesting an
-   authorization grant.
+   The requested token type in Figure 5 identifies the JWT format.  In
+   this example, the client and issuer have agreed that a JWT requested
+   for the audience https://as.example/ is an authorization grant.
 
    POST /token HTTP/1.1
    Host: issuer.example
@@ -485,6 +492,18 @@ Table of Contents
    metadata parameter (Section 3.4 of [RFC8705]) concerns access tokens
    and does not by itself request grant binding.  This specification
    defines no additional request parameter or client metadata.
+
+   A DPoP proof affects grant binding selection even when the client
+   sends it to satisfy an input token constraint or a client
+   registration requirement (Section 4.2.2).  A client required to send
+   such a proof cannot obtain a certificate-bound grant through this
+   procedure.
+
+   If binding is optional and DPoP binding is prohibited for the grant,
+   a successful exchange returns an unbound grant even when the client
+   presents a valid DPoP proof.  A client that requires binding discards
+   the grant, but the exchange might already have consumed a single-use
+   input (Section 4.2.3, Section 4.3).
 
 4.2.  Token Exchange Request Processing
 
@@ -691,8 +710,12 @@ Table of Contents
                                  Grant Type
 
    Clients and grant issuers can use metadata validated under Section 3
-   of [RFC8414] as evidence for the listed methods.  An absent parameter
-   supplies no such evidence.  Support for DPoP signing algorithms,
+   of [RFC8414] as evidence that the server enforces the listed methods.
+   Advertising a method does not imply that the server accepts it for
+   every grant profile, grant type, or client.
+
+   An absent jwt_grant_cnf_methods_supported parameter supplies no
+   evidence of enforcement.  Support for DPoP signing algorithms,
    certificate-bound access tokens, or mutual-TLS client authentication
    alone does not indicate that the server enforces grant bindings.
 
@@ -764,13 +787,12 @@ Table of Contents
    the presenter a credential bound to a certificate it controls.  This
    is why Section 4.2 and Section 3.3 exclude that substitution.
 
-   An authorization server accepting a DPoP proof SHOULD reject a proof
-   whose jti it has already accepted at that endpoint within the proof
-   acceptance window if it issues an unbound grant, an unbound access
-   token, or a refresh token without a key or certificate binding
-   (Section 11.1 of [RFC9449]).  Short proof lifetimes and server-
-   provided nonces limit exposure.  A reusable nonce alone does not
-   detect proof reuse.
+   If an authorization server issues an unbound grant, an unbound access
+   token, or a refresh token without a key or certificate binding, it
+   SHOULD reject a DPoP proof whose jti it has already accepted at that
+   endpoint within the proof acceptance window (Section 11.1 of
+   [RFC9449]).  Short proof lifetimes and server-provided nonces limit
+   exposure.  A reusable nonce alone does not detect proof reuse.
 
 6.4.  Exhaustion of Single-Use Grants
 
@@ -1019,10 +1041,12 @@ Appendix A.  Open Issues
        pop/issues/28)
 
    3.  Requesting and requiring binding.  Should a binding request
-       require the issuer to bind the grant or reject the request?  Is
-       additional request signaling or recipient enforcement discovery
-       needed?  Issue #29 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-jwt-grant-pop/issues/29)
+       require the issuer to bind the grant or reject the request?
+       Should a client be able to request a grant binding independently
+       of the proof required for an input token?  Is additional request
+       signaling or recipient enforcement discovery needed?  Issue #29
+       (https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
+       pop/issues/29)
 
    4.  Confirmation methods.  Should a particular confirmation method be
        mandatory to implement?  Are there interoperability requirements
