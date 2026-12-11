@@ -109,7 +109,7 @@ Key substitution, changes of confirmation method, workload key provisioning and 
 
 # Key-Bound JWT Authorization Grants {#format}
 
-An issuing authorization server binds a JWT authorization grant by including a `cnf` claim ({{Section 3.1 of RFC7800}}). An absent claim indicates an unbound grant. A present claim MUST be a JSON object containing exactly one member, either `jkt` or `x5t#S256`, with the thumbprint value defined below. A recipient compares thumbprints as exact strings.
+An issuing authorization server binds a JWT authorization grant by including a `cnf` claim ({{Section 3.1 of RFC7800}}). An absent claim indicates an unbound grant. A present claim MUST be a JSON object containing exactly one member, either `jkt` or `x5t#S256`, with the thumbprint value defined below. A recipient MUST compare thumbprints as exact strings.
 
 An implementation MUST support at least one of these two confirmation methods in each authorization server role it implements. A client and both authorization servers need a common method for successful issuance and redemption.
 
@@ -180,9 +180,9 @@ The resource authorization server MUST perform the following checks before issui
 
 A server supporting DPoP MUST validate a presented proof under {{Sections 4.3 and 5 of RFC9449}}, including for an unbound grant. Return `invalid_dpop_proof` for an invalid proof, or `use_dpop_nonce` with a DPoP-Nonce header when a nonce challenge is required ({{Section 8 of RFC9449}}). For a DPoP-bound grant, reject a missing proof or a valid proof whose key does not match `jkt` with `invalid_grant`.
 
-For a certificate-bound grant, reject a missing or mismatched certificate with `invalid_grant`. The binding check alone does not require trusting the certificate's issuer ({{Section 4 of RFC8705}}). A server supporting DPoP MUST reject a request combining a certificate-bound grant with a DPoP header. With a matching certificate and valid proof, return `invalid_request`. Consequently, a client required to send DPoP on every token request cannot redeem a certificate-bound grant at that server ({{Section 5.2 of RFC9449}}).
+For a certificate-bound grant, reject a missing or mismatched certificate with `invalid_grant`. Checking the certificate binding does not require authenticating the client with that certificate or trusting the certificate's issuer ({{Section 4 of RFC8705}}). A server supporting DPoP MUST reject a request combining a certificate-bound grant with a DPoP header. With a matching certificate and valid proof, return `invalid_request`. Consequently, a client required to send DPoP on every token request cannot redeem a certificate-bound grant at that server ({{Section 5.2 of RFC9449}}).
 
-The server MUST NOT consume a grant on rejection. After a nonce challenge, the client can retry with the same single-use grant and a fresh proof containing the nonce ({{single-use}}).
+The server MUST NOT consume or otherwise invalidate a grant solely because it rejects the request. After a nonce challenge, the client can retry with the same single-use grant and a fresh proof containing the nonce ({{single-use}}).
 
 ## Issued Token Binding {#token-response}
 
@@ -223,7 +223,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 {: #ex-binding-request title="Token Exchange Request with a DPoP Proof"}
 
-For certificate binding, the client presents the certificate it will use at redemption, using the issuer's mutual-TLS token endpoint alias when published ({{Section 5 of RFC8705}}). The grant profile or issuer configuration must enable certificate binding for the grant. A certificate used for client authentication alone does not request binding. This specification defines no additional request parameter or client metadata.
+For certificate binding, the client presents the certificate it will use at redemption, using the issuer's mutual-TLS token endpoint alias when published ({{Section 5 of RFC8705}}). The grant profile or issuer configuration must enable certificate binding for the grant. A certificate used for client authentication alone does not request binding. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) concerns access tokens and does not by itself request grant binding. This specification defines no additional request parameter or client metadata.
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
@@ -268,13 +268,15 @@ Before using the grant, the client MUST perform the following checks and discard
 
 * Verify that `issued_token_type` identifies a representation expected for the grant under the profile or exchange context, and that `token_type` is `N_A`, compared case-insensitively ({{Section 2.2.1 of RFC8693}}).
 * Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is the proof key. Otherwise, a certificate binding is expected only when the grant profile or the client's own configuration enables certificate binding and the client presented that certificate.
-* If the client inspects the grant, check that the claim and parameter agree in presence and that any claim has the required form and the same member name and thumbprint as the parameter.
+* If the client processes the grant as a JWT, check that the claim and parameter agree in presence and that any claim has the required form and the same member name and thumbprint as the parameter.
 
 The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. The parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
 
 ## Other Issuance Interfaces {#other-issuance}
 
-Other specifications can define mechanisms for issuing key-bound JWT authorization grants. Such mechanisms MUST establish possession of the private key associated with the grant's confirmation claim. They can define when previously established possession suffices. Only the Token Exchange procedure in {{issuer-processing}} requires proof in each issuance request. The redemption requirements in {{redemption}} apply however the grant was issued.
+Other specifications can define mechanisms for issuing key-bound JWT authorization grants. Such mechanisms MUST establish possession of the private key associated with the grant's confirmation claim. They can define when previously established possession suffices. Only the Token Exchange procedure in {{issuer-processing}} requires proof in each issuance request.
+
+The client needs to know which key or certificate to use at redemption. It can learn this through the issuance interface or prior provisioning, for example. The redemption requirements in {{redemption}} apply however the grant was issued.
 
 # Authorization Server Metadata {#as-metadata}
 
@@ -386,7 +388,7 @@ Issues #27, #29, #30, and #48 concern core protocol decisions. Issues #28, #31, 
 2. Alignment with other specifications. What additional requirements are needed to integrate this specification with {{ID-JAG}}, {{ID-CHAINING}}, and {{WAG}}? [Issue #28](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
 3. Requesting and requiring binding. Should a binding request require the issuer to bind the grant or reject the request? Is additional request signaling or recipient enforcement discovery needed? [Issue #29](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Confirmation methods. Should a particular confirmation method be mandatory to implement? Are there interoperability requirements for additional confirmation methods or representations? [Issue #30](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
-5. Key holder and client identity. Should the base specification define relationships between the confirmation key and the client, subject, or actor, or leave these relationships to grant profiles? [Issue #31](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
+5. Key holder and client identity. Should the base specification define relationships between the confirmation key and the client, subject, or actor, or leave these relationships to grant profiles? Under what conditions, if any, can proof of possession take the place of client authentication? [Issue #31](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
 6. Binding of issued tokens. Should sender constraint of access tokens be mandatory? Should transitions between keys or confirmation methods be permitted? Are additional refresh token binding requirements needed at issuance or redemption? [Issue #48](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48)
 7. Sender-constrained Token Exchange inputs. Should authorization and proof-of-possession requirements for sender-constrained inputs be defined here or in a separate specification? When may an intended recipient exchange a token without holding its confirmation key? [Issue #69](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/69)
 8. Establishing possession at issuance. Under what conditions may an issuer rely on previously established key possession rather than proof in the issuance request? [Issue #71](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/71)
