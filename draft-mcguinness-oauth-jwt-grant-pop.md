@@ -235,9 +235,9 @@ For an otherwise acceptable exchange, the issuer MUST select the grant binding a
 
 1. If the request carries a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant; if DPoP binding is not permitted, select no binding. The server MUST NOT select a certificate when a DPoP header is present.
 2. In the absence of a DPoP header, select the presented TLS client certificate if certificate binding is enabled for this grant and the client proved possession in the handshake. Otherwise select no binding.
-3. Issue a grant only if the selection satisfies the applicable binding requirements. If binding is optional, selection of no binding permits issuance of an unbound grant under {{RFC8693}}.
+3. If binding is optional, selection of no binding permits issuance of an unbound grant under {{RFC8693}}.
 
-If the selected outcome cannot satisfy a required binding, the server MUST reject the exchange. For a request without a DPoP header, return `invalid_dpop_proof` if a DPoP proof would satisfy the requirement, or `invalid_request` if only a missing certificate would satisfy it. Otherwise return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
+If the selection does not satisfy a required binding, the server MUST reject the exchange. For a request without a DPoP header, return `invalid_dpop_proof` if a DPoP proof would satisfy the requirement, or `invalid_request` if only a missing certificate would satisfy it. Otherwise return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
 
 The issuer MUST NOT bind the grant to a key or certificate whose possession was not established in this request. On rejection, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards an unbound grant. When the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
 
