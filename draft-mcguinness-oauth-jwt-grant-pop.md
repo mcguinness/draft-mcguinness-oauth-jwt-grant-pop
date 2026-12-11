@@ -242,7 +242,7 @@ The issuing authorization server MUST validate the exchange under {{RFC8693}}, i
 
 For each sender-constrained input, the issuer MUST identify the independently defined authorization and proof-of-possession rules that apply to that input. Another specification or the grant profile can define these rules. If no rules apply, the issuer MUST reject the exchange with `invalid_request`.
 
-The issuer MUST verify that the request satisfies the applicable rules. If it does not, the issuer MUST reject the exchange with the error specified by those rules or their proof mechanism, such as `use_dpop_nonce` ({{Section 8 of RFC9449}}). If neither specifies an error, return `invalid_request`.
+The issuer MUST verify that the request satisfies the applicable rules. If the request does not satisfy them, the issuer MUST reject the exchange with the error specified by those rules or their proof mechanism, such as `use_dpop_nonce` ({{Section 8 of RFC9449}}). If neither specifies an error, return `invalid_request`.
 
 Neither a request for a particular grant binding nor the requesting client's presence in an input token's audience is sufficient by itself to satisfy that token's sender constraint.
 
