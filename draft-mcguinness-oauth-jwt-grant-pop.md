@@ -153,7 +153,7 @@ The following example identifies the certificate in a certificate-bound grant.
 
 ## Token Request {#token-request}
 
-The client uses a grant type the resource authorization server supports and the grant profile and applicable client registration permit. The grant type `urn:ietf:params:oauth:grant-type:jwt-pop` (`jwt-pop`) uses the request parameters and processing of `urn:ietf:params:oauth:grant-type:jwt-bearer` (`jwt-bearer`, {{Section 2.1 of RFC7523}}) and requires a key-bound JWT authorization grant.
+The client uses a grant type that the resource authorization server supports and that the grant profile and applicable client registration permit. This specification defines the grant type `urn:ietf:params:oauth:grant-type:jwt-pop` (`jwt-pop`), which uses the request parameters and processing of `urn:ietf:params:oauth:grant-type:jwt-bearer` (`jwt-bearer`, {{Section 2.1 of RFC7523}}) and requires a key-bound JWT authorization grant.
 
 For a DPoP-bound grant, the client MUST include a DPoP proof in the DPoP HTTP header field, signed with the key identified by the grant. For a certificate-bound grant, the client MUST present the identified certificate over mutual TLS, using the mutual-TLS token endpoint alias when the server publishes one ({{Section 5 of RFC8705}}). The client MUST omit the DPoP header when redeeming a certificate-bound grant.
 
