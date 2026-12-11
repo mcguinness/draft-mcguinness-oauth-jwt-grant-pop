@@ -150,25 +150,27 @@ Table of Contents
    resource authorization server checks the proof against the signed
    grant.
 
-   This specification replaces [JWT-DPOP-GRANT] and [TE-CNF].  Its jwt-
-   pop grant type (Section 3.1) takes the place of the jwt-dpop grant
-   type of [JWT-DPOP-GRANT] and supports both DPoP and mutual TLS; this
-   specification does not define jwt-dpop.  Section 4.3 incorporates the
-   Token Exchange use of the cnf response parameter from [TE-CNF] for
-   JWT authorization grants.  A grant profile can require binding,
-   restrict the confirmation methods, require sender-constrained access
-   tokens, or specify additional grant validation and client
-   authentication requirements.  The profile can also define the
+   This specification replaces [JWT-DPOP-GRANT].  Its jwt-pop grant type
+   (Section 3.1) takes the place of the jwt-dpop grant type of
+   [JWT-DPOP-GRANT] and supports both DPoP and mutual TLS; this
+   specification does not define jwt-dpop.  For JWT authorization
+   grants, Section 4.3 takes the place of [TE-CNF].  A grant profile is
+   a specification or deployment agreement, such as [ID-JAG] or [WAG],
+   that defines a kind of JWT authorization grant.  A grant profile can
+   require binding, restrict the confirmation methods, require sender-
+   constrained access tokens, or specify additional grant validation and
+   client authentication requirements.  The profile can also define the
    relationship of the key holder to a client, subject, actor, or
    workload.
 
-   Processing of sender-constrained Token Exchange inputs beyond the
-   proof of possession in Section 4.2, key substitution, and
-   confirmation method transitions are outside the scope of this
-   specification.  Client identification and authentication use existing
-   mechanisms.  Refresh token lifecycles after redemption, workload key
-   provisioning and attestation, and extensions to the set of
-   confirmation methods are also outside its scope.
+   Key substitution, confirmation method transitions, and the
+   authorization and proof-of-possession rules for sender-constrained
+   Token Exchange inputs are outside the scope of this specification
+   (Section 4.2).  Client identification and authentication use existing
+   mechanisms.  Refresh token lifecycles, other than the binding of
+   tokens issued at redemption (Section 3.3), workload key provisioning
+   and attestation, and extensions to the set of confirmation methods
+   are also outside its scope.
 
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
    "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
@@ -247,10 +249,11 @@ Table of Contents
    Section 2.1 of [RFC7523].  It selects a grant type that the resource
    authorization server supports and that the applicable grant profile
    and client registration permit.  This specification defines
-   urn:ietf:params:oauth:grant-type:jwt-pop (jwt-pop).  It uses the
-   request parameters and processing of urn:ietf:params:oauth:grant-
-   type:jwt-bearer (jwt-bearer) with the additional requirement that the
-   assertion be a key-bound JWT authorization grant.
+   urn:ietf:params:oauth:grant-type:jwt-pop (jwt-pop).  The jwt-pop
+   grant type uses the request parameters and processing of
+   urn:ietf:params:oauth:grant-type:jwt-bearer (jwt-bearer) with the
+   additional requirement that the assertion be a key-bound JWT
+   authorization grant.
 
    For a DPoP-bound grant, the client MUST include a DPoP proof in the
    DPoP HTTP header field, signed with the key identified by the grant.
@@ -283,11 +286,7 @@ Table of Contents
    grant outside Token Exchange are subject to the same checks.  A
    server supporting DPoP also applies Section 5 of [RFC9449] to a
    presented proof, including when the grant is unbound.  Token endpoint
-   error responses use Section 5.2 of [RFC6749].  When several checks
-   fail, the server MUST return the first applicable error in this
-   order: invalid_client for failed client authentication,
-   unauthorized_client, invalid_dpop_proof or use_dpop_nonce,
-   invalid_grant, and invalid_request.
+   error responses use Section 5.2 of [RFC6749].
 
    1.  Validate the grant under Section 3 of [RFC7523], as updated by
        Section 4 of [RFC10070], and the rules of the applicable grant
@@ -310,11 +309,11 @@ Table of Contents
    3.  If the claim is present, verify that it has the form in Section 2
        and that its sole member uses a method the server supports and
        permits for the grant.  Reject a non-object value, an empty
-       object, multiple members (including repeated names), an unknown
-       or disallowed member, or a malformed thumbprint with
-       invalid_grant.  This check applies even if binding is optional,
-       and it replaces the default of Section 3.1 of [RFC7800], under
-       which confirmation members that are not understood are ignored.
+       object, multiple members, an unknown or disallowed member, or a
+       malformed thumbprint with invalid_grant.  This check applies even
+       if binding is optional, and it replaces the default of
+       Section 3.1 of [RFC7800], under which confirmation members that
+       are not understood are ignored.
 
    4.  For a grant with a cnf claim, verify possession for its
        confirmation method as described below.
@@ -364,9 +363,9 @@ Table of Contents
    grant, use the same certificate.  A TLS certificate used for client
    authentication during redemption of a DPoP-bound grant does not
    change this rule.  If the grant profile, the client's registration,
-   or server policy requires a sender-constrained token that the server
-   cannot bind in this way, the server MUST reject the request with
-   invalid_grant.
+   or server policy requires a binding of the issued tokens that the
+   server cannot apply in this way, the server MUST reject the request
+   with invalid_grant.
 
    For a DPoP-bound access token the server returns token_type=DPoP
    (Section 5 of [RFC9449]).  Certificate-bound access tokens follow
@@ -379,14 +378,14 @@ Table of Contents
    For refresh tokens, the requirements depend on whether the client
    authenticates.
 
-   *  For a public client, including a client redeeming without
-      authentication, Section 5 of [RFC9449] requires a refresh token
-      issued in response to a DPoP proof to be bound to its key, even if
-      the access token is unbound.  For a certificate-bound grant,
-      Section 4 of [RFC8705] recommends binding a public client's
-      refresh token to its certificate.  A public client's refresh token
-      that is not sender-constrained requires rotation under
-      Section 4.14.2 of [RFC9700].
+   *  This specification treats a client that redeems without client
+      authentication as a public client.  For a public client, Section 5
+      of [RFC9449] requires a refresh token issued in response to a DPoP
+      proof to be bound to its key, even if the access token is unbound.
+      For a certificate-bound grant, Section 4 of [RFC8705] recommends
+      binding a public client's refresh token to its certificate.  A
+      public client's refresh token that is not sender-constrained
+      requires rotation under Section 4.14.2 of [RFC9700].
 
    *  For a confidential client that authenticates, Section 5 of
       [RFC9449] relies on binding the refresh token to the client and
@@ -446,16 +445,14 @@ Table of Contents
    The issuing authorization server MUST validate the exchange under
    [RFC8693], including the subject token and any actor token.  It MUST
    NOT disregard an input token's sender constraint, whether conveyed in
-   the token or obtained through token validation or server records.  To
-   accept a sender-constrained input, the server MUST verify that the
-   request proves possession of each key or certificate to which the
-   input is bound: a DPoP key by a valid DPoP proof whose public key
-   matches it as in Section 2.1, and a certificate by a matching client
-   certificate on the mutual-TLS connection as in Section 2.2.  If the
-   request does not, the server MUST reject the exchange with
-   invalid_request, unless another specification or the grant profile
-   defines how such an exchange is authorized and possession is
-   established.  A request for a particular output binding, or the
+   the token or obtained through token validation or server records.
+   For each sender-constrained input, the server MUST identify
+   independently defined authorization and proof-of-possession rules
+   that apply to that input, for example rules that another
+   specification or the grant profile defines, and MUST verify that the
+   request satisfies them.  If no such rules apply, or the request does
+   not satisfy them, the server MUST reject the exchange with
+   invalid_request.  A request for a particular output binding, or the
    requesting client's presence in an input token's audience, does not
    by itself satisfy an input constraint.
 
@@ -466,10 +463,9 @@ Table of Contents
    of [RFC9449], even when it will not issue a DPoP-bound grant.  It
    MUST reject an invalid proof with invalid_dpop_proof, or issue a
    use_dpop_nonce challenge with a DPoP-Nonce header when required by
-   Section 8 of [RFC9449].  When several checks fail, the server MUST
-   return the first applicable error in this order: invalid_client for
-   failed client authentication, unauthorized_client, invalid_dpop_proof
-   or use_dpop_nonce, invalid_request, and invalid_target.
+   Section 8 of [RFC9449].  An issuing authorization server that does
+   not support DPoP MUST reject, with invalid_request, an exchange that
+   carries a DPoP header.
 
    For an otherwise acceptable exchange, the server MUST apply the
    following rules to select the grant binding.
@@ -481,8 +477,8 @@ Table of Contents
    2.  If the request has a valid DPoP proof but DPoP binding is not
        permitted for this grant, issue an unbound grant if binding is
        optional.  If binding is required, reject the exchange with
-       invalid_target.  In neither case may the server select a TLS
-       certificate in place of the DPoP key.
+       invalid_target.  In neither case does the server bind the grant
+       to a TLS certificate.
 
    3.  If there is no DPoP proof and certificate binding is enabled for
        this grant, bind the grant to the certificate presented in the
@@ -550,14 +546,16 @@ Table of Contents
    profile or configuration.  The client MUST discard the grant if any
    of the following conditions applies.
 
+   *  The token_type value is not N_A, compared case-insensitively
+      (Section 2.2.1 of [RFC8693]).
+
    *  The response omits cnf and the client requires binding.
 
    *  The response includes cnf but the client expects no binding.
 
-   *  The response includes cnf and any check on a bound grant fails.
-      The token type MUST be N_A, the parameter MUST have the form in
-      Section 2, and its member name and thumbprint MUST match the
-      expected binding.
+   *  The response includes cnf, and the parameter does not have the
+      form in Section 2 or its member name and thumbprint do not match
+      the expected binding.
 
    *  The client can read the grant and the parameter and claim differ
       in presence, member name, or thumbprint, or the claim is
@@ -725,11 +723,11 @@ Table of Contents
    that meets the issuer's other requirements.  That party can request
    an output grant bound to its own key.  Binding the output is
    therefore no remedy for theft of an input.  For a sender-constrained
-   input, the issuing authorization server requires proof of possession
-   unless another specification or the grant profile defines how the
-   exchange is authorized (Section 4.2).  This applies also when a
-   resource server is authorized to receive an access token and
-   subsequently presents it for exchange.
+   input, the issuing authorization server needs applicable rules for
+   authorizing the exchange and enforcing the input constraint
+   (Section 4.2).  This applies also when a resource server is
+   authorized to receive an access token and subsequently presents it
+   for exchange.
 
 7.  Privacy Considerations
 
