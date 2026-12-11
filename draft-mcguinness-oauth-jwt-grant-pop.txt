@@ -585,10 +585,12 @@ Table of Contents
    A deployment that relies on sender constraint needs to establish that
    every authorized recipient enforces the grant's confirmation method.
    A grant with two audiences can still be redeemed without the key at
-   an audience that ignores the binding.  Validated metadata, trusted
-   configuration, or a profile requirement can establish enforcement.
-   For an encrypted grant, the client can rely on trusted information
-   about its audiences from the profile or configuration.
+   an audience that ignores the binding.  Omitting the binding because
+   one audience does not enforce it also removes the protection at
+   audiences that do.  Validated metadata, trusted configuration, or a
+   profile requirement can establish enforcement.  For an encrypted
+   grant, the client can rely on trusted information about its audiences
+   from the profile or configuration.
 
    The profile or deployment determines whether to narrow the audience
    and whether the issuer needs evidence of enforcement before issuing
@@ -913,9 +915,10 @@ Appendix A.  Open Issues
 
    7.  Sender-constrained Token Exchange inputs.  Should authorization
        and proof-of-possession requirements for sender-constrained
-       inputs be defined here or in a separate specification?  Issue #69
-       (https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
-       pop/issues/69)
+       inputs be defined here or in a separate specification?  When may
+       an intended recipient exchange a token without holding its
+       confirmation key?  Issue #69 (https://github.com/mcguinness/
+       draft-mcguinness-oauth-jwt-grant-pop/issues/69)
 
    8.  Establishing possession at issuance.  Under what conditions may
        an issuer rely on previously established key possession rather
