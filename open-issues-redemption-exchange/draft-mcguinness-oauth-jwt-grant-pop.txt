@@ -1768,17 +1768,17 @@ Appendix A.  Open Issues
        https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
        pop/issues/31
 
-   6.  Binding of tokens issued at redemption.  Should a resource
-       authorization server be required to bind the access token that it
-       issues for a key-bound authorization grant, which Section 5.3
-       only recommends, and which deployments need a bearer access token
-       in that case?  Should the resource authorization server,
-       departing from Section 5 of [RFC9449], bind to a key or
-       certificate a refresh token that it issues to a confidential
-       client for such a grant, given the replay risk in Section 9.4?
-       If so, should a client that authenticates using mutual TLS and
-       that the grant identifies be an exception?  Should Table 2 also
-       limit tokens issued at a later refresh?
+   6.  Binding of tokens issued at redemption.  Should this
+       specification require a resource authorization server to bind the
+       access token that it issues for a key-bound authorization grant,
+       which Section 5.3 only recommends?  Which deployments need a
+       bearer access token for such a grant?  Should the resource
+       authorization server, departing from Section 5 of [RFC9449], bind
+       to a key or certificate a refresh token that it issues to a
+       confidential client for such a grant, given the replay risk in
+       Section 9.4?  If so, should a client that authenticates using
+       mutual TLS and that the grant identifies be an exception?  Should
+       Table 2 also limit tokens issued at a later refresh?
        https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
        pop/issues/48
 
