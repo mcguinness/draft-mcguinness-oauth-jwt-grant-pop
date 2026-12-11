@@ -323,7 +323,7 @@ An issuer that supports DPoP MUST validate any DPoP proof it receives under {{Se
 
 For an otherwise acceptable exchange, the issuer MUST select the grant binding as follows.
 
-1. With a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant. Otherwise, select no binding. The issuer MUST NOT select a certificate when a DPoP header is present.
+1. With a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant. If DPoP binding is not permitted, select no binding. The issuer MUST NOT select a certificate when a DPoP header is present.
 2. Without a DPoP header, select the presented TLS client certificate if certificate binding is enabled for the grant and the client proved possession of the corresponding private key in the handshake. Otherwise, select no binding.
 
 ### Grant Issuance and Error Responses {#apply-binding}
