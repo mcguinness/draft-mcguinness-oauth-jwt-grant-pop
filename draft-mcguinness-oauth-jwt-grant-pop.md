@@ -73,11 +73,13 @@ It defines the `jwt-pop` grant type for requests that require a key-bound grant,
 
 # Introduction
 
-A party that obtains a bearer JWT authorization grant can redeem it at the token endpoint if it meets the authorization server's other requirements ({{Section 2.1 of RFC7523}}). Binding the grant to a key or certificate lets the server require evidence that the presenter holds the corresponding private key.
+The JWT authorization grant of {{Section 2.1 of RFC7523}} is a bearer credential. A party that obtains such a grant can redeem it at the token endpoint if the party meets the authorization server's other requirements. {{RFC7800}} defines the `cnf` claim for declaring a proof-of-possession key in a JWT, and DPoP {{RFC9449}} and mutual TLS {{RFC8705}} sender-constrain access tokens. Neither {{RFC7523}} nor {{RFC7800}} specifies how a token endpoint verifies possession of such a key for a JWT authorization grant.
+
+This specification defines how to bind such a grant and how to verify the binding. An issuing authorization server binds a grant to a DPoP key or a mutual-TLS client certificate by including a `cnf` claim ({{format}}). The resource authorization server verifies the binding when the client redeems the grant, and uses the grant's key or certificate for any tokens that it sender-constrains in the redemption response ({{redemption}}). This specification also profiles OAuth 2.0 Token Exchange {{RFC8693}} for obtaining key-bound grants ({{issuance}}) and defines metadata for advertising the confirmation methods a server enforces ({{as-metadata}}).
 
 The *issuing authorization server* (the *issuer*) identifies the key or certificate in the grant. The *resource authorization server* is the authorization server at which the client redeems the grant. It verifies the binding however the client obtained the grant. For example, in {{ID-JAG}} and {{ID-CHAINING}} the client obtains a grant in one trust domain and redeems it in another. In {{WAG}}, a workload identity provider can issue the grant directly.
 
-In the following example, the client uses OAuth 2.0 Token Exchange {{RFC8693}} to obtain a grant bound to its DPoP key K.
+In the following example, the client uses Token Exchange to obtain a grant bound to its DPoP key K.
 
 ~~~ ascii-art
 +--------+                                 +---------------+
