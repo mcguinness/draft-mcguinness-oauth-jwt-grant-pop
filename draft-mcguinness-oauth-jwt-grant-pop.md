@@ -242,7 +242,7 @@ The issuer MUST NOT bind a grant to a key or certificate whose possession was no
 
 ## Token Exchange Response {#cnf-param}
 
-This specification uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. For a bound grant the issuer MUST set `token_type` to `N_A` ({{Section 2.2.1 of RFC8693}}) and MUST include a `cnf` response parameter containing the same member name and thumbprint as the grant's `cnf` claim. For an unbound grant the issuer MUST omit the parameter. These requirements concern the issued grant alone, including when the same response carries a refresh token.
+This specification uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. The issuing authorization server MUST set `token_type` to `N_A` for a JWT authorization grant ({{Section 2.2.1 of RFC8693}}). For a bound grant, it MUST include a `cnf` response parameter containing the same member name and thumbprint as the grant's `cnf` claim; for an unbound grant, it MUST omit the parameter. These requirements concern the issued grant alone, including when the same response carries a refresh token.
 
 The response to {{ex-binding-request}} carries the grant in {{ex-grant}}. The client can read the thumbprint directly from the response.
 
