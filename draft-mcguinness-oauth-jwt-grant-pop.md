@@ -367,9 +367,9 @@ The following metadata excerpt shows how a resource authorization server adverti
 ~~~
 {: title="Authorization Server Metadata Excerpt with the jwt-pop Grant Type"}
 
-Clients and issuers can use metadata validated under {{Section 3 of RFC8414}} as evidence for the listed methods. An absent parameter supplies no such evidence. Support for DPoP signing algorithms, certificate-bound access tokens, or mutual-TLS client authentication alone does not indicate that the server enforces grant bindings.
+Clients and grant issuers can use metadata validated under {{Section 3 of RFC8414}} as evidence for the listed methods. An absent parameter supplies no such evidence. Support for DPoP signing algorithms, certificate-bound access tokens, or mutual-TLS client authentication alone does not indicate that the server enforces grant bindings.
 
-When an audience is a token endpoint URL, the client or issuer needs a trusted association between that URL and the resource authorization server's issuer identifier. A matching `token_endpoint` value in the metadata alone does not establish that association ({{Section 1 of RFC10070}}).
+When an audience is a token endpoint URL, the client or grant issuer needs a trusted association between that URL and the resource authorization server's issuer identifier. A matching `token_endpoint` value in the metadata alone does not establish that association ({{Section 1 of RFC10070}}).
 
 # Security Considerations {#security}
 
