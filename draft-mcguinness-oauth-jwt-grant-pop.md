@@ -424,7 +424,7 @@ Specification Document(s):
 
 # Open Issues {#open-issues}
 
-Feedback is especially welcome on the grant type, binding requests, mandatory confirmation methods, and binding of issued tokens.
+Feedback is especially welcome on the grant type, binding requests, mandatory confirmation methods, binding of issued tokens, and sender-constrained Token Exchange inputs.
 
 1. Grant type and capability signaling. Is a distinct grant type needed to require binding, or are existing JWT authorization grant processing, metadata, and profile requirements sufficient? [Issue #27](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
 2. Alignment with other specifications. What additional requirements are needed to integrate this specification with {{ID-JAG}}, {{ID-CHAINING}}, and {{WAG}}? [Issue #28](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
