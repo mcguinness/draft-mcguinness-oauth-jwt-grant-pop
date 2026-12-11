@@ -287,14 +287,21 @@ A resource authorization server can advertise which grant bindings it enforces i
 
 A resource authorization server supporting `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Client grant-type registration uses the existing `grant_types` metadata ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
-For example, a resource authorization server can advertise both methods.
+The following server advertises enforcement of both grant binding methods.
 
 ~~~ json
 {
-  "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"]
+  "issuer": "https://as.example/",
+  "token_endpoint": "https://as.example/token",
+  "grant_types_supported": [
+    "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "urn:ietf:params:oauth:grant-type:jwt-pop"
+  ],
+  "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"],
+  "dpop_signing_alg_values_supported": ["ES256"]
 }
 ~~~
-{: title="Grant Binding Methods in Authorization Server Metadata"}
+{: title="Authorization Server Metadata with the jwt-pop Grant Type"}
 
 Clients and issuers can use metadata validated under {{Section 3 of RFC8414}} as evidence for the listed methods. An absent parameter supplies no such evidence. Support for DPoP signing algorithms, certificate-bound access tokens, or mutual-TLS client authentication alone does not indicate that the server enforces grant bindings.
 
