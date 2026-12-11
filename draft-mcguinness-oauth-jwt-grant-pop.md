@@ -77,9 +77,7 @@ The JWT authorization grant of {{Section 2.1 of RFC7523}} is a bearer credential
 
 This specification defines how to bind such a grant and how to verify the binding. A grant issuer binds a grant to a DPoP key or a mutual-TLS client certificate by including a `cnf` claim ({{format}}). The resource authorization server verifies the binding when the client redeems the grant ({{redemption}}). If it binds an access token or refresh token to a key or certificate in the redemption response, it uses the grant's key or certificate ({{token-response}}). This specification also profiles OAuth 2.0 Token Exchange {{RFC8693}} for obtaining key-bound grants ({{issuance}}) and defines metadata for advertising the confirmation methods a server enforces ({{as-metadata}}).
 
-The client can obtain a grant in one trust domain and redeem it in another, as in {{ID-JAG}} and {{ID-CHAINING}}, or obtain it from a workload identity provider, as in {{WAG}}. The resource authorization server verifies the binding however the client obtained the grant.
-
-A grant profile can adopt the grant format ({{format}}) and redemption requirements ({{redemption}}) independently of the Token Exchange procedure. A profile that uses another issuance mechanism applies {{other-issuance}}.
+The client can obtain a grant in one trust domain and redeem it in another, as in {{ID-JAG}} and {{ID-CHAINING}}, or obtain it from a workload identity provider, as in {{WAG}}. The resource authorization server verifies the binding however the client obtained the grant. A grant profile can use the grant format ({{format}}) and the redemption requirements ({{redemption}}) without Token Exchange. {{other-issuance}} covers other issuance mechanisms.
 
 In the following example, the client uses Token Exchange to obtain a grant bound to its DPoP key K.
 
