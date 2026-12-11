@@ -202,7 +202,7 @@ The same-key or same-certificate requirement applies to tokens issued in the red
 
 ## Token Exchange Request {#te-request}
 
-This profile applies when the issuing authorization server issues a JWT authorization grant through Token Exchange. The server determines the intended use of the issued credential from the requested token type and the exchange context. A grant profile can define a specific `requested_token_type` for its grants ({{Section 2.1 of RFC8693}}).
+The Token Exchange rules in this specification apply when the issuing authorization server issues a JWT authorization grant through Token Exchange. The server determines the intended use of the issued credential from the requested token type and the exchange context. A grant profile can define a specific `requested_token_type` for its grants ({{Section 2.1 of RFC8693}}).
 
 To request a DPoP binding, the client includes a DPoP proof in the Token Exchange request, signed with the key it will use at redemption. Each proof identifies the HTTP method and target URI of the request carrying it. In {{ex-binding-request}} the proof is for the issuer's token endpoint. The proof in {{ex-redeem}} is for the resource authorization server's token endpoint. Both servers need to accept the chosen signing algorithm.
 
@@ -221,7 +221,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 {: #ex-binding-request title="Token Exchange Request with a DPoP Proof"}
 
-For certificate binding, the client uses mutual TLS and presents the certificate it will use at redemption. The grant profile or issuer configuration must enable grant binding to that certificate. Presenting a certificate for client authentication alone does not request grant binding. Likewise, the client metadata for certificate-bound access tokens in {{Section 3.4 of RFC8705}} concerns access tokens. This profile defines no additional per-request parameter or client metadata.
+For certificate binding, the client uses mutual TLS and presents the certificate it will use at redemption. The grant profile or issuer configuration must enable grant binding to that certificate. Presenting a certificate for client authentication alone does not request grant binding. Likewise, the client metadata for certificate-bound access tokens in {{Section 3.4 of RFC8705}} concerns access tokens. This specification defines no additional per-request parameter or client metadata.
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
@@ -240,7 +240,7 @@ The issuer MUST NOT bind a grant to a key or certificate whose possession was no
 
 ## Token Exchange Response {#cnf-param}
 
-This profile uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. For a bound grant the issuer MUST set `token_type` to `N_A` ({{Section 2.2.1 of RFC8693}}) and MUST include a `cnf` response parameter containing the same member name and thumbprint as the grant's `cnf` claim. For an unbound grant the issuer MUST omit the parameter. These requirements concern the issued grant alone, including when the same response carries a refresh token.
+This specification uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. For a bound grant the issuer MUST set `token_type` to `N_A` ({{Section 2.2.1 of RFC8693}}) and MUST include a `cnf` response parameter containing the same member name and thumbprint as the grant's `cnf` claim. For an unbound grant the issuer MUST omit the parameter. These requirements concern the issued grant alone, including when the same response carries a refresh token.
 
 The response to {{ex-binding-request}} carries the grant in {{ex-grant}}. The client can read the thumbprint directly from the response.
 
@@ -341,7 +341,7 @@ A stolen bearer subject or actor token can be exchanged by a party that meets th
 
 A confirmation thumbprint is a stable identifier. Resource authorization servers receiving grants for the same key or certificate can correlate the grants even if their subject identifiers differ. A client can limit correlation across recipients by using separate keys or certificates when the grant profile permits it. The privacy considerations in {{Section 8 of RFC8705}} also apply.
 
-The Token Exchange response exposes the thumbprint to the requesting client even when the grant is encrypted. It identifies a key or certificate that the client used in the exchange. The parameters in this profile carry only the thumbprint.
+The Token Exchange response exposes the thumbprint to the requesting client even when the grant is encrypted. It identifies a key or certificate that the client used in the exchange. In this specification, the `cnf` response parameter and claim carry only a thumbprint.
 
 # IANA Considerations {#iana}
 
