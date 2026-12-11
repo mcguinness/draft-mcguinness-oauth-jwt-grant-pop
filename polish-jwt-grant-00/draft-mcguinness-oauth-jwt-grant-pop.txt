@@ -398,9 +398,9 @@ Table of Contents
    a certificate-bound grant and a DPoP header.  If the certificate
    matches and the proof is valid, return invalid_request.
 
-   If the server requires a DPoP proof on every token request, the
-   client cannot redeem a certificate-bound grant at that server.  This
-   applies, for example, when the client is registered with
+   If the server requires a client to send a DPoP proof on every token
+   request, that client cannot redeem a certificate-bound grant at that
+   server.  This applies, for example, to a client registered with
    dpop_bound_access_tokens set to true (Section 5.2 of [RFC9449]).
 
    The server MUST NOT consume or otherwise invalidate a grant solely
@@ -412,8 +412,9 @@ Table of Contents
 
    When redeeming a key-bound grant, the resource authorization server
    SHOULD sender-constrain the access token.  If the server binds an
-   access token or refresh token to a key or certificate in that
-   response, it MUST use the same DPoP key or certificate as the grant.
+   access token or refresh token to a key or certificate in the
+   redemption response, it MUST use the same DPoP key or certificate as
+   the grant.
 
    For example, if the client redeems a DPoP-bound grant and
    authenticates with mutual TLS, the server still uses the DPoP key for
@@ -561,18 +562,18 @@ Table of Contents
    a DPoP header with invalid_request.
 
    An issuer that supports DPoP MUST validate any DPoP proof it receives
-   under Section 4.3 of [RFC9449], even if the grant cannot be DPoP-
-   bound.  It MUST return invalid_dpop_proof for an invalid proof or,
-   when a nonce challenge is required, use_dpop_nonce with a DPoP-Nonce
-   header (Section 8 of [RFC9449]).
+   under Section 4.3 of [RFC9449], even when DPoP binding is not
+   permitted for the grant.  It MUST return invalid_dpop_proof for an
+   invalid proof or, when a nonce challenge is required, use_dpop_nonce
+   with a DPoP-Nonce header (Section 8 of [RFC9449]).
 
    For an otherwise acceptable exchange, the issuer MUST select the
    grant binding as follows.
 
    1.  With a valid DPoP proof, select the proof's public key if DPoP
-       binding is permitted for the grant.  Otherwise, select no
-       binding.  The issuer MUST NOT select a certificate when a DPoP
-       header is present.
+       binding is permitted for the grant.  If DPoP binding is not
+       permitted, select no binding.  The issuer MUST NOT select a
+       certificate when a DPoP header is present.
 
    2.  Without a DPoP header, select the presented TLS client
        certificate if certificate binding is enabled for the grant and
@@ -726,7 +727,8 @@ Table of Contents
    A resource authorization server that supports jwt-pop SHOULD include
    the full grant type URI in grant_types_supported.  Clients register
    the grant type using the grant_types metadata parameter (Section 2 of
-   [RFC7591]).  There is no corresponding response_types value.
+   [RFC7591]).  The jwt-pop grant type has no corresponding
+   response_types value.
 
    The following example shows a server that advertises both
    confirmation methods.
