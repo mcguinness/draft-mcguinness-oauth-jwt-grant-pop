@@ -293,6 +293,9 @@ The following server advertises enforcement of both grant binding methods.
 {
   "issuer": "https://as.example/",
   "token_endpoint": "https://as.example/token",
+  "token_endpoint_auth_methods_supported": [
+    "client_secret_basic", "none"
+  ],
   "grant_types_supported": [
     "urn:ietf:params:oauth:grant-type:jwt-bearer",
     "urn:ietf:params:oauth:grant-type:jwt-pop"
