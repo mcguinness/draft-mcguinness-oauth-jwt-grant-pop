@@ -157,7 +157,7 @@ The client uses a grant type that the resource authorization server supports and
 
 For a DPoP-bound grant, the client MUST include a DPoP proof in the DPoP HTTP header field, signed with the key identified by the grant. For a certificate-bound grant, the client MUST present the identified certificate over mutual TLS, using the mutual-TLS token endpoint alias when the server publishes one ({{Section 5 of RFC8705}}). The client MUST omit the DPoP header when redeeming a certificate-bound grant.
 
-For example, the client redeems the grant in {{ex-grant}} at the resource authorization server. The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
+In {{ex-redeem}}, the client redeems the grant in {{ex-grant}} at the resource authorization server. The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
 
 ~~~ http-message
 POST /token HTTP/1.1
