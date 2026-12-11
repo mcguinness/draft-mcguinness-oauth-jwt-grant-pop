@@ -237,7 +237,7 @@ For a certificate-bound grant, return `invalid_grant` if the certificate is miss
 
 A server that supports DPoP MUST reject a request that includes both a certificate-bound grant and a DPoP header. If the certificate matches and the proof is valid, return `invalid_request`.
 
-If the server requires a DPoP proof on every token request, the client cannot redeem a certificate-bound grant at that server. This applies, for example, when the client is registered with `dpop_bound_access_tokens` set to `true` ({{Section 5.2 of RFC9449}}).
+If the server requires a client to send a DPoP proof on every token request, that client cannot redeem a certificate-bound grant at that server. This applies, for example, to a client registered with `dpop_bound_access_tokens` set to `true` ({{Section 5.2 of RFC9449}}).
 
 The server MUST NOT consume or otherwise invalidate a grant solely because it rejects the request. After a nonce challenge, the client can retry with the same single-use grant and a fresh proof containing the nonce ({{single-use}}).
 
