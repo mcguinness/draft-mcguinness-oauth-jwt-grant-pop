@@ -236,7 +236,7 @@ For certificate binding, the client presents the certificate it will use at rede
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
-### Validate the Exchange and Its Inputs {#validate-inputs}
+### Validating the Exchange and Its Inputs {#validate-inputs}
 
 The issuing authorization server MUST validate the exchange under {{RFC8693}}, including the subject token and any actor token. It MUST NOT disregard a sender constraint on either token, whether the constraint comes from the token, token validation, or server records.
 
@@ -246,7 +246,7 @@ The issuer MUST verify that the request satisfies the applicable rules. If the r
 
 Neither a request for a particular grant binding nor the requesting client's presence in an input token's audience is sufficient by itself to satisfy that token's sender constraint.
 
-### Validate the Proof and Select the Grant Binding {#select-binding}
+### Validating the Proof and Selecting the Grant Binding {#select-binding}
 
 The issuer determines the permitted and required bindings from the grant profile, its capabilities, and policy. An issuer that does not support DPoP MUST reject a request carrying a DPoP header with `invalid_request`.
 
@@ -257,7 +257,7 @@ For an otherwise acceptable exchange, the issuer MUST select the grant binding a
 1. With a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant. If DPoP binding is not permitted, select no binding. The issuer MUST NOT select a certificate when a DPoP header is present.
 2. Without a DPoP header, select the presented TLS client certificate if certificate binding is enabled for the grant and the client proved possession in the handshake. Otherwise, select no binding.
 
-### Apply the Selection {#apply-binding}
+### Applying the Selection {#apply-binding}
 
 If the selection does not satisfy a required binding, the issuer MUST reject the exchange. In that case, return the first applicable error.
 
