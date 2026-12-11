@@ -87,9 +87,9 @@ Table of Contents
    4.  Issuing a Key-Bound Authorization Grant
      4.1.  Token Exchange Request
      4.2.  Issuing Authorization Server Processing
-       4.2.1.  Validate the Exchange and Its Inputs
-       4.2.2.  Validate the Proof and Select the Grant Binding
-       4.2.3.  Apply the Selection
+       4.2.1.  Validating the Exchange and Its Inputs
+       4.2.2.  Validating the Proof and Selecting the Grant Binding
+       4.2.3.  Applying the Selection
      4.3.  Token Exchange Response
      4.4.  Other Issuance Interfaces
    5.  Authorization Server Metadata
@@ -440,7 +440,7 @@ Table of Contents
 
 4.2.  Issuing Authorization Server Processing
 
-4.2.1.  Validate the Exchange and Its Inputs
+4.2.1.  Validating the Exchange and Its Inputs
 
    The issuing authorization server MUST validate the exchange under
    [RFC8693], including the subject token and any actor token.  It MUST
@@ -454,16 +454,16 @@ Table of Contents
    the exchange with invalid_request.
 
    The issuer MUST verify that the request satisfies the applicable
-   rules.  If it does not, the issuer MUST reject the exchange with the
-   error specified by those rules or their proof mechanism, such as
-   use_dpop_nonce (Section 8 of [RFC9449]).  If neither specifies an
-   error, return invalid_request.
+   rules.  If the request does not satisfy them, the issuer MUST reject
+   the exchange with the error specified by those rules or their proof
+   mechanism, such as use_dpop_nonce (Section 8 of [RFC9449]).  If
+   neither specifies an error, return invalid_request.
 
    Neither a request for a particular grant binding nor the requesting
    client's presence in an input token's audience is sufficient by
    itself to satisfy that token's sender constraint.
 
-4.2.2.  Validate the Proof and Select the Grant Binding
+4.2.2.  Validating the Proof and Selecting the Grant Binding
 
    The issuer determines the permitted and required bindings from the
    grant profile, its capabilities, and policy.  An issuer that does not
@@ -489,7 +489,7 @@ Table of Contents
        the client proved possession in the handshake.  Otherwise, select
        no binding.
 
-4.2.3.  Apply the Selection
+4.2.3.  Applying the Selection
 
    If the selection does not satisfy a required binding, the issuer MUST
    reject the exchange.  In that case, return the first applicable
@@ -936,7 +936,8 @@ Table of Contents
 Appendix A.  Open Issues
 
    Feedback is especially welcome on the grant type, binding requests,
-   mandatory confirmation methods, and binding of issued tokens.
+   mandatory confirmation methods, binding of issued tokens, and sender-
+   constrained Token Exchange inputs.
 
    1.  Grant type and capability signaling.  Is a distinct grant type
        needed to require binding, or are existing JWT authorization
