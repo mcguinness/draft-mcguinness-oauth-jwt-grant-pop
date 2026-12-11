@@ -128,8 +128,8 @@ Table of Contents
    JWT authorization grant profiles can differ in how grants are issued,
    which claims they require, and how clients authenticate.  This
    specification defines common rules that profiles can use to identify
-   a confirmation key and verify possession of the corresponding private
-   key at redemption.
+   a key or certificate and verify possession of the corresponding
+   private key at redemption.
 
    A grant issuer binds a grant to a DPoP key or a mutual-TLS client
    certificate by including a cnf claim (Section 2).  The resource
@@ -499,11 +499,11 @@ Table of Contents
    such a proof cannot obtain a certificate-bound grant through this
    procedure.
 
-   If binding is optional for the issuer and DPoP binding is prohibited
-   for the grant, the issuer can return an unbound grant even when the
-   client presents a valid DPoP proof.  A client that requires binding
-   discards the grant, but the successful exchange may already have
-   consumed a single-use input (Section 4.2.3, Section 4.3).
+   If binding is optional and DPoP binding is prohibited for the grant,
+   a successful exchange returns an unbound grant even when the client
+   presents a valid DPoP proof.  A client that requires binding discards
+   the grant, but the exchange might already have consumed a single-use
+   input (Section 4.2.3, Section 4.3).
 
 4.2.  Token Exchange Request Processing
 
