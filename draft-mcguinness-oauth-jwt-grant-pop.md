@@ -281,7 +281,7 @@ JWT authorization grant profiles can define other issuance interfaces, such as a
 A resource authorization server can advertise which grant bindings it enforces in its metadata {{RFC8414}}.
 
 `jwt_grant_cnf_methods_supported`:
-: A nonempty JSON array listing each confirmation method the server enforces for JWT authorization grants. The methods defined here are `jkt` and `x5t#S256`. The parameter is RECOMMENDED for an implementing resource authorization server and REQUIRED if it advertises `jwt-pop` in `grant_types_supported`. For every listed method the server MUST verify the binding whenever it accepts a JWT authorization grant containing that method, regardless of the grant type or profile.
+: A nonempty JSON array listing each confirmation method the server enforces for JWT authorization grants. This specification uses the values `jkt` and `x5t#S256`. The parameter is RECOMMENDED for an implementing resource authorization server and REQUIRED if it advertises `jwt-pop` in `grant_types_supported`. For every listed method the server MUST verify the binding whenever it accepts a JWT authorization grant containing that method, regardless of the grant type or profile.
 
 A resource authorization server supporting `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Client grant-type registration uses the existing `grant_types` metadata ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
