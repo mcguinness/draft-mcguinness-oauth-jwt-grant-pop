@@ -77,7 +77,7 @@ The JWT authorization grant of {{Section 2.1 of RFC7523}} is a bearer credential
 
 This specification defines how to bind such a grant and how to verify the binding. An issuing authorization server binds a grant to a DPoP key or a mutual-TLS client certificate by including a `cnf` claim ({{format}}). The resource authorization server verifies the binding when the client redeems the grant, and uses the grant's key or certificate for any tokens that it sender-constrains in the redemption response ({{redemption}}). This specification also profiles OAuth 2.0 Token Exchange {{RFC8693}} for obtaining key-bound grants ({{issuance}}) and defines metadata for advertising the confirmation methods a server enforces ({{as-metadata}}).
 
-The *issuing authorization server* (the *issuer*) identifies the key or certificate in the grant. The *resource authorization server* is the authorization server at which the client redeems the grant. It verifies the binding however the client obtained the grant. For example, in {{ID-JAG}} and {{ID-CHAINING}} the client obtains a grant in one trust domain and redeems it in another. In {{WAG}}, a workload identity provider can issue the grant directly.
+The client can obtain a grant in one trust domain and redeem it in another, as in {{ID-JAG}} and {{ID-CHAINING}}, or obtain it from a workload identity provider, as in {{WAG}}. The resource authorization server verifies the binding however the client obtained the grant.
 
 In the following example, the client uses Token Exchange to obtain a grant bound to its DPoP key K.
 
@@ -103,15 +103,29 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 The `jwt-pop` grant type requires a key-bound grant. A client can also present a key-bound grant using `jwt-bearer` when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.
 
-A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. A profile can also define relationships between a key and a client, subject, actor, or workload.
-
 {{redemption}} applies however the client obtained the grant. {{issuance}} describes issuance through Token Exchange and the requirements for other issuance mechanisms.
 
 Key substitution, changes of confirmation method, workload key provisioning and attestation, and additional confirmation methods are outside the scope of this specification. Sender-constrained Token Exchange inputs require independent processing rules ({{issuer-processing}}). Existing OAuth specifications govern refresh token lifecycles ({{refresh-tokens}}).
 
 This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
 
+## Conventions and Terminology
+
 {::boilerplate bcp14-tagged}
+
+This specification uses the terms "access token", "refresh token", "authorization server", "token endpoint", "grant type", "client", "public client", and "confidential client" defined by {{RFC6749}}. It defines the following terms.
+
+Issuing authorization server (issuer):
+: The authorization server that issues a JWT authorization grant. For a key-bound grant, the issuer identifies the key or certificate in the grant's `cnf` claim.
+
+Resource authorization server:
+: The authorization server at which the client redeems a JWT authorization grant.
+
+Key-bound grant (bound grant):
+: A JWT authorization grant with a `cnf` claim as defined in {{format}}. The grant is DPoP-bound if the claim has a `jkt` member and certificate-bound if the claim has an `x5t#S256` member. A grant without a `cnf` claim is unbound.
+
+Grant profile:
+: A specification or deployment agreement that defines a kind of JWT authorization grant. A grant profile can require binding, restrict the confirmation methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. It can also define relationships between a key and a client, subject, actor, or workload.
 
 # Grant Format and Confirmation Methods {#format}
 
