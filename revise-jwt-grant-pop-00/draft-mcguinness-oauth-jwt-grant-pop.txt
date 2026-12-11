@@ -451,11 +451,14 @@ Table of Contents
    independently defined authorization and proof-of-possession rules
    that apply to that input, for example rules that another
    specification or the grant profile defines, and MUST verify that the
-   request satisfies them.  If no such rules apply, or the request does
-   not satisfy them, the server MUST reject the exchange with
-   invalid_request.  A request for a particular output binding, or the
-   requesting client's presence in an input token's audience, does not
-   by itself satisfy an input constraint.
+   request satisfies them.  If no such rules apply, the server MUST
+   reject the exchange with invalid_request.  If the request does not
+   satisfy the applicable rules, the server MUST reject the exchange
+   with the error specified by those rules or by their proof mechanism,
+   such as use_dpop_nonce (Section 8 of [RFC9449]), or with
+   invalid_request if neither specifies one.  A request for a particular
+   output binding, or the requesting client's presence in an input
+   token's audience, does not by itself satisfy an input constraint.
 
    The server determines which grant bindings are permitted by the grant
    profile, server capabilities, and policy, and whether binding is
@@ -485,13 +488,14 @@ Table of Contents
        this grant, bind the grant to the certificate presented in the
        mutual-TLS handshake, if present (Section 2.2).
 
-   4.  If no binding applies and binding is optional, normal Token
-       Exchange processing applies and any grant issued is unbound.  If
-       binding is required, reject the exchange.  If a DPoP proof would
-       satisfy the requirement, return invalid_dpop_proof.  Otherwise,
-       if presenting a missing client certificate would satisfy the
-       requirement, return invalid_request.  In all other cases return
-       invalid_target (Section 2.2.2 of [RFC8693]).
+   4.  If there is no DPoP proof and rule 3 does not select a binding,
+       apply normal Token Exchange processing and issue any grant
+       unbound when binding is optional; reject the exchange when
+       binding is required.  If a DPoP proof would satisfy the
+       requirement, return invalid_dpop_proof.  Otherwise, if presenting
+       a missing client certificate would satisfy the requirement,
+       return invalid_request.  In all other cases return invalid_target
+       (Section 2.2.2 of [RFC8693]).
 
    For a grant with several audiences, the issuing authorization server
    MUST NOT issue an unbound grant solely because one audience does not
