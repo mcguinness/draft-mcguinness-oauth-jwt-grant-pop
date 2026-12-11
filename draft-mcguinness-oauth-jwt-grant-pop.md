@@ -317,7 +317,7 @@ The grant type in the request is outside the signed JWT. A holder can present th
 
 ## Cross-JWT Confusion {#cross-jwt}
 
-An issuer can sign both an access token and a JWT authorization grant for the same key. Even a matching proof and a trusted signature cannot distinguish them. The resource authorization server checks the intended audience and uses mutually exclusive validation rules for each JWT kind. In particular, explicit access token typing and any typing on which the grant profile relies must survive nested JWT processing ({{processing}}, {{Section 3.12 of RFC8725}}).
+An issuer can sign both an access token and a JWT authorization grant for the same key. Even a matching proof and a trusted signature cannot distinguish them. The resource authorization server checks the intended audience and uses mutually exclusive validation rules for each JWT kind. In particular, explicit access token typing and any typing on which the grant profile relies must survive nested JWT processing ({{processing}}, {{Section 3.11 of RFC8725}}, {{Section 3.12 of RFC8725}}).
 
 ## DPoP Proof Replay {#proof-replay}
 
