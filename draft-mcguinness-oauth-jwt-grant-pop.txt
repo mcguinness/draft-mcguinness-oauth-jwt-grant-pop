@@ -13,15 +13,16 @@ Expires: 14 June 2027
 
 Abstract
 
-   This specification defines proof-of-possession bindings for OAuth 2.0
-   JSON Web Token (JWT) authorization grants using Demonstrating Proof
-   of Possession (DPoP) and mutual TLS.  It specifies how authorization
-   servers represent and verify grant bindings, how those bindings
-   constrain issued tokens, and how authorization servers advertise
-   support for binding enforcement.
+   This specification defines how an OAuth 2.0 client proves possession
+   of a private key when redeeming a JSON Web Token (JWT) authorization
+   grant.  It supports Demonstrating Proof of Possession (DPoP) and
+   mutual TLS.
 
-   It also profiles OAuth 2.0 Token Exchange for obtaining key-bound JWT
-   authorization grants.
+   It defines the jwt-pop grant type for requests that require a key-
+   bound grant, specifies how the grant's binding applies to issued
+   tokens, and defines metadata for advertising the confirmation methods
+   an authorization server enforces.  It also profiles OAuth 2.0 Token
+   Exchange for obtaining key-bound JWT authorization grants.
 
 About This Document
 
@@ -75,17 +76,20 @@ Copyright Notice
 Table of Contents
 
    1.  Introduction
-   2.  Key-Bound JWT Authorization Grants
+   2.  Grant Format and Confirmation Methods
      2.1.  DPoP Key Binding
      2.2.  Mutual-TLS Certificate Binding
    3.  Redeeming a Key-Bound Authorization Grant
      3.1.  Token Request
      3.2.  Resource Authorization Server Processing
-     3.3.  Issued Token Binding
+     3.3.  Binding Tokens Issued at Redemption
        3.3.1.  Refresh Tokens at Issuance and Redemption
    4.  Issuing a Key-Bound Authorization Grant
      4.1.  Token Exchange Request
      4.2.  Issuing Authorization Server Processing
+       4.2.1.  Validating the Exchange and Its Inputs
+       4.2.2.  Validating the Proof and Selecting the Grant Binding
+       4.2.3.  Applying the Selection
      4.3.  Token Exchange Response
      4.4.  Other Issuance Interfaces
    5.  Authorization Server Metadata
@@ -117,9 +121,9 @@ Table of Contents
    or certificate lets the server require evidence that the presenter
    holds the corresponding private key.
 
-   The _issuing authorization server_ identifies the key or certificate
-   in the grant.  The _resource authorization server_ is the
-   authorization server at which the client redeems the grant.  It
+   The _issuing authorization server_ (the _issuer_) identifies the key
+   or certificate in the grant.  The _resource authorization server_ is
+   the authorization server at which the client redeems the grant.  It
    verifies the binding however the client obtained the grant.  For
    example, in [ID-JAG] and [ID-CHAINING] the client obtains a grant in
    one trust domain and redeems it in another.  In [WAG], a workload
@@ -151,10 +155,11 @@ Table of Contents
    resource authorization server checks the proof against the signed
    grant.
 
-   This specification replaces [JWT-DPOP-GRANT].  The jwt-pop grant type
-   (Section 3.1) takes the place of the jwt-dpop grant type of
-   [JWT-DPOP-GRANT] and supports both DPoP and mutual TLS.  For JWT
-   authorization grants, Section 4.3 takes the place of [TE-CNF].
+   The jwt-pop grant type requires a key-bound grant.  A client can also
+   present a key-bound grant using jwt-bearer when the resource
+   authorization server, the grant profile, and any applicable client
+   registration permit it.  In either case, the resource authorization
+   server verifies the binding.
 
    A grant profile is a specification or deployment agreement that
    defines a kind of JWT authorization grant.  It can require binding,
@@ -163,6 +168,10 @@ Table of Contents
    requirements.  A profile can also define relationships between a key
    and a client, subject, actor, or workload.
 
+   Section 3 applies however the client obtained the grant.  Section 4
+   describes issuance through Token Exchange and the requirements for
+   other issuance mechanisms.
+
    Key substitution, changes of confirmation method, workload key
    provisioning and attestation, and additional confirmation methods are
    outside the scope of this specification.  Sender-constrained Token
@@ -170,13 +179,18 @@ Table of Contents
    Existing OAuth specifications govern refresh token lifecycles
    (Section 3.3.1).
 
+   This specification replaces [JWT-DPOP-GRANT].  The jwt-pop grant type
+   (Section 3.1) takes the place of the jwt-dpop grant type of
+   [JWT-DPOP-GRANT] and supports both DPoP and mutual TLS.  For JWT
+   authorization grants, Section 4.3 takes the place of [TE-CNF].
+
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
    "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
    "OPTIONAL" in this document are to be interpreted as described in
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-2.  Key-Bound JWT Authorization Grants
+2.  Grant Format and Confirmation Methods
 
    An issuing authorization server binds a JWT authorization grant by
    including a cnf claim (Section 3.1 of [RFC7800]).  An absent claim
@@ -187,14 +201,15 @@ Table of Contents
 
    An implementation MUST support at least one of these two confirmation
    methods in each authorization server role it implements.  A client
-   and both authorization servers need a common method for successful
-   issuance and redemption.
+   and both authorization servers need a common method to issue and
+   redeem a key-bound grant.
 
 2.1.  DPoP Key Binding
 
-   The jkt value is the JWK SHA-256 thumbprint of the DPoP public key as
-   defined in Section 6.1 of [RFC9449] and [RFC7638].  The key used for
-   comparison is the public key of the validated DPoP proof.
+   The jkt value is the base64url-encoded JSON Web Key (JWK) SHA-256
+   thumbprint of the DPoP public key (Section 6.1 of [RFC9449],
+   [RFC7638]).  The recipient computes the thumbprint from the public
+   key of the validated DPoP proof.
 
    The following example binds a grant for https://as.example/ to the
    client's DPoP key.
@@ -215,12 +230,12 @@ Table of Contents
 
 2.2.  Mutual-TLS Certificate Binding
 
-   The x5t#S256 value is the certificate thumbprint defined in
-   Section 3.1 of [RFC8705].  The client proves possession of the
-   private key in the mutual-TLS handshake.  The recipient uses the
-   certificate from the connection carrying the request.  A renewed
-   certificate can have a different thumbprint even if the key is
-   unchanged.
+   The x5t#S256 value is the base64url-encoded SHA-256 thumbprint of the
+   DER-encoded X.509 client certificate (Section 3.1 of [RFC8705]).  The
+   client proves possession of the private key in the mutual-TLS
+   handshake.  The recipient uses the certificate from the connection
+   carrying the request.  A renewed certificate can have a different
+   thumbprint even if the key is unchanged.
 
    The following example identifies the certificate in a certificate-
    bound grant.
@@ -238,10 +253,13 @@ Table of Contents
 
 3.1.  Token Request
 
-   The client uses a grant type that the resource authorization server
-   supports and that the grant profile and applicable client
-   registration permit.  This specification defines the grant type
-   urn:ietf:params:oauth:grant-type:jwt-pop (jwt-pop), which uses the
+   The client sends the JWT authorization grant in the assertion
+   parameter of the token request.  It uses a grant type that the
+   resource authorization server supports and that the grant profile and
+   applicable client registration permit.
+
+   This specification defines the grant type
+   urn:ietf:params:oauth:grant-type:jwt-pop (jwt-pop).  It uses the
    request parameters and processing of urn:ietf:params:oauth:grant-
    type:jwt-bearer (jwt-bearer, Section 2.1 of [RFC7523]) and requires a
    key-bound JWT authorization grant.
@@ -312,8 +330,8 @@ Table of Contents
    Return invalid_dpop_proof for an invalid proof, or use_dpop_nonce
    with a DPoP-Nonce header when a nonce challenge is required
    (Section 8 of [RFC9449]).  For a DPoP-bound grant, reject a missing
-   proof or a valid proof whose key does not match jkt with
-   invalid_grant.
+   proof or a valid proof whose public key thumbprint does not match jkt
+   with invalid_grant.
 
    For a certificate-bound grant, reject a missing or mismatched
    certificate with invalid_grant.  Checking the certificate binding
@@ -330,7 +348,7 @@ Table of Contents
    can retry with the same single-use grant and a fresh proof containing
    the nonce (Section 6.4).
 
-3.3.  Issued Token Binding
+3.3.  Binding Tokens Issued at Redemption
 
    When redeeming a key-bound grant, the resource authorization server
    SHOULD sender-constrain the access token.  If it binds an access
@@ -373,10 +391,12 @@ Table of Contents
 
    *  For public clients using certificate-bound tokens, Section 4 of
       [RFC8705] recommends binding the refresh token to the client's
-      certificate.  A public client's refresh token that is not sender-
-      constrained requires rotation under Section 4.14.2 of [RFC9700].
-      Rotation is not an alternative for a public client that presents a
-      valid DPoP proof to a server supporting DPoP.
+      certificate.
+
+   *  A public client's refresh token that is not sender-constrained
+      requires rotation under Section 4.14.2 of [RFC9700].  Rotation is
+      not an alternative for a public client that presents a valid DPoP
+      proof to a server supporting DPoP.
 
    *  For an authenticated confidential client, Section 5 of [RFC9449]
       relies on the refresh token's binding to the client and client
@@ -387,16 +407,21 @@ Table of Contents
 
 4.1.  Token Exchange Request
 
-   The Token Exchange rules in this specification apply when the issuing
-   authorization server issues a JWT authorization grant through Token
-   Exchange.  The server determines the intended use of the issued
-   credential from the requested token type and the exchange context.  A
-   grant profile can define a specific requested_token_type for its
-   grants (Section 2.1 of [RFC8693]).
+   The requirements in Section 4.1 through Section 4.3 apply when a
+   client uses Token Exchange to obtain a JWT authorization grant.  The
+   issuer determines the intended use of the credential from the
+   requested token type and the exchange context.  A grant profile can
+   define a specific requested_token_type for its grants (Section 2.1 of
+   [RFC8693]).
 
-   To request a DPoP binding, the client signs a proof for the issuer's
-   token endpoint with the key it will use at redemption.  Both
-   authorization servers need to accept the signing algorithm.
+   To request a DPoP binding, the client sends a proof in the DPoP
+   header.  It signs the proof for the issuer's token endpoint with the
+   key it will use at redemption.  Both authorization servers need to
+   accept the signing algorithm.
+
+   In Figure 5, the requested token type identifies the JWT format.  The
+   exchange context tells the issuer that the client is requesting an
+   authorization grant.
 
    POST /token HTTP/1.1
    Host: issuer.example
@@ -424,66 +449,86 @@ Table of Contents
 
 4.2.  Issuing Authorization Server Processing
 
+   If the issuer rejects the exchange at any stage, it MUST NOT consume
+   a single-use subject or actor token, including by rotating a refresh
+   token.
+
+4.2.1.  Validating the Exchange and Its Inputs
+
    The issuing authorization server MUST validate the exchange under
    [RFC8693], including the subject token and any actor token.  It MUST
-   NOT disregard an input token's sender constraint, whether conveyed in
-   the token or obtained through token validation or server records.
-   For each sender-constrained input, the server MUST identify
+   NOT disregard a sender constraint on either token, whether the
+   constraint comes from the token, token validation, or server records.
+
+   For each sender-constrained input, the issuer MUST identify the
    independently defined authorization and proof-of-possession rules
-   that apply to that input, for example rules that another
-   specification or the grant profile defines, and MUST verify that the
-   request satisfies them.  If no such rules apply, the server MUST
-   reject the exchange with invalid_request.  If the request does not
-   satisfy the applicable rules, the server MUST reject the exchange
-   with the error specified by those rules or by their proof mechanism,
-   such as use_dpop_nonce (Section 8 of [RFC9449]), or with
-   invalid_request if neither specifies one.  A request for a particular
-   output binding, or the requesting client's presence in an input
-   token's audience, does not by itself satisfy an input constraint.
+   that apply to that input.  Another specification or the grant profile
+   can define these rules.  If no rules apply, the issuer MUST reject
+   the exchange with invalid_request.
+
+   The issuer MUST verify that the request satisfies the applicable
+   rules.  If the request does not satisfy them, the issuer MUST reject
+   the exchange with the error specified by those rules or their proof
+   mechanism, such as use_dpop_nonce (Section 8 of [RFC9449]).  If
+   neither specifies an error, return invalid_request.
+
+   Neither a request for a particular grant binding nor the requesting
+   client's presence in an input token's audience is sufficient by
+   itself to satisfy that token's sender constraint.
+
+4.2.2.  Validating the Proof and Selecting the Grant Binding
 
    The issuer determines the permitted and required bindings from the
-   grant profile, its capabilities, and policy.  A server that does not
+   grant profile, its capabilities, and policy.  An issuer that does not
    support DPoP MUST reject a request carrying a DPoP header with
-   invalid_request.  A server supporting DPoP MUST validate a presented
-   proof under Section 4.3 of [RFC9449], even when DPoP binding is
-   prohibited for the grant.  Such a server MUST return
-   invalid_dpop_proof for an invalid proof, or challenge with
-   use_dpop_nonce and a DPoP-Nonce header as required by Section 8 of
-   [RFC9449].
+   invalid_request.
+
+   An issuer supporting DPoP MUST validate a presented proof under
+   Section 4.3 of [RFC9449], even when DPoP binding is prohibited for
+   the grant.  It MUST return invalid_dpop_proof for an invalid proof or
+   challenge with use_dpop_nonce and a DPoP-Nonce header as required by
+   Section 8 of [RFC9449].
 
    For an otherwise acceptable exchange, the issuer MUST select the
    grant binding as follows.
 
-   1.  If the request carries a valid DPoP proof, select the proof's
-       public key if DPoP binding is permitted for the grant; if DPoP
-       binding is not permitted, select no binding.  The server MUST NOT
-       select a certificate when a DPoP header is present.
+   1.  With a valid DPoP proof, select the proof's public key if DPoP
+       binding is permitted for the grant.  If DPoP binding is not
+       permitted, select no binding.  The issuer MUST NOT select a
+       certificate when a DPoP header is present.
 
-   2.  In the absence of a DPoP header, select the presented TLS client
-       certificate if certificate binding is enabled for this grant and
-       the client proved possession in the handshake.  Otherwise select
+   2.  Without a DPoP header, select the presented TLS client
+       certificate if certificate binding is enabled for the grant and
+       the client proved possession in the handshake.  Otherwise, select
        no binding.
 
-   3.  If binding is optional, selection of no binding permits issuance
-       of an unbound grant under [RFC8693].
+4.2.3.  Applying the Selection
 
-   Any grant the issuer issues MUST reflect the selection: a cnf claim
-   with the corresponding member (Section 2.1, Section 2.2) for a
-   selected key or certificate, and no cnf claim when no binding is
-   selected.  If the selection does not satisfy a required binding, the
-   server MUST reject the exchange.  For a request without a DPoP
-   header, return invalid_dpop_proof if a DPoP proof would satisfy the
-   requirement, or invalid_request if only a missing certificate would
-   satisfy it.  Otherwise return invalid_target (Section 2.2.2 of
-   [RFC8693]).
+   If the selection does not satisfy a required binding, the issuer MUST
+   reject the exchange.  In that case, return the first applicable
+   error.
 
-   The issuer MUST NOT bind the grant to a key or certificate whose
-   possession was not established in this request.  On rejection, it
-   MUST NOT consume a single-use subject or actor token, including by
-   rotating a refresh token.  A successful exchange can consume such an
-   input even if the client later discards the grant.  When the issuer
-   also issues a refresh token, Section 3.3.1 applies independently of
-   the selected grant binding.
+   1.  Return invalid_dpop_proof if the request lacks a DPoP header and
+       a DPoP proof would satisfy the requirement.
+
+   2.  Return invalid_request if the request lacks a DPoP header and
+       only a missing client certificate would satisfy the requirement.
+
+   3.  Otherwise, return invalid_target (Section 2.2.2 of [RFC8693]).
+
+   If binding is optional and the issuer selects no binding, it can
+   issue an unbound grant under [RFC8693].
+
+   The issued grant MUST reflect the selection.  For a selected key or
+   certificate, include a cnf claim with the corresponding member and
+   thumbprint (Section 2.1, Section 2.2).  If no binding was selected,
+   omit the claim.  The issuer MUST NOT bind a grant to a key or
+   certificate whose possession was not established in this request.
+
+   A successful exchange can consume a single-use subject or actor token
+   even if the client later discards the grant.  If the issuer also
+   issues a refresh token, Section 3.3.1 applies independently of the
+   selected grant binding.
 
 4.3.  Token Exchange Response
 
@@ -500,7 +545,8 @@ Table of Contents
    information about the protection of an accompanying refresh token
    (Section 3.3.1).
 
-   The response to Figure 5 carries the grant in Figure 2.  The client
+   Figure 6 shows the response to the request in Figure 5.  The
+   access_token field carries the grant shown in Figure 2.  The client
    can read the thumbprint directly from the response.
 
    HTTP/1.1 200 OK
@@ -524,9 +570,9 @@ Table of Contents
    and discard the grant if any check fails.
 
    *  Verify that issued_token_type identifies a representation expected
-      for the grant under the profile or exchange context, and that
-      token_type is N_A, compared case-insensitively (Section 2.2.1 of
-      [RFC8693]).
+      for the grant under the profile or exchange context.  Verify that
+      token_type is N_A using a case-insensitive comparison
+      (Section 2.2.1 of [RFC8693]).
 
    *  Require cnf if the client requires binding.  If present, the
       parameter must have the form in Section 2 and match an expected
@@ -581,8 +627,8 @@ Table of Contents
    [RFC7591]).  The jwt-pop grant type has no corresponding
    response_types value.
 
-   The following server advertises enforcement of both grant binding
-   methods.
+   The following metadata excerpt shows how a resource authorization
+   server advertises enforcement of both grant binding methods.
 
    {
      "issuer": "https://as.example/",
@@ -598,7 +644,8 @@ Table of Contents
      "dpop_signing_alg_values_supported": ["ES256"]
    }
 
-    Figure 7: Authorization Server Metadata with the jwt-pop Grant Type
+      Figure 7: Authorization Server Metadata Excerpt with the jwt-pop
+                                 Grant Type
 
    Clients and issuers can use metadata validated under Section 3 of
    [RFC8414] as evidence for the listed methods.  An absent parameter
@@ -646,10 +693,11 @@ Table of Contents
 
 6.2.  Cross-JWT Confusion
 
-   An issuer can sign both an access token and a grant for the same key.
-   A trusted signature and matching proof alone cannot distinguish them.
-   The audience and grant-profile checks in Section 3.2 prevent one kind
-   of JWT from being accepted as another (Section 3.12 of [RFC8725]).
+   An issuer can sign both an access token and a grant for the same
+   proof-of-possession key.  A trusted signature and matching proof
+   alone cannot distinguish them.  The mutually exclusive validation
+   rules in Section 3.2 prevent one kind of JWT from being accepted as
+   another (Section 3.12 of [RFC8725]).
 
 6.3.  DPoP Proof Replay
 
@@ -667,10 +715,11 @@ Table of Contents
    an accompanying refresh token without a key or certificate binding
    can be used by a party that satisfies any client authentication
    required at refresh.  A confidential client using a reusable secret
-   is one example.  Selecting the certificate on a replayed DPoP request
-   could also give the presenter a credential bound to a certificate it
-   controls.  This is why Section 4.2 and Section 3.3 exclude that
-   substitution.
+   is one example.
+
+   Selecting the certificate on a replayed DPoP request could also give
+   the presenter a credential bound to a certificate it controls.  This
+   is why Section 4.2 and Section 3.3 exclude that substitution.
 
    An authorization server accepting a DPoP proof SHOULD reject a proof
    whose jti it has already accepted at that endpoint within the proof
@@ -693,14 +742,13 @@ Table of Contents
 
 6.5.  Key Possession and Client Identity
 
-   Possession identifies the private key available to the presenter.
-   Its relationship to any named client, subject, workload, or actor
-   depends on how the grant profile establishes that relationship.  At
-   the issuer, a DPoP proof is not cryptographically bound to
-   accompanying client authentication (Section 11.11 of [RFC9449]).  At
-   redemption, a server that needs an authenticated client identity must
-   apply the authentication requirements of the applicable profile and
-   policy.
+   A valid proof shows control of a private key.  The grant profile can
+   define how that key is associated with a client, subject, workload,
+   or actor.  At the issuer, a DPoP proof is not cryptographically bound
+   to accompanying client authentication (Section 11.11 of [RFC9449]).
+   At redemption, a server that needs an authenticated client identity
+   must apply the authentication requirements of the applicable profile
+   and policy.
 
 6.6.  Theft of Token Exchange Inputs
 
@@ -723,11 +771,11 @@ Table of Contents
    by using separate keys or certificates when the grant profile permits
    it.  The privacy considerations in Section 8 of [RFC8705] also apply.
 
-   The Token Exchange response exposes the thumbprint to the requesting
-   client even when the grant is encrypted.  It identifies a key or
-   certificate that the client used in the exchange.  In this
-   specification, the cnf response parameter and claim carry only a
-   thumbprint.
+   For a bound grant, the Token Exchange response exposes the thumbprint
+   to the requesting client even when the grant is encrypted.  The
+   thumbprint identifies a key or certificate that the client used in
+   the exchange.  In this specification, the cnf response parameter and
+   claim carry only a thumbprint.
 
 8.  IANA Considerations
 
@@ -911,10 +959,9 @@ Table of Contents
 
 Appendix A.  Open Issues
 
-   Issues #27, #29, #30, #48, and #69 concern core protocol decisions.
-   Issues #28, #31, and #71 concern integration with grant profiles.
-   Issue #72 concerns a possible extension beyond the initial
-   specification.
+   Feedback is especially welcome on the grant type, binding requests,
+   mandatory confirmation methods, binding of issued tokens, and sender-
+   constrained Token Exchange inputs.
 
    1.  Grant type and capability signaling.  Is a distinct grant type
        needed to require binding, or are existing JWT authorization
