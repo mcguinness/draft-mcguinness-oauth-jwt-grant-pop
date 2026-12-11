@@ -204,7 +204,9 @@ The resource authorization server MUST perform the following checks before issui
 
 A server supporting DPoP MUST validate a presented proof under {{Sections 4.3 and 5 of RFC9449}}, including for an unbound grant. Return `invalid_dpop_proof` for an invalid proof, or `use_dpop_nonce` with a DPoP-Nonce header when a nonce challenge is required ({{Section 8 of RFC9449}}). For a DPoP-bound grant, reject a missing proof or a valid proof whose public key thumbprint does not match `jkt` with `invalid_grant`.
 
-For a certificate-bound grant, reject a missing or mismatched certificate with `invalid_grant`. Checking the certificate binding does not require authenticating the client with that certificate or trusting the certificate's issuer ({{Section 4 of RFC8705}}). A server supporting DPoP MUST reject a request combining a certificate-bound grant with a DPoP header. With a matching certificate and valid proof, return `invalid_request`. Consequently, a client required to send DPoP on every token request cannot redeem a certificate-bound grant at that server ({{Section 5.2 of RFC9449}}).
+For a certificate-bound grant, reject a missing or mismatched certificate with `invalid_grant`. Checking the certificate binding does not require authenticating the client with that certificate or trusting the certificate's issuer ({{Section 4 of RFC8705}}). A server supporting DPoP MUST reject a request combining a certificate-bound grant with a DPoP header. With a matching certificate and valid proof, return `invalid_request`.
+
+A client that a server requires to send DPoP on every token request cannot redeem a certificate-bound grant at that server. This includes a client registered with `dpop_bound_access_tokens` set to `true` ({{Section 5.2 of RFC9449}}).
 
 The server MUST NOT consume or otherwise invalidate a grant solely because it rejects the request. After a nonce challenge, the client can retry with the same single-use grant and a fresh proof containing the nonce ({{single-use}}).
 
@@ -322,10 +324,12 @@ Pragma: no-cache
 Before using the grant, the client MUST perform the following checks and discard the grant if any check fails.
 
 * Verify that `issued_token_type` identifies a representation expected for the grant under the profile or exchange context. Verify that `token_type` is `N_A` using a case-insensitive comparison ({{Section 2.2.1 of RFC8693}}).
-* Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is the proof key. Otherwise, a certificate binding is expected only when the grant profile or the client's own configuration enables certificate binding and the client presented that certificate.
+* Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is `jkt` for the proof's public key. Otherwise, the client expects `x5t#S256` for the presented certificate only when the grant profile or the client's own configuration enables certificate binding.
 * If the client processes the grant as a JWT, check that the `cnf` claim and the `cnf` response parameter are both present or both absent. If present, check that the claim has the required form and the same member name and thumbprint as the parameter.
 
-The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. The parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
+The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. When binding is optional, the absence of the `cnf` response parameter indicates an unbound grant. The client cannot redeem such a grant using `jwt-pop` ({{token-request}}).
+
+The `cnf` response parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
 
 ## Other Issuance Mechanisms {#other-issuance}
 
