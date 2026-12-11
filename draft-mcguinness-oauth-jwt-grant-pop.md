@@ -409,7 +409,7 @@ The parameter is RECOMMENDED for resource authorization servers that implement t
 
 Whenever the server accepts a JWT authorization grant that uses a listed method, it MUST verify the binding, regardless of the grant type or profile.
 
-A resource authorization server that supports `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Clients register the grant type using the `grant_types` metadata parameter ({{Section 2 of RFC7591}}). There is no corresponding `response_types` value.
+A resource authorization server that supports `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Clients register the grant type using the `grant_types` metadata parameter ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
 The following example shows a server that advertises both confirmation methods.
 
