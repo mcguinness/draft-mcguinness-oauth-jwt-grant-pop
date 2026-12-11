@@ -267,7 +267,7 @@ Cache-Control: no-store
 Before using the grant, the client MUST perform the following checks and discard the grant if any check fails.
 
 * Verify that `issued_token_type` identifies a representation expected for the grant under the profile or exchange context, and that `token_type` is `N_A`, compared case-insensitively ({{Section 2.2.1 of RFC8693}}).
-* Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is the proof key. Otherwise, a certificate binding is expected only when enabled for the client and the client presented that certificate.
+* Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is the proof key. Otherwise, a certificate binding is expected only when the grant profile or the client's own configuration enables certificate binding and the client presented that certificate.
 * If the client inspects the grant, check that the claim and parameter agree in presence and that any claim has the required form and the same member name and thumbprint as the parameter.
 
 The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. The parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
