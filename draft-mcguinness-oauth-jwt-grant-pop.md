@@ -103,7 +103,7 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 The `jwt-pop` grant type requires a key-bound grant. A client can also present a key-bound grant using `jwt-bearer` when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.
 
-Key substitution, changes of confirmation method, workload key provisioning and attestation, and additional confirmation methods are outside the scope of this specification. Sender-constrained Token Exchange inputs require independent processing rules ({{issuer-processing}}). Existing OAuth specifications govern refresh token lifecycles ({{refresh-tokens}}).
+This specification does not define key substitution, changes of confirmation method, workload key provisioning or attestation, or confirmation methods beyond the two in {{format}}. Authorization and proof-of-possession rules for sender-constrained Token Exchange inputs are left to other specifications and grant profiles ({{validate-inputs}}). Beyond the binding rules in {{token-response}}, existing OAuth specifications govern refresh tokens.
 
 This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
 
