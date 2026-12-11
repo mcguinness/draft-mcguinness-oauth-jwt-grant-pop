@@ -160,8 +160,8 @@ Table of Contents
    defines a kind of JWT authorization grant.  It can require binding,
    restrict the methods, require sender-constrained access tokens, or
    define additional grant validation and client authentication
-   requirements.  Relationships between a key and a client, subject,
-   actor, or workload belong to the profile.
+   requirements.  A profile can also define relationships between a key
+   and a client, subject, actor, or workload.
 
    Key substitution, changes of confirmation method, workload key
    provisioning and attestation, and additional confirmation methods are
@@ -254,7 +254,7 @@ Table of Contents
    client MUST omit the DPoP header when redeeming a certificate-bound
    grant.
 
-   For example, the client redeems the grant in Figure 2 at the resource
+   In Figure 4, the client redeems the grant in Figure 2 at the resource
    authorization server.  The HTTP examples show form parameters before
    URL encoding, add line breaks for readability, and truncate tokens.
 
@@ -472,9 +472,9 @@ Table of Contents
    possession was not established in this request.  On rejection, it
    MUST NOT consume a single-use subject or actor token, including by
    rotating a refresh token.  A successful exchange can consume such an
-   input even if the client later discards an unbound grant.  When the
-   issuer also issues a refresh token, Section 3.3.1 applies
-   independently of the selected grant binding.
+   input even if the client later discards the grant.  When the issuer
+   also issues a refresh token, Section 3.3.1 applies independently of
+   the selected grant binding.
 
 4.3.  Token Exchange Response
 
@@ -568,14 +568,24 @@ Table of Contents
    [RFC7591]).  The jwt-pop grant type has no corresponding
    response_types value.
 
-   For example, a resource authorization server can advertise both
+   The following server advertises enforcement of both grant binding
    methods.
 
    {
-     "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"]
+     "issuer": "https://as.example/",
+     "token_endpoint": "https://as.example/token",
+     "token_endpoint_auth_methods_supported": [
+       "client_secret_basic", "none"
+     ],
+     "grant_types_supported": [
+       "urn:ietf:params:oauth:grant-type:jwt-bearer",
+       "urn:ietf:params:oauth:grant-type:jwt-pop"
+     ],
+     "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"],
+     "dpop_signing_alg_values_supported": ["ES256"]
    }
 
-      Figure 7: Grant Binding Methods in Authorization Server Metadata
+    Figure 7: Authorization Server Metadata with the jwt-pop Grant Type
 
    Clients and issuers can use metadata validated under Section 3 of
    [RFC8414] as evidence for the listed methods.  An absent parameter
@@ -880,9 +890,9 @@ Table of Contents
 
 Appendix A.  Open Issues
 
-   Issues #27, #29, #30, and #48 concern core protocol decisions.
+   Issues #27, #29, #30, #48, and #69 concern core protocol decisions.
    Issues #28, #31, and #71 concern integration with grant profiles.
-   Issues #69 and #72 concern possible extensions beyond the initial
+   Issue #72 concerns a possible extension beyond the initial
    specification.
 
    1.  Grant type and capability signaling.  Is a distinct grant type
