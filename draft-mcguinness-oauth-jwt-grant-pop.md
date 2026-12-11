@@ -196,8 +196,8 @@ The same-key or same-certificate requirement applies only to tokens issued in th
 
 A Token Exchange response can include a refresh token alongside the JWT grant ({{Section 2.2.1 of RFC8693}}). A redemption response can likewise include a refresh token alongside the access token. At either endpoint, determine the refresh token's protection from the client and the proof presented in that request. For this purpose, a client that makes the request without client authentication is treated as a public client.
 
-* For a public client presenting a valid DPoP proof, the server MUST bind the refresh token to the proof's public key ({{Section 5 of RFC9449}}). This applies even when the JWT grant or access token returned in the same response is unbound.
-* For public clients using certificate-bound tokens, {{Section 4 of RFC8705}} recommends binding the refresh token to the client's certificate. A public client's refresh token that is not sender-constrained requires rotation under {{Section 4.14.2 of RFC9700}}. Rotation is not an alternative for a public client that presents a valid DPoP proof.
+* For a public client presenting a valid DPoP proof, a server that supports DPoP MUST bind the refresh token to the proof's public key ({{Section 5 of RFC9449}}). This applies even when the JWT grant or access token returned in the same response is unbound.
+* For public clients using certificate-bound tokens, {{Section 4 of RFC8705}} recommends binding the refresh token to the client's certificate. A public client's refresh token that is not sender-constrained requires rotation under {{Section 4.14.2 of RFC9700}}. Rotation is not an alternative for a public client that presents a valid DPoP proof to a server that supports DPoP.
 * For an authenticated confidential client, {{Section 5 of RFC9449}} relies on the refresh token's binding to the client and client authentication at refresh. Such a refresh token can still be used with replayable client credentials ({{proof-replay}}).
 
 # Issuing a Key-Bound Authorization Grant {#issuance}
