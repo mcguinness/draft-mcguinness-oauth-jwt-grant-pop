@@ -102,7 +102,7 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 This specification replaces {{JWT-DPOP-GRANT}} and {{TE-CNF}}. Its `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS; this specification does not define `jwt-dpop`. {{cnf-param}} incorporates the Token Exchange use of the `cnf` response parameter from {{TE-CNF}} for JWT authorization grants. A grant profile can require binding, restrict the confirmation methods, require sender-constrained access tokens, or specify additional grant validation and client authentication requirements. The profile can also define the relationship of the key holder to a client, subject, actor, or workload.
 
-Processing of sender-constrained Token Exchange inputs beyond the proof of possession in {{issuer-processing}}, key substitution, and confirmation method transitions are outside the scope of this specification. Client identification and authentication use existing mechanisms. Refresh token lifecycles, workload key provisioning and attestation, and extensions to the set of confirmation methods are also outside its scope.
+Processing of sender-constrained Token Exchange inputs beyond the proof of possession in {{issuer-processing}}, key substitution, and confirmation method transitions are outside the scope of this specification. Client identification and authentication use existing mechanisms. Refresh token lifecycles after redemption, workload key provisioning and attestation, and extensions to the set of confirmation methods are also outside its scope.
 
 {::boilerplate bcp14-tagged}
 
