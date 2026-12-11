@@ -239,7 +239,7 @@ For an otherwise acceptable exchange, the issuer MUST select the grant binding a
 
 Any grant the issuer issues MUST reflect the selection: a `cnf` claim with the corresponding member ({{dpop-binding}}, {{mtls-binding}}) for a selected key or certificate, and no `cnf` claim when no binding is selected. If the selection does not satisfy a required binding, the server MUST reject the exchange. For a request without a DPoP header, return `invalid_dpop_proof` if a DPoP proof would satisfy the requirement, or `invalid_request` if only a missing certificate would satisfy it. Otherwise return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
 
-The issuer MUST NOT bind the grant to a key or certificate whose possession was not established in this request. On rejection, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards an unbound grant. When the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
+The issuer MUST NOT bind the grant to a key or certificate whose possession was not established in this request. On rejection, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards the grant. When the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
 
 ## Token Exchange Response {#cnf-param}
 
