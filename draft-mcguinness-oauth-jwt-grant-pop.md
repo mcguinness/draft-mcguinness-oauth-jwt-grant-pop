@@ -101,7 +101,7 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
 
-A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. Relationships between a key and a client, subject, actor, or workload belong to the profile.
+A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. A profile can also define relationships between a key and a client, subject, actor, or workload.
 
 Key substitution, changes of confirmation method, workload key provisioning and attestation, and additional confirmation methods are outside the scope of this specification. Sender-constrained Token Exchange inputs require independent processing rules ({{issuer-processing}}). Existing OAuth specifications govern refresh token lifecycles ({{refresh-tokens}}).
 
@@ -157,7 +157,7 @@ The client uses a grant type that the resource authorization server supports and
 
 For a DPoP-bound grant, the client MUST include a DPoP proof in the DPoP HTTP header field, signed with the key identified by the grant. For a certificate-bound grant, the client MUST present the identified certificate over mutual TLS, using the mutual-TLS token endpoint alias when the server publishes one ({{Section 5 of RFC8705}}). The client MUST omit the DPoP header when redeeming a certificate-bound grant.
 
-For example, the client redeems the grant in {{ex-grant}} at the resource authorization server. The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
+In {{ex-redeem}}, the client redeems the grant in {{ex-grant}} at the resource authorization server. The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -239,7 +239,7 @@ For an otherwise acceptable exchange, the issuer MUST select the grant binding a
 
 Any grant the issuer issues MUST reflect the selection: a `cnf` claim with the corresponding member ({{dpop-binding}}, {{mtls-binding}}) for a selected key or certificate, and no `cnf` claim when no binding is selected. If the selection does not satisfy a required binding, the server MUST reject the exchange. For a request without a DPoP header, return `invalid_dpop_proof` if a DPoP proof would satisfy the requirement, or `invalid_request` if only a missing certificate would satisfy it. Otherwise return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
 
-The issuer MUST NOT bind the grant to a key or certificate whose possession was not established in this request. On rejection, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards an unbound grant. When the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
+The issuer MUST NOT bind the grant to a key or certificate whose possession was not established in this request. On rejection, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards the grant. When the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
 
 ## Token Exchange Response {#cnf-param}
 
@@ -287,14 +287,24 @@ A resource authorization server can advertise which grant bindings it enforces i
 
 A resource authorization server supporting `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Client grant-type registration uses the existing `grant_types` metadata ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
-For example, a resource authorization server can advertise both methods.
+The following server advertises enforcement of both grant binding methods.
 
 ~~~ json
 {
-  "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"]
+  "issuer": "https://as.example/",
+  "token_endpoint": "https://as.example/token",
+  "token_endpoint_auth_methods_supported": [
+    "client_secret_basic", "none"
+  ],
+  "grant_types_supported": [
+    "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "urn:ietf:params:oauth:grant-type:jwt-pop"
+  ],
+  "jwt_grant_cnf_methods_supported": ["jkt", "x5t#S256"],
+  "dpop_signing_alg_values_supported": ["ES256"]
 }
 ~~~
-{: title="Grant Binding Methods in Authorization Server Metadata"}
+{: title="Authorization Server Metadata with the jwt-pop Grant Type"}
 
 Clients and issuers can use metadata validated under {{Section 3 of RFC8414}} as evidence for the listed methods. An absent parameter supplies no such evidence. Support for DPoP signing algorithms, certificate-bound access tokens, or mutual-TLS client authentication alone does not indicate that the server enforces grant bindings.
 
@@ -382,7 +392,7 @@ Specification Document(s):
 
 # Open Issues {#open-issues}
 
-Issues #27, #29, #30, and #48 concern core protocol decisions. Issues #28, #31, and #71 concern integration with grant profiles. Issues #69 and #72 concern possible extensions beyond the initial specification.
+Issues #27, #29, #30, #48, and #69 concern core protocol decisions. Issues #28, #31, and #71 concern integration with grant profiles. Issue #72 concerns a possible extension beyond the initial specification.
 
 1. Grant type and capability signaling. Is a distinct grant type needed to require binding, or are existing JWT authorization grant processing, metadata, and profile requirements sufficient? [Issue #27](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/27)
 2. Alignment with other specifications. What additional requirements are needed to integrate this specification with {{ID-JAG}}, {{ID-CHAINING}}, and {{WAG}}? [Issue #28](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
