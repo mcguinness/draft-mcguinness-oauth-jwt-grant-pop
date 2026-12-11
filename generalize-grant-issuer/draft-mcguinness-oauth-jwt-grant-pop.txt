@@ -139,12 +139,10 @@ Table of Contents
    The client can obtain a grant in one trust domain and redeem it in
    another, as in [ID-JAG] and [ID-CHAINING], or obtain it from a
    workload identity provider, as in [WAG].  The resource authorization
-   server verifies the binding however the client obtained the grant.
-
-   A grant profile can adopt the grant format (Section 2) and redemption
-   requirements (Section 3) independently of the Token Exchange
-   procedure.  A profile that uses another issuance mechanism applies
-   Section 4.4.
+   server verifies the binding however the client obtained the grant.  A
+   grant profile can use the grant format (Section 2) and the redemption
+   requirements (Section 3) without Token Exchange.  Section 4.4 covers
+   other issuance mechanisms.
 
    In the following example, the client uses Token Exchange to obtain a
    grant bound to its DPoP key K.
@@ -692,17 +690,17 @@ Table of Contents
       Figure 7: Authorization Server Metadata Excerpt with the jwt-pop
                                  Grant Type
 
-   Clients and issuers can use metadata validated under Section 3 of
-   [RFC8414] as evidence for the listed methods.  An absent parameter
+   Clients and grant issuers can use metadata validated under Section 3
+   of [RFC8414] as evidence for the listed methods.  An absent parameter
    supplies no such evidence.  Support for DPoP signing algorithms,
    certificate-bound access tokens, or mutual-TLS client authentication
    alone does not indicate that the server enforces grant bindings.
 
-   When an audience is a token endpoint URL, the client or issuer needs
-   a trusted association between that URL and the resource authorization
-   server's issuer identifier.  A matching token_endpoint value in the
-   metadata alone does not establish that association (Section 1 of
-   [RFC10070]).
+   When an audience is a token endpoint URL, the client or grant issuer
+   needs a trusted association between that URL and the resource
+   authorization server's issuer identifier.  A matching token_endpoint
+   value in the metadata alone does not establish that association
+   (Section 1 of [RFC10070]).
 
 6.  Security Considerations
 
