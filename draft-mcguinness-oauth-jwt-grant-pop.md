@@ -236,6 +236,8 @@ For certificate binding, the client presents the certificate it will use at rede
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
+If the issuer rejects the exchange at any stage, it MUST NOT consume a single-use subject or actor token, including by rotating a refresh token.
+
 ### Validating the Exchange and Its Inputs {#validate-inputs}
 
 The issuing authorization server MUST validate the exchange under {{RFC8693}}, including the subject token and any actor token. It MUST NOT disregard a sender constraint on either token, whether the constraint comes from the token, token validation, or server records.
@@ -269,7 +271,7 @@ If binding is optional and the issuer selects no binding, it can issue an unboun
 
 The issued grant MUST reflect the selection. For a selected key or certificate, include a `cnf` claim with the corresponding member and thumbprint ({{dpop-binding}}, {{mtls-binding}}). If no binding was selected, omit the claim. The issuer MUST NOT bind a grant to a key or certificate whose possession was not established in this request.
 
-On rejection, the issuer MUST NOT consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards the grant. If the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
+A successful exchange can consume a single-use subject or actor token even if the client later discards the grant. If the issuer also issues a refresh token, {{refresh-tokens}} applies independently of the selected grant binding.
 
 ## Token Exchange Response {#cnf-param}
 
