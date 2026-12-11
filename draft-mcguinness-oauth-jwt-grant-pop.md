@@ -193,7 +193,7 @@ For a DPoP-bound access token the server returns `token_type=DPoP` ({{Section 5 
 
 For refresh tokens, the requirements depend on whether the client authenticates.
 
-* For a public client, including a client redeeming without authentication, {{Section 5 of RFC9449}} requires a refresh token issued in response to a DPoP proof to be bound to its key, even if the access token is unbound. For a certificate-bound grant, {{Section 4 of RFC8705}} recommends binding a public client's refresh token to its certificate. A public client's refresh token that is not sender-constrained requires rotation under {{Section 4.14.2 of RFC9700}}.
+* This specification treats a client that redeems without client authentication as a public client. For a public client, {{Section 5 of RFC9449}} requires a refresh token issued in response to a DPoP proof to be bound to its key, even if the access token is unbound. For a certificate-bound grant, {{Section 4 of RFC8705}} recommends binding a public client's refresh token to its certificate. A public client's refresh token that is not sender-constrained requires rotation under {{Section 4.14.2 of RFC9700}}.
 * For a confidential client that authenticates, {{Section 5 of RFC9449}} relies on binding the refresh token to the client and authenticating the client at refresh. It does not bind that refresh token to the DPoP key. A refresh token usable with replayable client credentials has the exposure described in {{proof-replay}}.
 
 The same-key or same-certificate requirement applies to tokens issued in the redemption response. Subsequent refresh requests and the tokens issued in response follow the applicable OAuth specifications.
