@@ -99,7 +99,7 @@ In the following example, the client uses OAuth 2.0 Token Exchange {{RFC8693}} t
 
 The client signs a fresh DPoP proof for each endpoint with K. The issuer identifies K in the response so the client can check the binding even when the grant is encrypted. At redemption, the resource authorization server checks the proof against the signed grant.
 
-This specification replaces {{JWT-DPOP-GRANT}}. Its `jwt-pop` grant type supports DPoP and mutual TLS ({{token-request}}). For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
+This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{token-request}}) takes the place of the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{cnf-param}} takes the place of {{TE-CNF}}.
 
 A grant profile is a specification or deployment agreement that defines a kind of JWT authorization grant. It can require binding, restrict the methods, require sender-constrained access tokens, or define additional grant validation and client authentication requirements. Relationships between a key and a client, subject, actor, or workload belong to the profile.
 
