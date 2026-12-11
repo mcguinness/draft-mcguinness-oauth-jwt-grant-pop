@@ -182,8 +182,8 @@ Table of Contents
    including a cnf claim (Section 3.1 of [RFC7800]).  An absent claim
    indicates an unbound grant.  A present claim MUST be a JSON object
    containing exactly one member, either jkt or x5t#S256, with the
-   thumbprint value defined below.  A recipient compares thumbprints as
-   exact strings.
+   thumbprint value defined below.  A recipient MUST compare thumbprints
+   as exact strings.
 
    An implementation MUST support at least one of these two confirmation
    methods in each authorization server role it implements.  A client
@@ -307,17 +307,19 @@ Table of Contents
    invalid_grant.
 
    For a certificate-bound grant, reject a missing or mismatched
-   certificate with invalid_grant.  The binding check alone does not
-   require trusting the certificate's issuer (Section 4 of [RFC8705]).
-   A server supporting DPoP MUST reject a request combining a
-   certificate-bound grant with a DPoP header.  With a matching
-   certificate and valid proof, return invalid_request.  Consequently, a
-   client required to send DPoP on every token request cannot redeem a
-   certificate-bound grant at that server (Section 5.2 of [RFC9449]).
+   certificate with invalid_grant.  Checking the certificate binding
+   does not require authenticating the client with that certificate or
+   trusting the certificate's issuer (Section 4 of [RFC8705]).  A server
+   supporting DPoP MUST reject a request combining a certificate-bound
+   grant with a DPoP header.  With a matching certificate and valid
+   proof, return invalid_request.  Consequently, a client required to
+   send DPoP on every token request cannot redeem a certificate-bound
+   grant at that server (Section 5.2 of [RFC9449]).
 
-   The server MUST NOT consume a grant on rejection.  After a nonce
-   challenge, the client can retry with the same single-use grant and a
-   fresh proof containing the nonce (Section 6.4).
+   The server MUST NOT consume or otherwise invalidate a grant solely
+   because it rejects the request.  After a nonce challenge, the client
+   can retry with the same single-use grant and a fresh proof containing
+   the nonce (Section 6.4).
 
 3.3.  Issued Token Binding
 
@@ -406,8 +408,10 @@ Table of Contents
    when published (Section 5 of [RFC8705]).  The grant profile or issuer
    configuration must enable certificate binding for the grant.  A
    certificate used for client authentication alone does not request
-   binding.  This specification defines no additional request parameter
-   or client metadata.
+   binding.  The tls_client_certificate_bound_access_tokens client
+   metadata parameter (Section 3.4 of [RFC8705]) concerns access tokens
+   and does not by itself request grant binding.  This specification
+   defines no additional request parameter or client metadata.
 
 4.2.  Issuing Authorization Server Processing
 
@@ -519,9 +523,10 @@ Table of Contents
       grant profile or the client's own configuration enables
       certificate binding and the client presented that certificate.
 
-   *  If the client inspects the grant, check that the claim and
-      parameter agree in presence and that any claim has the required
-      form and the same member name and thumbprint as the parameter.
+   *  If the client processes the grant as a JWT, check that the claim
+      and parameter agree in presence and that any claim has the
+      required form and the same member name and thumbprint as the
+      parameter.
 
    The first two checks apply even when the client treats the grant as
    opaque or the issuer encrypts it for the resource authorization
@@ -536,8 +541,12 @@ Table of Contents
    the private key associated with the grant's confirmation claim.  They
    can define when previously established possession suffices.  Only the
    Token Exchange procedure in Section 4.2 requires proof in each
-   issuance request.  The redemption requirements in Section 3 apply
-   however the grant was issued.
+   issuance request.
+
+   The client needs to know which key or certificate to use at
+   redemption.  It can learn this through the issuance interface or
+   prior provisioning, for example.  The redemption requirements in
+   Section 3 apply however the grant was issued.
 
 5.  Authorization Server Metadata
 
@@ -903,8 +912,10 @@ Appendix A.  Open Issues
    5.  Key holder and client identity.  Should the base specification
        define relationships between the confirmation key and the client,
        subject, or actor, or leave these relationships to grant
-       profiles?  Issue #31 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-jwt-grant-pop/issues/31)
+       profiles?  Under what conditions, if any, can proof of possession
+       take the place of client authentication?  Issue #31
+       (https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
+       pop/issues/31)
 
    6.  Binding of issued tokens.  Should sender constraint of access
        tokens be mandatory?  Should transitions between keys or
