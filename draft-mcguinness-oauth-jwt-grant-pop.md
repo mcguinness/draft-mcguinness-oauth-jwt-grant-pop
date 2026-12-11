@@ -157,7 +157,11 @@ The client uses a grant type that the resource authorization server supports and
 
 For a DPoP-bound grant, the client MUST include a DPoP proof in the DPoP HTTP header field, signed with the key identified by the grant. For a certificate-bound grant, the client MUST present the identified certificate over mutual TLS, using the mutual-TLS token endpoint alias when the server publishes one ({{Section 5 of RFC8705}}). The client MUST omit the DPoP header when redeeming a certificate-bound grant.
 
-In {{ex-redeem}}, the client redeems the grant in {{ex-grant}} at the resource authorization server. The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
+The client ensures that the grant's audience is appropriate for the resource authorization server ({{Section 4 of RFC10070}}). For an encrypted grant, the client can use trusted audience information from the profile or configuration ({{non-enforcing-consumers}}).
+
+In {{ex-redeem}}, the client redeems the grant in {{ex-grant}}. The grant's audience is the server's issuer identifier, `https://as.example/`. The client signs the DPoP proof for the server's token endpoint, `https://as.example/token`.
+
+The HTTP examples show form parameters before URL encoding, add line breaks for readability, and truncate tokens.
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -186,9 +190,11 @@ The server MUST NOT consume or otherwise invalidate a grant solely because it re
 
 ## Issued Token Binding {#token-response}
 
-When a resource authorization server issues an access token for a key-bound grant, it SHOULD sender-constrain the access token. If the server sender-constrains an access token or refresh token by proof of possession at redemption, it MUST apply the grant's binding. For a DPoP-bound grant, use the same DPoP key. For a certificate-bound grant, use the same certificate. A TLS certificate used for client authentication during redemption of a DPoP-bound grant does not change this rule. If the grant profile, the client's registration, or server policy requires a binding of the issued tokens that the server cannot apply in this way, the server MUST reject the request with `invalid_grant`.
+When redeeming a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. If it binds an access token or refresh token to a key or certificate in that response, it MUST use the same DPoP key or the same certificate as the grant. A TLS certificate used for client authentication during redemption of a DPoP-bound grant does not change this rule.
 
-For a DPoP-bound access token the server returns `token_type=DPoP` ({{Section 5 of RFC9449}}). Certificate-bound access tokens follow {{Section 3 of RFC8705}}. A client that requires a DPoP-bound access token checks the returned token type as specified in {{Section 5 of RFC9449}}. Proof of possession at redemption establishes the binding of the grant even when the profile permits issuance of a bearer access token.
+For a key-bound grant, the server MUST reject the request with `invalid_grant` if it cannot use the grant's key or certificate to satisfy a token binding requirement of the grant profile, the client's registration, or server policy.
+
+For a DPoP-bound access token, the server returns `token_type=DPoP` ({{Section 5 of RFC9449}}). Certificate-bound access tokens follow {{Section 3 of RFC8705}}. A client that requires a DPoP-bound access token checks the returned token type as specified in {{Section 5 of RFC9449}}. Proof of possession at redemption verifies the binding of the grant even when the profile permits issuance of a bearer access token.
 
 The same-key or same-certificate requirement applies only to tokens issued in the redemption response. Subsequent refresh operations follow the applicable OAuth specifications.
 
@@ -243,7 +249,9 @@ The issuer MUST NOT bind the grant to a key or certificate whose possession was 
 
 ## Token Exchange Response {#cnf-param}
 
-This specification uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. The issuing authorization server MUST set `token_type` to `N_A` for a JWT authorization grant ({{Section 2.2.1 of RFC8693}}). For a bound grant, it MUST include a `cnf` response parameter containing the same member name and thumbprint as the grant's `cnf` claim; for an unbound grant, it MUST omit the parameter. The response parameter describes the JWT grant alone. Its presence or absence conveys no information about the protection of an accompanying refresh token ({{refresh-tokens}}).
+This specification uses the existing `cnf` token response parameter ({{Section 3.2 of RFC9201}}) when the credential issued in the `access_token` field is a JWT authorization grant. The issuing authorization server MUST set `token_type` to `N_A` for a JWT authorization grant ({{Section 2.2.1 of RFC8693}}).
+
+For a bound grant, the issuer MUST include a `cnf` response parameter with the same JSON object as the grant's `cnf` claim ({{format}}). For an unbound grant, it MUST omit the parameter. The response parameter describes the JWT grant alone. Its presence or absence conveys no information about the protection of an accompanying refresh token ({{refresh-tokens}}).
 
 The response to {{ex-binding-request}} carries the grant in {{ex-grant}}. The client can read the thumbprint directly from the response.
 
@@ -251,6 +259,7 @@ The response to {{ex-binding-request}} carries the grant in {{ex-grant}}. The cl
 HTTP/1.1 200 OK
 Content-Type: application/json
 Cache-Control: no-store
+Pragma: no-cache
 
 {
   "access_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjE2In0...",
@@ -268,13 +277,15 @@ Before using the grant, the client MUST perform the following checks and discard
 
 * Verify that `issued_token_type` identifies a representation expected for the grant under the profile or exchange context, and that `token_type` is `N_A`, compared case-insensitively ({{Section 2.2.1 of RFC8693}}).
 * Require `cnf` if the client requires binding. If present, the parameter must have the form in {{format}} and match an expected binding. For a DPoP request, the expected binding is the proof key. Otherwise, a certificate binding is expected only when the grant profile or the client's own configuration enables certificate binding and the client presented that certificate.
-* If the client processes the grant as a JWT, check that the claim and parameter agree in presence and that any claim has the required form and the same member name and thumbprint as the parameter.
+* If the client processes the grant as a JWT, check that the `cnf` claim and the `cnf` response parameter are both present or both absent. If present, check that the claim has the required form and the same member name and thumbprint as the parameter.
 
 The first two checks apply even when the client treats the grant as opaque or the issuer encrypts it for the resource authorization server {{RFC7516}}. The parameter reports the issuer's decision. The resource authorization server enforces the binding in the validated grant ({{processing}}).
 
 ## Other Issuance Interfaces {#other-issuance}
 
-Other specifications can define mechanisms for issuing key-bound JWT authorization grants. Such mechanisms MUST establish possession of the private key associated with the grant's confirmation claim. They can define when previously established possession suffices. Only the Token Exchange procedure in {{issuer-processing}} requires proof in each issuance request.
+To issue a key-bound grant through Token Exchange, the issuer must establish possession in that exchange request ({{issuer-processing}}).
+
+Other specifications can define mechanisms for issuing key-bound JWT authorization grants. Such mechanisms MUST establish possession of the private key associated with the grant's confirmation claim. They can define when previously established possession suffices.
 
 The client needs to know which key or certificate to use at redemption. It can learn this through the issuance interface or prior provisioning, for example. The redemption requirements in {{redemption}} apply however the grant was issued.
 
@@ -308,13 +319,17 @@ The following server advertises enforcement of both grant binding methods.
 
 Clients and issuers can use metadata validated under {{Section 3 of RFC8414}} as evidence for the listed methods. An absent parameter supplies no such evidence. Support for DPoP signing algorithms, certificate-bound access tokens, or mutual-TLS client authentication alone does not indicate that the server enforces grant bindings.
 
+When an audience is a token endpoint URL, the client or issuer needs a trusted association between that URL and the resource authorization server's issuer identifier. A matching `token_endpoint` value in the metadata alone does not establish that association ({{Section 1 of RFC10070}}).
+
 # Security Considerations {#security}
 
 The security considerations of {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}}, {{Section 5 of RFC8693}}, {{Section 11 of RFC9449}}, and {{Section 7 of RFC8705}} apply.
 
 ## Non-Enforcing Recipients and Grant Type Substitution {#non-enforcing-consumers}
 
-A deployment that relies on sender constraint needs to establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Omitting the binding because one audience does not enforce it also removes the protection at audiences that do. Validated metadata, trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can rely on trusted information about its audiences from the profile or configuration.
+A deployment that relies on sender constraint needs to establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Omitting the binding because one audience does not enforce it also removes the protection at audiences that do.
+
+Validated metadata ({{as-metadata}}), trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can identify the intended recipients from trusted information in the profile or configuration.
 
 The profile or deployment determines whether to narrow the audience and whether the issuer needs evidence of enforcement before issuing the grant.
 
