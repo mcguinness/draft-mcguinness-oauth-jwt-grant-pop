@@ -102,7 +102,7 @@ The client signs a fresh DPoP proof for each endpoint with K. The issuer identif
 
 This specification builds on the DPoP grant binding in {{JWT-DPOP-GRANT}} and uses the response signaling proposed in {{TE-CNF}} for JWT authorization grants. A grant profile can require binding, restrict the confirmation methods, require sender-constrained access tokens, or specify additional grant validation and client authentication requirements. The profile can also define the relationship of the key holder to a client, subject, actor, or workload.
 
-General-purpose processing of sender-constrained Token Exchange inputs, key substitution and confirmation method transitions are outside the scope of this specification. Client identification and authentication use existing mechanisms. Refresh token lifecycles, workload key provisioning and attestation, and extensions to the set of confirmation methods are also outside its scope.
+Processing of sender-constrained Token Exchange inputs beyond the proof of possession in {{issuer-processing}}, key substitution, and confirmation method transitions are outside the scope of this specification. Client identification and authentication use existing mechanisms. Refresh token lifecycles, workload key provisioning and attestation, and extensions to the set of confirmation methods are also outside its scope.
 
 {::boilerplate bcp14-tagged}
 
@@ -225,7 +225,7 @@ For certificate binding, the client uses mutual TLS and presents the certificate
 
 ## Issuing Authorization Server Processing {#issuer-processing}
 
-The issuing authorization server MUST validate the exchange under {{RFC8693}}, including the subject token and any actor token. It MUST NOT disregard an input token's sender constraint, whether conveyed in the token or obtained through token validation or server records. To accept a sender-constrained input, the server MUST apply independently defined authorization and proof-of-possession rules and verify that the request satisfies them. If no such rules apply, the server MUST reject the exchange with `invalid_request`. A request for a particular output binding, or the requesting client's presence in an input token's audience, does not by itself satisfy an input constraint.
+The issuing authorization server MUST validate the exchange under {{RFC8693}}, including the subject token and any actor token. It MUST NOT disregard an input token's sender constraint, whether conveyed in the token or obtained through token validation or server records. To accept a sender-constrained input, the server MUST verify that the request proves possession of each key or certificate to which the input is bound: a DPoP key by a valid DPoP proof whose public key matches it as in {{dpop-binding}}, and a certificate by a matching client certificate on the mutual-TLS connection as in {{mtls-binding}}. If the request does not, the server MUST reject the exchange with `invalid_request`, unless another specification or the grant profile defines how such an exchange is authorized and possession is established. A request for a particular output binding, or the requesting client's presence in an input token's audience, does not by itself satisfy an input constraint.
 
 The server determines which grant bindings are permitted by the grant profile, server capabilities, and policy, and whether binding is required. It MUST validate any DPoP proof presented in the exchange under {{Section 4.3 of RFC9449}}, even when the server will not issue a DPoP-bound grant. It MUST reject an invalid proof with `invalid_dpop_proof`, or issue a `use_dpop_nonce` challenge with a DPoP-Nonce header when required by {{Section 8 of RFC9449}}.
 
@@ -335,7 +335,7 @@ Possession identifies the private key available to the presenter. Its relationsh
 
 ## Theft of Token Exchange Inputs
 
-A stolen bearer subject or actor token can be exchanged by a party that meets the issuer's other requirements. That party can request an output grant bound to its own key. Binding the output is therefore no remedy for theft of an input. For a sender-constrained input the issuer needs applicable rules for authorizing the exchange and enforcing the input constraint ({{issuer-processing}}). This applies also when a resource server is authorized to receive an access token and subsequently presents it for exchange.
+A stolen bearer subject or actor token can be exchanged by a party that meets the issuer's other requirements. That party can request an output grant bound to its own key. Binding the output is therefore no remedy for theft of an input. For a sender-constrained input, the issuing authorization server requires proof of possession unless another specification or the grant profile defines how the exchange is authorized ({{issuer-processing}}). This applies also when a resource server is authorized to receive an access token and subsequently presents it for exchange.
 
 # Privacy Considerations {#privacy}
 
