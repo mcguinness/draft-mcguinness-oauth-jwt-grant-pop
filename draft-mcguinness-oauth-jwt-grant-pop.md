@@ -319,7 +319,7 @@ The issuer uses the grant profile, its capabilities, and its policy to determine
 
 An issuer that does not support DPoP MUST reject a request containing a DPoP header with `invalid_request`.
 
-An issuer that supports DPoP MUST validate any DPoP proof it receives under {{Section 4.3 of RFC9449}}, even if the grant cannot be DPoP-bound. It MUST return `invalid_dpop_proof` for an invalid proof or, when a nonce challenge is required, `use_dpop_nonce` with a DPoP-Nonce header ({{Section 8 of RFC9449}}).
+An issuer that supports DPoP MUST validate any DPoP proof it receives under {{Section 4.3 of RFC9449}}, even when DPoP binding is not permitted for the grant. It MUST return `invalid_dpop_proof` for an invalid proof or, when a nonce challenge is required, `use_dpop_nonce` with a DPoP-Nonce header ({{Section 8 of RFC9449}}).
 
 For an otherwise acceptable exchange, the issuer MUST select the grant binding as follows.
 
