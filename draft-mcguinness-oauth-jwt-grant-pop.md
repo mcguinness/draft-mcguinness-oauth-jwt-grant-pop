@@ -232,7 +232,7 @@ The server determines which grant bindings are permitted by the grant profile, s
 For an otherwise acceptable exchange, the server MUST apply the following rules to select the grant binding.
 
 1. If the request has a valid DPoP proof and a DPoP binding is permitted, bind the grant to the proof's public key ({{dpop-binding}}).
-2. If the request has a valid DPoP proof but DPoP binding is unavailable for this grant, issue an unbound grant if binding is optional. If binding is required, reject the exchange with `invalid_target`. In neither case may the server select a TLS certificate in place of the DPoP key.
+2. If the request has a valid DPoP proof but DPoP binding is not permitted for this grant, issue an unbound grant if binding is optional. If binding is required, reject the exchange with `invalid_target`. In neither case may the server select a TLS certificate in place of the DPoP key.
 3. If there is no DPoP proof and certificate binding is enabled for this grant, bind the grant to the certificate presented in the mutual-TLS handshake, if present ({{mtls-binding}}).
 4. If no binding applies and binding is optional, normal Token Exchange processing applies and any grant issued is unbound. If binding is required, reject the exchange. If a DPoP proof would satisfy the requirement, return `invalid_dpop_proof`. Otherwise, if presenting a missing client certificate would satisfy the requirement, return `invalid_request`. In all other cases return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
 
