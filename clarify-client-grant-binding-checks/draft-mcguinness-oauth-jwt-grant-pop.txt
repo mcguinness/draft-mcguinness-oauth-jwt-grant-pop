@@ -341,10 +341,10 @@ Table of Contents
    grant with a DPoP header.  With a matching certificate and valid
    proof, return invalid_request.
 
-   A client required to send DPoP on every token request cannot redeem a
-   certificate-bound grant at that server.  This includes a client
-   registered with dpop_bound_access_tokens set to true (Section 5.2 of
-   [RFC9449]).
+   A client that a server requires to send DPoP on every token request
+   cannot redeem a certificate-bound grant at that server.  This
+   includes a client registered with dpop_bound_access_tokens set to
+   true (Section 5.2 of [RFC9449]).
 
    The server MUST NOT consume or otherwise invalidate a grant solely
    because it rejects the request.  After a nonce challenge, the client
