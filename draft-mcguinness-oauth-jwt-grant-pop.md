@@ -302,7 +302,7 @@ The security considerations of {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}
 
 ## Non-Enforcing Recipients and Grant Type Substitution {#non-enforcing-consumers}
 
-A deployment that relies on sender constraint MUST establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Validated metadata, trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can rely on trusted information about its audiences from the profile or configuration.
+A deployment that relies on sender constraint needs to establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Validated metadata, trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can rely on trusted information about its audiences from the profile or configuration.
 
 The profile or deployment determines whether to narrow the audience and whether the issuer needs evidence of enforcement before issuing the grant.
 
