@@ -270,7 +270,7 @@ The client checks the binding before using the grant. After a DPoP request the e
 * The response includes `cnf` and any check on a bound grant fails. The token type MUST be `N_A`, the parameter MUST have the form in {{format}}, and its member name and thumbprint MUST match the expected binding.
 * The client can read the grant and the parameter and claim differ in presence, member name, or thumbprint, or the claim is malformed.
 
-Only the last check requires reading the grant. The client applies all the response checks even if it treats the grant as opaque or the issuer encrypted it for the resource authorization server {{RFC7516}}. With optional binding, absence of the parameter signals an unbound grant. The response parameter communicates the issuer's decision over the TLS-protected token endpoint. Only the resource authorization server can enforce it, and it MUST use the validated grant as its source of the binding ({{processing}}).
+Only the last check requires reading the grant. The client applies all the response checks even if it treats the grant as opaque or the issuer encrypted it for the resource authorization server {{RFC7516}}. With optional binding, absence of the parameter signals an unbound grant. The response parameter communicates the issuer's decision over the TLS-protected token endpoint. Only the resource authorization server can enforce it, and that server uses the validated grant as its source of the binding ({{processing}}).
 
 ## Other Issuance Interfaces {#other-issuance}
 
