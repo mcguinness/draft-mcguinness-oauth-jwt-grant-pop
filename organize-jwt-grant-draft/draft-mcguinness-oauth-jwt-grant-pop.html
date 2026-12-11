@@ -1516,6 +1516,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
         <h3 id="name-issuing-authorization-serve">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-issuing-authorization-serve" class="section-name selfRef">Issuing Authorization Server Processing</a>
         </h3>
+<p id="section-4.2-1">If the issuer rejects the exchange at any stage, it <span class="bcp14">MUST NOT</span> consume a single-use subject or actor token, including by rotating a refresh token.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <div id="validate-inputs">
 <section id="section-4.2.1">
           <h4 id="name-validating-the-exchange-and">
@@ -1564,7 +1565,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           </ol>
 <p id="section-4.2.3-3">If binding is optional and the issuer selects no binding, it can issue an unbound grant under <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#section-4.2.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.2.3-4">The issued grant <span class="bcp14">MUST</span> reflect the selection. For a selected key or certificate, include a <code>cnf</code> claim with the corresponding member and thumbprint (<a href="#dpop-binding" class="auto internal xref">Section 2.1</a>, <a href="#mtls-binding" class="auto internal xref">Section 2.2</a>). If no binding was selected, omit the claim. The issuer <span class="bcp14">MUST NOT</span> bind a grant to a key or certificate whose possession was not established in this request.<a href="#section-4.2.3-4" class="pilcrow">¶</a></p>
-<p id="section-4.2.3-5">On rejection, the issuer <span class="bcp14">MUST NOT</span> consume a single-use subject or actor token, including by rotating a refresh token. A successful exchange can consume such an input even if the client later discards the grant. If the issuer also issues a refresh token, <a href="#refresh-tokens" class="auto internal xref">Section 3.3.1</a> applies independently of the selected grant binding.<a href="#section-4.2.3-5" class="pilcrow">¶</a></p>
+<p id="section-4.2.3-5">A successful exchange can consume a single-use subject or actor token even if the client later discards the grant. If the issuer also issues a refresh token, <a href="#refresh-tokens" class="auto internal xref">Section 3.3.1</a> applies independently of the selected grant binding.<a href="#section-4.2.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

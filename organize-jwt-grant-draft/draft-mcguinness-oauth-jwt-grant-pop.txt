@@ -440,6 +440,10 @@ Table of Contents
 
 4.2.  Issuing Authorization Server Processing
 
+   If the issuer rejects the exchange at any stage, it MUST NOT consume
+   a single-use subject or actor token, including by rotating a refresh
+   token.
+
 4.2.1.  Validating the Exchange and Its Inputs
 
    The issuing authorization server MUST validate the exchange under
@@ -512,11 +516,10 @@ Table of Contents
    omit the claim.  The issuer MUST NOT bind a grant to a key or
    certificate whose possession was not established in this request.
 
-   On rejection, the issuer MUST NOT consume a single-use subject or
-   actor token, including by rotating a refresh token.  A successful
-   exchange can consume such an input even if the client later discards
-   the grant.  If the issuer also issues a refresh token, Section 3.3.1
-   applies independently of the selected grant binding.
+   A successful exchange can consume a single-use subject or actor token
+   even if the client later discards the grant.  If the issuer also
+   issues a refresh token, Section 3.3.1 applies independently of the
+   selected grant binding.
 
 4.3.  Token Exchange Response
 
