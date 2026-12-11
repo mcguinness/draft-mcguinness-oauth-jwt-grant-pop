@@ -302,7 +302,7 @@ The security considerations of {{Section 8 of RFC7521}}, {{Section 6 of RFC7523}
 
 ## Non-Enforcing Recipients and Grant Type Substitution {#non-enforcing-consumers}
 
-A deployment that relies on sender constraint needs to establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Validated metadata, trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can rely on trusted information about its audiences from the profile or configuration.
+A deployment that relies on sender constraint needs to establish that every authorized recipient enforces the grant's confirmation method. A grant with two audiences can still be redeemed without the key at an audience that ignores the binding. Omitting the binding because one audience does not enforce it also removes the protection at audiences that do. Validated metadata, trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can rely on trusted information about its audiences from the profile or configuration.
 
 The profile or deployment determines whether to narrow the audience and whether the issuer needs evidence of enforcement before issuing the grant.
 
@@ -388,7 +388,7 @@ Issues #27, #29, #30, and #48 concern core protocol decisions. Issues #28, #31, 
 4. Confirmation methods. Should a particular confirmation method be mandatory to implement? Are there interoperability requirements for additional confirmation methods or representations? [Issue #30](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
 5. Key holder and client identity. Should the base specification define relationships between the confirmation key and the client, subject, or actor, or leave these relationships to grant profiles? [Issue #31](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
 6. Binding of issued tokens. Should sender constraint of access tokens be mandatory? Should transitions between keys or confirmation methods be permitted? Are additional refresh token binding requirements needed at issuance or redemption? [Issue #48](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48)
-7. Sender-constrained Token Exchange inputs. Should authorization and proof-of-possession requirements for sender-constrained inputs be defined here or in a separate specification? [Issue #69](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/69)
+7. Sender-constrained Token Exchange inputs. Should authorization and proof-of-possession requirements for sender-constrained inputs be defined here or in a separate specification? When may an intended recipient exchange a token without holding its confirmation key? [Issue #69](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/69)
 8. Establishing possession at issuance. Under what conditions may an issuer rely on previously established key possession rather than proof in the issuance request? [Issue #71](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/71)
 9. Confirmation response parameter. Should the Token Exchange use of the confirmation response parameter extend to issued token types other than JWT authorization grants? [Issue #72](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/72)
 
