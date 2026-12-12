@@ -302,7 +302,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 To request certificate binding, the client presents the certificate it will use at redemption. It uses the issuer's mutual-TLS token endpoint alias if the issuer publishes one ({{Section 5 of RFC8705}}).
 
-The grant profile or issuer configuration must enable certificate binding for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
+Certificate binding applies only if the grant profile or issuer configuration enables it for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
 
 Using a certificate for client authentication does not by itself enable certificate binding. Where certificate binding is enabled, the selection in {{grant-binding-selection}} does not depend on whether the client also uses the certificate for client authentication. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself enable grant binding. This specification defines no additional request parameter or client metadata.
 
@@ -415,7 +415,7 @@ The `cnf` response parameter reports the issuer's decision. The resource authori
 
 ## Other Issuance Mechanisms {#other-issuance-mechanisms}
 
-To issue a key-bound grant through Token Exchange, the issuer must establish possession in that exchange request ({{token-exchange-request-processing}}).
+A key-bound grant issued through Token Exchange requires proof of possession in that exchange request ({{token-exchange-request-processing}}).
 
 Other mechanisms for issuing key-bound grants MUST establish possession of the private key associated with the grant's `cnf` claim. They can define when previously established possession suffices.
 
@@ -513,7 +513,7 @@ Counting a failed request as a redemption lets a party without the key exhaust a
 
 A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.
 
-At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity must apply the client authentication requirements of the grant profile and server policy.
+At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy ({{authorization-grant-processing}}).
 
 ## Theft of Token Exchange Inputs
 
