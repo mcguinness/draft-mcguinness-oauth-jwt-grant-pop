@@ -136,7 +136,7 @@ Key-bound grant (bound grant):
 : A JWT authorization grant with a `cnf` claim as defined in {{grant-format-and-confirmation-methods}}. The grant is DPoP-bound if the claim has a `jkt` member and certificate-bound if the claim has an `x5t#S256` member. A grant without a `cnf` claim is unbound.
 
 Grant profile:
-: A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, actor, or workload.
+: A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, workload, or actor.
 
 # Grant Format and Confirmation Methods {#grant-format-and-confirmation-methods}
 
@@ -511,7 +511,9 @@ Counting a failed request as a redemption lets a party without the key exhaust a
 
 ## Key Possession and Client Identity
 
-A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor. The resource authorization server relies on the issuer to establish possession of that private key at issuance and to make any association the grant profile defines.
+A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.
+
+The resource authorization server relies on the issuer to establish possession of the private key when issuing a key-bound grant. Proof of possession at redemption cannot establish whether the issuer associated the key with the correct client, subject, workload, or actor.
 
 At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy ({{authorization-grant-processing}}).
 
@@ -575,7 +577,7 @@ Feedback is especially welcome on the grant type, binding requests, mandatory co
 2. Alignment with other specifications. What additional requirements are needed to integrate this specification with {{ID-JAG}}, {{ID-CHAINING}}, and {{WAG}}? [Issue #28](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/28)
 3. Requesting and requiring binding. If the client requests binding, should the issuer be required to bind the grant or reject the exchange? Should the client be able to request a binding independently of the proof required for an input token? Is additional signaling needed to request binding or discover which methods a recipient enforces? [Issue #29](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/29)
 4. Confirmation methods. Should all implementations support a common confirmation method? Are additional methods or representations needed for interoperability? [Issue #30](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30)
-5. Key holder and client identity. Should this specification or individual grant profiles define how the key relates to the client, subject, or actor? When, if ever, can proof of possession take the place of client authentication? [Issue #31](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
+5. Key holder and client identity. Should this specification or individual grant profiles define how the key relates to the client, subject, workload, or actor? When, if ever, can proof of possession take the place of client authentication? [Issue #31](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31)
 6. Binding of issued tokens. Should servers be required to sender-constrain access tokens? Should they be allowed to change keys or confirmation methods? Are additional rules needed for refresh token binding at issuance or redemption? [Issue #48](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48)
 7. Sender-constrained Token Exchange inputs. Should authorization and proof-of-possession requirements for sender-constrained inputs be defined here or in a separate specification? When may an intended recipient exchange a token without holding its confirmation key? [Issue #69](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/69)
 8. Establishing possession at issuance. When can an issuer rely on earlier proof of possession? When is a fresh proof needed in the issuance request? [Issue #71](https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/71)
