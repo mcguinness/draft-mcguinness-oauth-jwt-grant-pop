@@ -342,7 +342,7 @@ For an exchange that passes validation, including any DPoP proof, the issuer MUS
 | Absent | All other cases | None |
 {: #binding-selection title="Grant Binding Selection"}
 
-Certificate binding requires the client to present the certificate and prove possession of the corresponding private key in the TLS handshake for this request.
+In {{binding-selection}}, "possession established" means that the client presented a TLS client certificate and proved possession of the corresponding private key in the TLS handshake for this request.
 
 ### Grant Issuance and Error Responses {#apply-binding}
 
