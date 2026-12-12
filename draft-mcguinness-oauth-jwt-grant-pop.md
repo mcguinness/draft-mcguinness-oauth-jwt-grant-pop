@@ -228,9 +228,9 @@ Before issuing tokens, the resource authorization server MUST verify that the fo
 
 The server MUST return `invalid_grant` for a JWT access token, a missing required `cnf` claim, a malformed `cnf` claim, or an unsupported or disallowed confirmation method. The errors for proof validation are specified below.
 
-The server MUST apply mutually exclusive validation rules to different kinds of JWTs ({{Sections 3.11 and 3.12 of RFC8725}}). It compares `typ` values as specified in {{Section 4.1.9 of RFC7515}}. For a Nested JWT, it uses the `typ` value of the inner JWT ({{Section 3.11 of RFC8725}}).
-
 The `cnf` checks override the default in {{Section 3.1 of RFC7800}}, under which recipients ignore confirmation members they do not understand.
+
+The server MUST apply mutually exclusive validation rules to different kinds of JWTs ({{Sections 3.11 and 3.12 of RFC8725}}). It compares `typ` values as specified in {{Section 4.1.9 of RFC7515}}. For a Nested JWT, it uses the `typ` value of the inner JWT ({{Section 3.11 of RFC8725}}).
 
 The server MUST enforce the client authentication and authorization requirements of OAuth, the grant profile, and server policy independently of the grant binding.
 
