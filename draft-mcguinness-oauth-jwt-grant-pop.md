@@ -82,7 +82,7 @@ Grant profiles can differ in how grants are issued, which claims they require, a
 
 To bind a grant, the issuer identifies the DPoP key or mutual-TLS client certificate in the grant's `cnf` claim ({{grant-format-and-confirmation-methods}}).
 
-The `jwt-pop` grant type requires a key-bound grant. A client can also use `jwt-bearer` for a key-bound grant when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the server verifies the binding at redemption ({{authorization-grant-redemption}}).
+The `jwt-pop` grant type ({{access-token-request}}) requires a key-bound grant. A client can also use the `jwt-bearer` grant type ({{Section 2.1 of RFC7523}}) for a key-bound grant when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the server verifies the binding at redemption ({{authorization-grant-redemption}}).
 
 For a key-bound grant, the server uses the grant's key or certificate for any access token or refresh token it binds at redemption ({{access-token-response}}). It can advertise the confirmation methods it enforces ({{authorization-server-metadata}}).
 
