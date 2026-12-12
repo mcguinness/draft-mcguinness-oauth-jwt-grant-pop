@@ -84,7 +84,7 @@ To bind a grant, the issuer identifies the DPoP key or mutual-TLS client certifi
 
 The `jwt-pop` grant type requires a key-bound grant. A client can also use `jwt-bearer` for a key-bound grant when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the server verifies the binding at redemption ({{authorization-grant-redemption}}).
 
-For a key-bound grant, the server uses the same key or certificate for any access token or refresh token it binds at redemption ({{access-token-response}}). It can advertise the confirmation methods it enforces ({{authorization-server-metadata}}).
+For a key-bound grant, the server uses the grant's key or certificate for any access token or refresh token it binds at redemption ({{access-token-response}}). It can advertise the confirmation methods it enforces ({{authorization-server-metadata}}).
 
 A client can obtain a grant in one trust domain and redeem it in another, as in {{ID-JAG}} and {{ID-CHAINING}}. It can also obtain a grant from a workload identity provider, as in {{WAG}}.
 
