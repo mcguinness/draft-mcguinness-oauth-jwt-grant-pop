@@ -250,7 +250,7 @@ The server MUST NOT consume or otherwise invalidate a grant solely because it re
 
 ## Access Token Response {#access-token-response}
 
-When redeeming a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. If the server binds an access token or refresh token to a key or certificate in the redemption response, it MUST use the same DPoP key or certificate as the grant.
+When a client redeems a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. If the server binds an access token or refresh token to a key or certificate in the redemption response, it MUST use the same DPoP key or certificate as the grant.
 
 For example, if the client redeems a DPoP-bound grant and authenticates with mutual TLS, the server still uses the DPoP key for any token binding.
 
