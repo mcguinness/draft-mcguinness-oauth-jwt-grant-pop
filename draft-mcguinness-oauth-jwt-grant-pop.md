@@ -37,6 +37,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7515:
   RFC7519:
   RFC7521:
   RFC7523:
@@ -225,6 +226,8 @@ Before issuing tokens, the resource authorization server MUST perform the follow
 * If `cnf` is present, check its form ({{format}}) and confirm that the method is supported and permitted. Return `invalid_grant` for a malformed claim or an unsupported or disallowed method. Verify possession as described below.
 * Enforce the client authentication and authorization requirements of OAuth, the grant profile, and server policy independently of the grant binding.
 
+The server compares `typ` values as specified in {{Section 4.1.9 of RFC7515}}. For a Nested JWT, it uses the `typ` value of the inner JWT ({{Section 3.11 of RFC8725}}).
+
 The `cnf` checks override the default in {{Section 3.1 of RFC7800}}, under which recipients ignore confirmation members they do not understand.
 
 A profile can permit redemption without separate client authentication ({{Section 3.1 of RFC7523}}). A client can also authenticate with mutual TLS while redeeming a DPoP-bound grant.
@@ -252,6 +255,8 @@ For a key-bound grant, the server MUST reject the request with `invalid_grant` i
 For a DPoP-bound access token, the server returns `token_type=DPoP`. A client that requires a DPoP-bound access token checks the returned token type ({{Section 5 of RFC9449}}). Certificate-bound access tokens follow {{Section 3 of RFC8705}}.
 
 The server verifies the grant binding even when it issues a bearer access token. The requirement to use the grant's key or certificate applies only to tokens in the redemption response. Subsequent refresh requests follow the applicable OAuth specifications.
+
+For an unbound grant, a profile can specify how to request a binding for the access token. For example, {{Appendix B.3 of ID-CHAINING}} gives the `requested_cnf` claim as one way to do this. The claim does not bind the grant itself.
 
 ### Refresh Token Binding {#refresh-tokens}
 
@@ -291,7 +296,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 {: #ex-binding-request title="Token Exchange Request with a DPoP Proof"}
 
-To request certificate binding, the client presents the certificate it will use at redemption. It uses the issuer's mutual-TLS token endpoint alias if the issuer publishes one ({{Section 5 of RFC8705}}). The grant profile or issuer configuration must enable certificate binding for the grant.
+To request certificate binding, the client presents the certificate it will use at redemption. It uses the issuer's mutual-TLS token endpoint alias if the issuer publishes one ({{Section 5 of RFC8705}}).
+
+The grant profile or issuer configuration must enable certificate binding for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
 
 Using a certificate for client authentication alone does not request grant binding. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself request grant binding. This specification defines no additional request parameter or client metadata.
 
@@ -411,6 +418,8 @@ Whenever the server accepts a JWT authorization grant that uses a listed method,
 
 A resource authorization server that supports `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Clients register the grant type using the `grant_types` metadata parameter ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
+A server can require key binding for a registered client's JWT authorization grants by registering the client for `jwt-pop` and not `jwt-bearer` in its `grant_types`. The server then rejects that client's `jwt-bearer` requests with `unauthorized_client` ({{Section 5.2 of RFC6749}}).
+
 The following example shows a server that advertises both confirmation methods.
 
 ~~~ json
@@ -447,6 +456,8 @@ A deployment that relies on sender constraint needs to establish that every auth
 Validated metadata ({{as-metadata}}), trusted configuration, or a profile requirement can establish enforcement. For an encrypted grant, the client can identify the intended recipients from trusted information in the profile or configuration.
 
 The profile or deployment determines whether to narrow the audience and whether the issuer needs evidence of enforcement before issuing the grant.
+
+Before retrieving metadata for a requested audience, the grant issuer checks that its policy permits both the audience and the metadata location. This prevents a client from directing the issuer to arbitrary URLs ({{Sections 2.9 and 3.10 of RFC8725}}).
 
 The signed JWT does not cover the `grant_type` request parameter. A holder can present the same assertion with `jwt-bearer` even if the legitimate client would use `jwt-pop`. The checks in {{processing}} therefore apply under either grant type.
 
