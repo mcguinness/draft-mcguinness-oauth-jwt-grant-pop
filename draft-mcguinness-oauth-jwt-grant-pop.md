@@ -513,7 +513,7 @@ Counting a failed request as a redemption lets a party without the key exhaust a
 
 A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.
 
-The resource authorization server relies on the issuer to establish possession of the private key when issuing a key-bound grant. Proof of possession at redemption cannot establish whether the issuer associated the key with the correct client, subject, or actor.
+The resource authorization server relies on the issuer to establish possession of the private key when issuing a key-bound grant. Proof of possession at redemption cannot establish whether the issuer associated the key with the correct client, subject, workload, or actor.
 
 At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy ({{authorization-grant-processing}}).
 
