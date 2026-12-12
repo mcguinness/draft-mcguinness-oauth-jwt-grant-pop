@@ -114,7 +114,7 @@ Certificate binding follows the same steps when enabled by the grant profile or 
 
 The `jwt-pop` grant type requires a key-bound grant. A client can also present a key-bound grant using `jwt-bearer` when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.
 
-This specification defines only the two confirmation methods in {{grant-format-and-confirmation-methods}}. Key substitution, changes of confirmation method, workload key provisioning, and attestation are outside its scope.
+This specification defines only the two confirmation methods in {{grant-format-and-confirmation-methods}} and no mechanism for key substitution or changes of confirmation method. Workload key provisioning and attestation are outside its scope.
 
 Other specifications and grant profiles define the authorization and proof-of-possession rules for sender-constrained Token Exchange inputs ({{input-token-validation}}). Existing OAuth specifications govern refresh tokens except as described in {{access-token-response}}.
 
