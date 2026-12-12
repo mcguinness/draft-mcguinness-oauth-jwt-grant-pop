@@ -302,7 +302,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 To request certificate binding, the client presents the certificate it will use at redemption. It uses the issuer's mutual-TLS token endpoint alias if the issuer publishes one ({{Section 5 of RFC8705}}).
 
-Certificate binding applies only if the grant profile or issuer configuration enables it for the grant. The profile or configuration needs to establish that the client can present the same certificate at redemption. A client might use different certificates at the two servers or lack support for grant binding.
+Certificate binding applies only if the grant profile or issuer configuration enables it for the grant. The profile or configuration needs to establish that the client can present the same certificate at redemption. A client might use different certificates at the issuer and the resource authorization server, or lack support for grant binding.
 
 Using a certificate for client authentication does not by itself enable certificate binding. When certificate binding is enabled, whether the certificate also authenticates the client does not affect the selection in {{grant-binding-selection}}.
 
