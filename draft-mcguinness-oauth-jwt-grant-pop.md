@@ -342,7 +342,7 @@ For an exchange that passes validation, including any DPoP proof, the issuer MUS
 | Absent | All other cases | None |
 {: #grant-binding-selection title="Grant Binding Selection"}
 
-In {{grant-binding-selection}}, "possession established" means that the client presented a TLS client certificate and proved possession of the corresponding private key in the TLS handshake for this request.
+In {{grant-binding-selection}}, "possession established" means that the client presented a TLS client certificate and proved possession of the corresponding private key on the mutual-TLS connection carrying this request ({{mutual-tls-certificate-binding}}).
 
 ### Grant Issuance and Error Responses {#grant-issuance-and-error-responses}
 
