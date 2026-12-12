@@ -256,7 +256,7 @@ For a DPoP-bound access token, the server returns `token_type=DPoP`. A client th
 
 The server verifies the grant binding even when it issues a bearer access token. The requirement to use the grant's key or certificate applies only to tokens in the redemption response. Subsequent refresh requests follow the applicable OAuth specifications.
 
-For an unbound grant, a profile can specify how to request a binding for the access token. For example, {{Appendix B.3 of ID-CHAINING}} uses the `requested_cnf` claim for this purpose. The claim does not bind the grant itself.
+For an unbound grant, a profile can specify how to request a binding for the access token. For example, {{Appendix B.3 of ID-CHAINING}} gives the `requested_cnf` claim as one way to do this. The claim does not bind the grant itself.
 
 ### Refresh Token Binding {#refresh-tokens}
 
