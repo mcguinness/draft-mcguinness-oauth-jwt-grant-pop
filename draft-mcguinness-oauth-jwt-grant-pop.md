@@ -584,7 +584,7 @@ Feedback is especially welcome on the grant type, binding requests, mandatory co
 # Acknowledgments
 {:numbered="false"}
 
-The author thanks the authors and reviewers of {{TE-CNF}}, {{JWT-DPOP-GRANT}}, and {{ID-JAG}} for their work on grant binding and confirmation signaling.
+The author thanks the authors and reviewers of {{JWT-DPOP-GRANT}} and {{ID-JAG}}, and the reviewers of {{TE-CNF}}, for their work on grant binding and confirmation signaling.
 
 # Document History
 {:numbered="false"}
