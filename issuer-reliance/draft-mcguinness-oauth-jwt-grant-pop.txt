@@ -228,7 +228,7 @@ Table of Contents
       binding, restrict confirmation methods, or require sender-
       constrained access tokens.  It can also specify additional grant
       validation and client authentication requirements or define how a
-      key relates to a client, subject, actor, or workload.
+      key relates to a client, subject, workload, or actor.
 
 2.  Grant Format and Confirmation Methods
 
@@ -916,7 +916,8 @@ Table of Contents
    The resource authorization server relies on the issuer to establish
    possession of the private key when issuing a key-bound grant.  Proof
    of possession at redemption cannot establish whether the issuer
-   associated the key with the correct client, subject, or actor.
+   associated the key with the correct client, subject, workload, or
+   actor.
 
    At issuance, a DPoP proof is not cryptographically bound to the
    accompanying client authentication (Section 11.11 of [RFC9449]).  At
@@ -1171,7 +1172,7 @@ Appendix A.  Open Issues
 
    5.  Key holder and client identity.  Should this specification or
        individual grant profiles define how the key relates to the
-       client, subject, or actor?  When, if ever, can proof of
+       client, subject, workload, or actor?  When, if ever, can proof of
        possession take the place of client authentication?  Issue #31
        (https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-
        pop/issues/31)

@@ -1356,7 +1356,7 @@ appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">�
           <dd class="break"></dd>
 <dt id="section-1.1-3.7">Grant profile:</dt>
           <dd style="margin-left: 1.5em" id="section-1.1-3.8">
-            <p id="section-1.1-3.8.1">A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, actor, or workload.<a href="#section-1.1-3.8.1" class="pilcrow">¶</a></p>
+            <p id="section-1.1-3.8.1">A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, workload, or actor.<a href="#section-1.1-3.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1894,7 +1894,7 @@ Pragma: no-cache
 <a href="#section-6.5" class="section-number selfRef">6.5. </a><a href="#name-key-possession-and-client-i" class="section-name selfRef">Key Possession and Client Identity</a>
         </h3>
 <p id="section-6.5-1">A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
-<p id="section-6.5-2">The resource authorization server relies on the issuer to establish possession of the private key when issuing a key-bound grant. Proof of possession at redemption cannot establish whether the issuer associated the key with the correct client, subject, or actor.<a href="#section-6.5-2" class="pilcrow">¶</a></p>
+<p id="section-6.5-2">The resource authorization server relies on the issuer to establish possession of the private key when issuing a key-bound grant. Proof of possession at redemption cannot establish whether the issuer associated the key with the correct client, subject, workload, or actor.<a href="#section-6.5-2" class="pilcrow">¶</a></p>
 <p id="section-6.5-3">At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.11" class="relref">Section 11.11</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy (<a href="#authorization-grant-processing" class="auto internal xref">Section 3.2</a>).<a href="#section-6.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2146,7 +2146,7 @@ Pragma: no-cache
           <p id="appendix-A-2.4.1">Confirmation methods. Should all implementations support a common confirmation method? Are additional methods or representations needed for interoperability? <a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/30">Issue #30</a><a href="#appendix-A-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-A-2.5">
-          <p id="appendix-A-2.5.1">Key holder and client identity. Should this specification or individual grant profiles define how the key relates to the client, subject, or actor? When, if ever, can proof of possession take the place of client authentication? <a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31">Issue #31</a><a href="#appendix-A-2.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-2.5.1">Key holder and client identity. Should this specification or individual grant profiles define how the key relates to the client, subject, workload, or actor? When, if ever, can proof of possession take the place of client authentication? <a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/31">Issue #31</a><a href="#appendix-A-2.5.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-A-2.6">
           <p id="appendix-A-2.6.1">Binding of issued tokens. Should servers be required to sender-constrain access tokens? Should they be allowed to change keys or confirmation methods? Are additional rules needed for refresh token binding at issuance or redemption? <a href="https://github.com/mcguinness/draft-mcguinness-oauth-jwt-grant-pop/issues/48">Issue #48</a><a href="#appendix-A-2.6.1" class="pilcrow">¶</a></p>
