@@ -397,7 +397,7 @@ Pragma: no-cache
 ~~~
 {: #ex-te-response title="Token Exchange Response for a DPoP-Bound Grant"}
 
-Before using the grant, the client MUST verify the following conditions and discard the grant if any check fails.
+Before using the grant, the client MUST verify the following conditions and discard the grant if any condition does not hold.
 
 1. `issued_token_type` identifies an expected representation of the grant under the profile or exchange context.
 2. `token_type` is `N_A`, ignoring case ({{Section 2.2.1 of RFC8693}}).
@@ -407,7 +407,7 @@ Before using the grant, the client MUST verify the following conditions and disc
    * For a request without a DPoP proof, the client expects `x5t#S256` for the presented certificate only if the grant profile or the client's own configuration enables certificate binding.
 5. When the client processes the grant as a JWT, the `cnf` claim and response parameter are both present or both absent. If both are present, the claim conforms to {{format}} and has the same member name and thumbprint as the parameter.
 
-Only the last check requires access to the JWT claims. The other checks apply even if the client treats the grant as opaque or the issuer encrypts it for the resource authorization server ({{RFC7516}}).
+Only condition 5 requires access to the JWT claims. The other conditions apply even if the client treats the grant as opaque or the issuer encrypts it for the resource authorization server ({{RFC7516}}).
 
 When binding is optional, the absence of `cnf` in the response indicates an unbound grant. The client cannot redeem an unbound grant using `jwt-pop` ({{token-request}}).
 
