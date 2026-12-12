@@ -353,7 +353,7 @@ Table of Contents
        Section 4 of [RFC10070], and the applicable grant profile.
 
    2.  The JWT satisfies the validation rules for the expected kind of
-       grant, including applicable typing requirements.  JWT access
+       JWT, including applicable typing requirements.  JWT access
        tokens, including those typed as at+jwt or application/at+jwt
        (Section 2.1 of [RFC9068]), fail this check.
 
@@ -365,22 +365,23 @@ Table of Contents
        method the server supports and permits.
 
    5.  For a key-bound grant, the client proves possession of the
-       corresponding private key as described below.
+       private key associated with the grant's cnf claim as described
+       below.
 
    The server MUST return invalid_grant for a JWT access token, a
    missing required cnf claim, a malformed cnf claim, or an unsupported
    or disallowed confirmation method.  The errors for proof validation
    are specified below.
 
+   The cnf checks override the default in Section 3.1 of [RFC7800],
+   under which recipients ignore confirmation members they do not
+   understand.
+
    The server MUST apply mutually exclusive validation rules to
    different kinds of JWTs (Sections 3.11 and 3.12 of [RFC8725]).  It
    compares typ values as specified in Section 4.1.9 of [RFC7515].  For
    a Nested JWT, it uses the typ value of the inner JWT (Section 3.11 of
    [RFC8725]).
-
-   The cnf checks override the default in Section 3.1 of [RFC7800],
-   under which recipients ignore confirmation members they do not
-   understand.
 
    The server MUST enforce the client authentication and authorization
    requirements of OAuth, the grant profile, and server policy
@@ -588,9 +589,9 @@ Table of Contents
    invalid proof or, when a nonce challenge is required, use_dpop_nonce
    with a DPoP-Nonce header (Section 8 of [RFC9449]).
 
-   After validating the exchange and any DPoP proof, the issuer MUST
-   select the grant binding according to Table 1.  The issuer MUST NOT
-   select a certificate when a DPoP header is present.
+   For an exchange that passes validation, including any DPoP proof, the
+   issuer MUST select the grant binding according to Table 1.  The
+   issuer MUST NOT select a certificate when a DPoP header is present.
 
     +=============+=============================+====================+
     | DPoP header | Condition                   | Selected binding   |
@@ -607,9 +608,9 @@ Table of Contents
 
                      Table 1: Grant Binding Selection
 
-   Certificate binding requires the client to present the certificate
-   and prove possession of the corresponding private key in the TLS
-   handshake for this request.
+   In Table 1, "possession established" means that the client presented
+   a TLS client certificate and proved possession of the corresponding
+   private key in the TLS handshake for this request.
 
 4.2.3.  Grant Issuance and Error Responses
 
@@ -684,7 +685,7 @@ Table of Contents
           Figure 6: Token Exchange Response for a DPoP-Bound Grant
 
    Before using the grant, the client MUST verify the following
-   conditions and discard the grant if any check fails.
+   conditions and discard the grant if any condition does not hold.
 
    1.  issued_token_type identifies an expected representation of the
        grant under the profile or exchange context.
@@ -706,12 +707,12 @@ Table of Contents
           binding.
 
    5.  When the client processes the grant as a JWT, the cnf claim and
-       response parameter are both present or both absent.  If present,
-       the claim conforms to Section 2 and has the same member name and
-       thumbprint as the parameter.
+       response parameter are both present or both absent.  If both are
+       present, the claim conforms to Section 2 and has the same member
+       name and thumbprint as the parameter.
 
-   Only the last check requires access to the JWT claims.  The other
-   checks apply even if the client treats the grant as opaque or the
+   Only condition 5 requires access to the JWT claims.  The other
+   conditions apply even if the client treats the grant as opaque or the
    issuer encrypts it for the resource authorization server ([RFC7516]).
 
    When binding is optional, the absence of cnf in the response
