@@ -426,7 +426,7 @@ The client needs to know which key or certificate to use at redemption. It can l
 A resource authorization server can use the following metadata parameter to advertise the confirmation methods it enforces for JWT authorization grants {{RFC8414}}.
 
 `jwt_grant_cnf_methods_supported`:
-: A nonempty JSON array listing the confirmation methods the server enforces. This specification uses the values `jkt` and `x5t#S256`.
+: A nonempty JSON array of strings listing the confirmation methods the server enforces. Each string is a Confirmation Method Value from the "JWT Confirmation Methods" registry established by {{Section 6.2 of RFC7800}}. This specification uses the values `jkt` and `x5t#S256`.
 
 The parameter is RECOMMENDED for resource authorization servers that implement this specification. It is REQUIRED if the server advertises `jwt-pop` in `grant_types_supported`.
 
