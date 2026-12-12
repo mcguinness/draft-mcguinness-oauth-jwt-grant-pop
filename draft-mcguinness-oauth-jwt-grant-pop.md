@@ -418,7 +418,7 @@ Whenever the server accepts a JWT authorization grant that uses a listed method,
 
 A resource authorization server that supports `jwt-pop` SHOULD include the full grant type URI in `grant_types_supported`. Clients register the grant type using the `grant_types` metadata parameter ({{Section 2 of RFC7591}}). The `jwt-pop` grant type has no corresponding `response_types` value.
 
-For example, a server can require key binding for a registered client's JWT authorization grants by allowing only `jwt-pop` for those grants. The client's `grant_types` then includes `jwt-pop` and excludes `jwt-bearer`.
+A server can require key binding for a registered client's JWT authorization grants by registering the client for `jwt-pop` and not `jwt-bearer` in its `grant_types`. The server then rejects that client's `jwt-bearer` requests with `unauthorized_client` ({{Section 5.2 of RFC6749}}).
 
 The following example shows a server that advertises both confirmation methods.
 
