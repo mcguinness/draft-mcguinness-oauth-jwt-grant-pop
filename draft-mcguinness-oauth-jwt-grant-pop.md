@@ -304,7 +304,7 @@ To request certificate binding, the client presents the certificate it will use 
 
 The grant profile or issuer configuration must enable certificate binding for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
 
-Using a certificate for client authentication alone does not request grant binding. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself request grant binding. This specification defines no additional request parameter or client metadata.
+Using a certificate for client authentication does not by itself enable certificate binding. Where certificate binding is enabled, the selection in {{grant-binding-selection}} does not depend on whether the client also uses the certificate for client authentication. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself enable grant binding. This specification defines no additional request parameter or client metadata.
 
 A DPoP proof affects grant binding selection even if the client sends it to satisfy an input token constraint or a client registration requirement ({{proof-validation-and-grant-binding-selection}}). A client required to send a DPoP proof cannot obtain a certificate-bound grant through this procedure.
 
