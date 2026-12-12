@@ -308,7 +308,7 @@ Using a certificate for client authentication does not by itself enable certific
 
 A DPoP proof affects grant binding selection even if the client sends it to satisfy an input token constraint or a client registration requirement ({{proof-validation-and-grant-binding-selection}}). A client required to send a DPoP proof cannot obtain a certificate-bound grant through this procedure.
 
-For example, suppose binding is optional and DPoP binding is prohibited for the grant. If the client presents a valid DPoP proof, a successful exchange returns an unbound grant. A client that requires binding discards the grant, but the exchange might already have consumed a single-use input ({{grant-issuance-and-error-responses}}, {{token-exchange-response}}).
+For example, suppose binding is optional and DPoP binding is not permitted for the grant. If the client presents a valid DPoP proof, a successful exchange returns an unbound grant. A client that requires binding discards the grant, but the exchange might already have consumed a single-use input ({{grant-issuance-and-error-responses}}, {{token-exchange-response}}).
 
 ## Token Exchange Request Processing {#token-exchange-request-processing}
 
