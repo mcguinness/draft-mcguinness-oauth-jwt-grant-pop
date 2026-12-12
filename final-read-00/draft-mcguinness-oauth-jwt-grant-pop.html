@@ -1893,7 +1893,7 @@ Pragma: no-cache
         <h3 id="name-key-possession-and-client-i">
 <a href="#section-6.5" class="section-number selfRef">6.5. </a><a href="#name-key-possession-and-client-i" class="section-name selfRef">Key Possession and Client Identity</a>
         </h3>
-<p id="section-6.5-1">A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
+<p id="section-6.5-1">A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor. The resource authorization server relies on the issuer to establish possession of that private key at issuance and to make any association the grant profile defines.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
 <p id="section-6.5-2">At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.11" class="relref">Section 11.11</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy (<a href="#authorization-grant-processing" class="auto internal xref">Section 3.2</a>).<a href="#section-6.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>

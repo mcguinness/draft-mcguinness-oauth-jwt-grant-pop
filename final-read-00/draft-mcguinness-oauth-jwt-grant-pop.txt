@@ -911,7 +911,9 @@ Table of Contents
 
    A valid proof demonstrates control of a private key.  The grant
    profile can define how that key relates to a client, subject,
-   workload, or actor.
+   workload, or actor.  The resource authorization server relies on the
+   issuer to establish possession of that private key at issuance and to
+   make any association the grant profile defines.
 
    At issuance, a DPoP proof is not cryptographically bound to the
    accompanying client authentication (Section 11.11 of [RFC9449]).  At
