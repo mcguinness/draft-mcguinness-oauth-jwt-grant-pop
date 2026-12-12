@@ -218,17 +218,21 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-pop
 
 The checks in this section apply regardless of how the grant was issued or which grant type the client uses, including `jwt-bearer`. Token endpoint error responses follow {{Section 5.2 of RFC6749}}.
 
-Before issuing tokens, the resource authorization server MUST perform the following checks.
+Before issuing tokens, the resource authorization server MUST verify that the following conditions hold.
 
-* Validate the grant under {{Section 3 of RFC7523}}, as updated by {{Section 4 of RFC10070}}, and the applicable grant profile.
-* Apply mutually exclusive validation rules to different kinds of JWTs, including applicable typing requirements ({{Sections 3.11 and 3.12 of RFC8725}}). Reject a JWT access token with `invalid_grant`. This includes tokens with a `typ` value of `at+jwt` or `application/at+jwt` ({{Section 2.1 of RFC9068}}).
-* If the grant lacks a `cnf` claim, return `invalid_grant` when the grant type is `jwt-pop` or when the profile or server policy requires binding.
-* If `cnf` is present, check its form ({{format}}) and confirm that the method is supported and permitted. Return `invalid_grant` for a malformed claim or an unsupported or disallowed method. Verify possession as described below.
-* Enforce the client authentication and authorization requirements of OAuth, the grant profile, and server policy independently of the grant binding.
+1. The grant satisfies {{Section 3 of RFC7523}}, as updated by {{Section 4 of RFC10070}}, and the applicable grant profile.
+2. The JWT satisfies the validation rules for the expected kind of grant, including applicable typing requirements. JWT access tokens, including those typed as `at+jwt` or `application/at+jwt` ({{Section 2.1 of RFC9068}}), fail this check.
+3. The grant contains a `cnf` claim whenever the grant type, grant profile, or server policy requires binding. The `jwt-pop` grant type always requires binding.
+4. Any `cnf` claim conforms to {{format}} and identifies a confirmation method the server supports and permits.
+5. For a key-bound grant, the client proves possession of the corresponding private key as described below.
 
-The server compares `typ` values as specified in {{Section 4.1.9 of RFC7515}}. For a Nested JWT, it uses the `typ` value of the inner JWT ({{Section 3.11 of RFC8725}}).
+The server MUST return `invalid_grant` for a JWT access token, a missing required `cnf` claim, a malformed `cnf` claim, or an unsupported or disallowed confirmation method. The errors for proof validation are specified below.
+
+The server MUST apply mutually exclusive validation rules to different kinds of JWTs ({{Sections 3.11 and 3.12 of RFC8725}}). It compares `typ` values as specified in {{Section 4.1.9 of RFC7515}}. For a Nested JWT, it uses the `typ` value of the inner JWT ({{Section 3.11 of RFC8725}}).
 
 The `cnf` checks override the default in {{Section 3.1 of RFC7800}}, under which recipients ignore confirmation members they do not understand.
+
+The server MUST enforce the client authentication and authorization requirements of OAuth, the grant profile, and server policy independently of the grant binding.
 
 A profile can permit redemption without separate client authentication ({{Section 3.1 of RFC7523}}). A client can also authenticate with mutual TLS while redeeming a DPoP-bound grant.
 
@@ -328,18 +332,30 @@ An issuer that does not support DPoP MUST reject a request containing a DPoP hea
 
 An issuer that supports DPoP MUST validate any DPoP proof it receives under {{Section 4.3 of RFC9449}}, even when DPoP binding is not permitted for the grant. It MUST return `invalid_dpop_proof` for an invalid proof or, when a nonce challenge is required, `use_dpop_nonce` with a DPoP-Nonce header ({{Section 8 of RFC9449}}).
 
-For an otherwise acceptable exchange, the issuer MUST select the grant binding as follows.
+After validating the exchange and any DPoP proof, the issuer MUST select the grant binding according to {{binding-selection}}. The issuer MUST NOT select a certificate when a DPoP header is present.
 
-1. With a valid DPoP proof, select the proof's public key if DPoP binding is permitted for the grant. If DPoP binding is not permitted, select no binding. The issuer MUST NOT select a certificate when a DPoP header is present.
-2. Without a DPoP header, select the presented TLS client certificate if certificate binding is enabled for the grant and the client proved possession of the corresponding private key in the handshake. Otherwise, select no binding.
+| DPoP header | Condition | Selected binding |
+|---|---|---|
+| Present | DPoP binding permitted | Proof's public key |
+| Present | DPoP binding not permitted | None |
+| Absent | Certificate binding enabled and possession established | Client certificate |
+| Absent | All other cases | None |
+{: #binding-selection title="Grant Binding Selection"}
+
+Certificate binding requires the client to present the certificate and prove possession of the corresponding private key in the TLS handshake for this request.
 
 ### Grant Issuance and Error Responses {#apply-binding}
 
-If the selection does not satisfy a required binding, the issuer MUST reject the exchange. In that case, return the first applicable error.
+If the selection does not satisfy a required binding, the issuer MUST reject the exchange. The issuer returns the first applicable error in the following order.
 
-1. Return `invalid_dpop_proof` if the request lacks a DPoP header and a DPoP proof would satisfy the requirement.
-2. Return `invalid_request` if there is no DPoP header, the client did not present a certificate, and only certificate binding would satisfy the requirement.
-3. Otherwise, return `invalid_target` ({{Section 2.2.2 of RFC8693}}).
+`invalid_dpop_proof`:
+: The request lacks a DPoP header, and a DPoP proof would satisfy the binding requirement.
+
+`invalid_request`:
+: The request lacks a DPoP header, the client did not present a certificate, and only certificate binding would satisfy the requirement.
+
+`invalid_target`:
+: The selection fails to satisfy the binding requirement for any other reason ({{Section 2.2.2 of RFC8693}}).
 
 If binding is optional and the issuer selects no binding, it can issue an unbound grant under {{RFC8693}}.
 
@@ -354,10 +370,10 @@ A successful exchange can consume a single-use subject or actor token even if th
 
 ## Token Exchange Response {#cnf-param}
 
-The issuer returns the JWT authorization grant in the `access_token` field and MUST set `token_type` to `N_A` ({{Section 2.2.1 of RFC8693}}). The following rules apply to the `cnf` response parameter ({{Section 3.2 of RFC9201}}).
+The issuer returns the JWT authorization grant in the `access_token` field and MUST set `token_type` to `N_A` ({{Section 2.2.1 of RFC8693}}). This specification uses the `cnf` response parameter defined in {{Section 3.2 of RFC9201}}.
 
-* For a bound grant, the issuer MUST include a `cnf` response parameter with the same JSON object as the grant's `cnf` claim ({{format}}).
-* For an unbound grant, the issuer MUST omit the parameter.
+`cnf`:
+: REQUIRED for a key-bound grant. The value is the same JSON object as the grant's `cnf` claim ({{format}}). The issuer MUST omit this parameter for an unbound grant.
 
 The `cnf` parameter describes only the grant. Its presence or absence conveys no information about the protection of an accompanying refresh token ({{refresh-tokens}}).
 
@@ -381,15 +397,15 @@ Pragma: no-cache
 ~~~
 {: #ex-te-response title="Token Exchange Response for a DPoP-Bound Grant"}
 
-Before using the grant, the client MUST perform the following checks and discard the grant if any check fails.
+Before using the grant, the client MUST verify the following conditions and discard the grant if any check fails.
 
-* Verify that `issued_token_type` identifies an expected representation of the grant under the profile or exchange context.
-* Verify that `token_type` is `N_A`, ignoring case ({{Section 2.2.1 of RFC8693}}).
-* If the client requires binding, check that the `cnf` response parameter is present.
-* If `cnf` is present, check its form ({{format}}) and verify that it matches the expected binding.
-  * If the request included a DPoP proof, expect `jkt` for the proof's public key.
-  * Otherwise, expect `x5t#S256` for the presented certificate only if the grant profile or the client's own configuration enables certificate binding.
-* If the client processes the grant as a JWT, verify that the `cnf` claim and response parameter are both present or both absent. If both are present, verify that the claim has the required form and that its member name and thumbprint match those in the parameter.
+1. `issued_token_type` identifies an expected representation of the grant under the profile or exchange context.
+2. `token_type` is `N_A`, ignoring case ({{Section 2.2.1 of RFC8693}}).
+3. The `cnf` response parameter is present whenever the client requires binding.
+4. Any `cnf` response parameter conforms to {{format}} and matches the expected binding.
+   * For a request with a DPoP proof, the client expects `jkt` for the proof's public key.
+   * For a request without a DPoP proof, the client expects `x5t#S256` for the presented certificate only if the grant profile or the client's own configuration enables certificate binding.
+5. When the client processes the grant as a JWT, the `cnf` claim and response parameter are both present or both absent. If present, the claim conforms to {{format}} and has the same member name and thumbprint as the parameter.
 
 Only the last check requires access to the JWT claims. The other checks apply even if the client treats the grant as opaque or the issuer encrypts it for the resource authorization server ({{RFC7516}}).
 
