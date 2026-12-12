@@ -131,26 +131,31 @@ Table of Contents
    uses DPoP [RFC9449] and mutual TLS [RFC8705], two methods already
    used to sender-constrain access tokens.
 
-   The grant issuer identifies the DPoP key or mutual-TLS client
-   certificate in the grant's cnf claim (Section 2).  The resource
-   authorization server verifies the binding at redemption (Section 3).
+   To bind a grant, the issuer identifies the DPoP key or mutual-TLS
+   client certificate in the grant's cnf claim (Section 2).
 
-   If the resource authorization server binds an access token or refresh
-   token to a key or certificate at redemption, it uses the grant's key
-   or certificate (Section 3.3).  The server can advertise the
-   confirmation methods it enforces (Section 5).
+   The jwt-pop grant type (Section 3.1) requires a key-bound grant.  A
+   client can also use the jwt-bearer grant type (Section 2.1 of
+   [RFC7523]) for a key-bound grant when the resource authorization
+   server, the grant profile, and any applicable client registration
+   permit it.  In either case, the server verifies the binding at
+   redemption (Section 3).
+
+   For a key-bound grant, the server uses the grant's key or certificate
+   for any access token or refresh token it binds at redemption
+   (Section 3.3).  It can advertise the confirmation methods it enforces
+   (Section 5).
 
    A client can obtain a grant in one trust domain and redeem it in
    another, as in [ID-JAG] and [ID-CHAINING].  It can also obtain a
    grant from a workload identity provider, as in [WAG].
 
-   Section 4 profiles OAuth 2.0 Token Exchange [RFC8693] for obtaining
-   grants.  A profile can use the grant format (Section 2) and
-   redemption rules (Section 3) without Token Exchange.  Section 4.4
-   covers other issuance mechanisms.
+   Section 4 profiles OAuth 2.0 Token Exchange [RFC8693] for grant
+   issuance.  The same grant format and redemption rules apply to other
+   issuance mechanisms (Section 4.4).
 
-   In the following example, the client uses Token Exchange to obtain a
-   grant bound to its DPoP key K.
+   In the following example, the client obtains a grant bound to its
+   DPoP key K.
 
    +--------+                                 +---------------+
    |        |--(1) Token Exchange request --->|    Issuing    |
@@ -177,12 +182,6 @@ Table of Contents
    Certificate binding follows the same steps when enabled by the grant
    profile or issuer configuration.  At each endpoint, the client
    presents its certificate over mutual TLS in place of a DPoP proof.
-
-   The jwt-pop grant type requires a key-bound grant.  A client can also
-   present a key-bound grant using jwt-bearer when the resource
-   authorization server, the grant profile, and any applicable client
-   registration permit it.  In either case, the resource authorization
-   server verifies the binding.
 
    This specification defines only the two confirmation methods in
    Section 2 and no mechanism for key substitution or changes of
@@ -211,9 +210,8 @@ Table of Contents
    following additional terms.
 
    Grant issuer (issuer):  The entity that issues a JWT authorization
-      grant.  For a key-bound grant, the issuer identifies the key or
-      certificate in the grant's cnf claim.  In Token Exchange, the
-      grant issuer is the issuing authorization server.
+      grant.  In Token Exchange, the issuer is the issuing authorization
+      server.
 
    Resource authorization server:  The authorization server at which the
       client redeems a JWT authorization grant.
@@ -523,25 +521,25 @@ Table of Contents
    endpoint alias if the issuer publishes one (Section 5 of [RFC8705]).
 
    Certificate binding applies only if the grant profile or issuer
-   configuration enables it for the grant.  A client might use different
-   certificates to authenticate to the two authorization servers, or
-   might not support this specification.  The profile or configuration
-   that enables certificate binding therefore needs to establish that
-   the client can present the same certificate at redemption.
+   configuration enables it for the grant.  The profile or configuration
+   needs to establish that the client can present the same certificate
+   at redemption.  A client might use different certificates at the
+   issuer and the resource authorization server, or lack support for
+   grant binding.
 
    Using a certificate for client authentication does not by itself
-   enable certificate binding.  Where certificate binding is enabled,
-   the selection in Table 1 does not depend on whether the client also
-   uses the certificate for client authentication.  The
-   tls_client_certificate_bound_access_tokens client metadata parameter
-   (Section 3.4 of [RFC8705]) applies to access tokens and does not by
-   itself enable grant binding.  This specification defines no
-   additional request parameter or client metadata.
+   enable certificate binding.  When certificate binding is enabled,
+   whether the certificate also authenticates the client does not affect
+   the selection in Table 1.
 
-   A DPoP proof affects grant binding selection even if the client sends
-   it to satisfy an input token constraint or a client registration
-   requirement (Section 4.2.2).  A client required to send a DPoP proof
-   cannot obtain a certificate-bound grant through this procedure.
+   The tls_client_certificate_bound_access_tokens client metadata
+   parameter (Section 3.4 of [RFC8705]) applies to access tokens and
+   does not by itself enable grant binding.  This specification defines
+   no additional request parameter or client metadata.
+
+   A client that sends a DPoP header cannot obtain a certificate-bound
+   grant in that exchange (Section 4.2.2).  This applies even when an
+   input token constraint or client registration requires the proof.
 
    For example, suppose binding is optional and DPoP binding is not
    permitted for the grant.  If the client presents a valid DPoP proof,
