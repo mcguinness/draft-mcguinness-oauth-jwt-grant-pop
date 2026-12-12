@@ -560,7 +560,7 @@ Metadata Description:
 : JSON array of the Confirmation Method Values whose binding the authorization server verifies in JWT authorization grants
 
 Change Controller:
-: IESG
+: IETF
 
 Specification Document(s):
 : {{authorization-server-metadata}} of this document
