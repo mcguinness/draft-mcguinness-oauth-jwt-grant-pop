@@ -332,7 +332,7 @@ An issuer that does not support DPoP MUST reject a request containing a DPoP hea
 
 An issuer that supports DPoP MUST validate any DPoP proof it receives under {{Section 4.3 of RFC9449}}, even when DPoP binding is not permitted for the grant. It MUST return `invalid_dpop_proof` for an invalid proof or, when a nonce challenge is required, `use_dpop_nonce` with a DPoP-Nonce header ({{Section 8 of RFC9449}}).
 
-After validating the exchange and any DPoP proof, the issuer MUST select the grant binding according to {{binding-selection}}. The issuer MUST NOT select a certificate when a DPoP header is present.
+For an exchange that passes validation, including any DPoP proof, the issuer MUST select the grant binding according to {{binding-selection}}. The issuer MUST NOT select a certificate when a DPoP header is present.
 
 | DPoP header | Condition | Selected binding |
 |---|---|---|
