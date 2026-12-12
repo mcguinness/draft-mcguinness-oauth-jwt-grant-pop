@@ -221,7 +221,7 @@ The checks in this section apply regardless of how the grant was issued or which
 Before issuing tokens, the resource authorization server MUST verify that the following conditions hold.
 
 1. The grant satisfies {{Section 3 of RFC7523}}, as updated by {{Section 4 of RFC10070}}, and the applicable grant profile.
-2. The JWT satisfies the validation rules for the expected kind of grant, including applicable typing requirements. JWT access tokens, including those typed as `at+jwt` or `application/at+jwt` ({{Section 2.1 of RFC9068}}), fail this check.
+2. The JWT satisfies the validation rules for the expected kind of JWT, including applicable typing requirements. JWT access tokens, including those typed as `at+jwt` or `application/at+jwt` ({{Section 2.1 of RFC9068}}), fail this check.
 3. The grant contains a `cnf` claim whenever the grant type, grant profile, or server policy requires binding. The `jwt-pop` grant type always requires binding.
 4. Any `cnf` claim conforms to {{format}} and identifies a confirmation method the server supports and permits.
 5. For a key-bound grant, the client proves possession of the private key associated with the grant's `cnf` claim as described below.
