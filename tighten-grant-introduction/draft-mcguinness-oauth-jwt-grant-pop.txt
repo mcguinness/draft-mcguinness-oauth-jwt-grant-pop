@@ -134,13 +134,14 @@ Table of Contents
    To bind a grant, the issuer identifies the DPoP key or mutual-TLS
    client certificate in the grant's cnf claim (Section 2).
 
-   The jwt-pop grant type requires a key-bound grant.  A client can also
-   use jwt-bearer for a key-bound grant when the resource authorization
+   The jwt-pop grant type (Section 3.1) requires a key-bound grant.  A
+   client can also use the jwt-bearer grant type (Section 2.1 of
+   [RFC7523]) for a key-bound grant when the resource authorization
    server, the grant profile, and any applicable client registration
    permit it.  In either case, the server verifies the binding at
    redemption (Section 3).
 
-   For a key-bound grant, the server uses the same key or certificate
+   For a key-bound grant, the server uses the grant's key or certificate
    for any access token or refresh token it binds at redemption
    (Section 3.3).  It can advertise the confirmation methods it enforces
    (Section 5).
@@ -522,13 +523,14 @@ Table of Contents
    Certificate binding applies only if the grant profile or issuer
    configuration enables it for the grant.  The profile or configuration
    needs to establish that the client can present the same certificate
-   at redemption.  A client might use different certificates at the two
-   servers or lack support for grant binding.
+   at redemption.  A client might use different certificates at the
+   issuer and the resource authorization server, or lack support for
+   grant binding.
 
    Using a certificate for client authentication does not by itself
-   enable grant binding.  When certificate binding is enabled, the
-   issuer applies Table 1 whether or not the certificate also
-   authenticates the client.
+   enable certificate binding.  When certificate binding is enabled,
+   whether the certificate also authenticates the client does not affect
+   the selection in Table 1.
 
    The tls_client_certificate_bound_access_tokens client metadata
    parameter (Section 3.4 of [RFC8705]) applies to access tokens and
