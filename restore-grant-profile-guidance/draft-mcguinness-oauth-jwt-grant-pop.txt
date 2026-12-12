@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        11 December 2026
-Expires: 14 June 2027
+Intended status: Standards Track                        12 December 2026
+Expires: 15 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 14 June 2027.
+   This Internet-Draft will expire on 15 June 2027.
 
 Copyright Notice
 
@@ -441,8 +441,8 @@ Table of Contents
 
    For an unbound grant, a profile can specify how to request a binding
    for the access token.  For example, Appendix B.3 of [ID-CHAINING]
-   uses the requested_cnf claim for this purpose.  The claim does not
-   bind the grant itself.
+   gives the requested_cnf claim as one way to do this.  The claim does
+   not bind the grant itself.
 
 3.3.1.  Refresh Token Binding
 
@@ -514,9 +514,10 @@ Table of Contents
 
    The grant profile or issuer configuration must enable certificate
    binding for the grant.  A client might use different certificates to
-   authenticate to the two authorization servers.  Before enabling
-   certificate binding, the issuer therefore needs to establish that the
-   client can present the same certificate at redemption.
+   authenticate to the two authorization servers, or might not support
+   this specification.  The profile or configuration that enables
+   certificate binding therefore needs to establish that the client can
+   present the same certificate at redemption.
 
    Using a certificate for client authentication alone does not request
    grant binding.  The tls_client_certificate_bound_access_tokens client
@@ -743,10 +744,11 @@ Table of Contents
    [RFC7591]).  The jwt-pop grant type has no corresponding
    response_types value.
 
-   For example, a server can require key binding for a registered
-   client's JWT authorization grants by allowing only jwt-pop for those
-   grants.  The client's grant_types then includes jwt-pop and excludes
-   jwt-bearer.
+   A server can require key binding for a registered client's JWT
+   authorization grants by registering the client for jwt-pop and not
+   jwt-bearer in its grant_types.  The server then rejects that client's
+   jwt-bearer requests with unauthorized_client (Section 5.2 of
+   [RFC6749]).
 
    The following example shows a server that advertises both
    confirmation methods.
@@ -810,7 +812,7 @@ Table of Contents
    Before retrieving metadata for a requested audience, the grant issuer
    checks that its policy permits both the audience and the metadata
    location.  This prevents a client from directing the issuer to
-   arbitrary URLs (Section 2.9 of [RFC8725]).
+   arbitrary URLs (Sections 2.9 and 3.10 of [RFC8725]).
 
    The signed JWT does not cover the grant_type request parameter.  A
    holder can present the same assertion with jwt-bearer even if the
