@@ -326,7 +326,7 @@ A request for a particular grant binding does not by itself satisfy an input tok
 
 ### Proof Validation and Grant Binding Selection {#proof-validation-and-grant-binding-selection}
 
-The issuer uses the grant profile, its capabilities, and its policy to determine which bindings it permits or requires.
+The grant profile and the issuer's capabilities and policy determine which bindings the issuer permits or requires.
 
 An issuer that does not support DPoP MUST reject a request containing a DPoP header with `invalid_request`.
 
