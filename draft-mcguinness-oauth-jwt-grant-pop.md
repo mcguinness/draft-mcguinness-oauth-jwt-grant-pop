@@ -114,11 +114,11 @@ Certificate binding follows the same steps when enabled by the grant profile or 
 
 The `jwt-pop` grant type requires a key-bound grant. A client can also present a key-bound grant using `jwt-bearer` when the resource authorization server, the grant profile, and any applicable client registration permit it. In either case, the resource authorization server verifies the binding.
 
-This specification defines only the two confirmation methods in {{grant-format-and-confirmation-methods}}. Key substitution, changes of confirmation method, workload key provisioning, and attestation are outside its scope.
+This specification defines only the two confirmation methods in {{grant-format-and-confirmation-methods}} and no mechanism for key substitution or changes of confirmation method. Workload key provisioning and attestation are outside its scope.
 
 Other specifications and grant profiles define the authorization and proof-of-possession rules for sender-constrained Token Exchange inputs ({{input-token-validation}}). Existing OAuth specifications govern refresh tokens except as described in {{access-token-response}}.
 
-This specification replaces {{JWT-DPOP-GRANT}}. Its `jwt-pop` grant type ({{access-token-request}}) supersedes `jwt-dpop` and supports both DPoP and mutual TLS. For JWT authorization grants, {{token-exchange-response}} replaces {{TE-CNF}}.
+This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{access-token-request}}) supersedes the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{token-exchange-response}} replaces {{TE-CNF}}.
 
 ## Conventions and Terminology
 
@@ -250,7 +250,7 @@ The server MUST NOT consume or otherwise invalidate a grant solely because it re
 
 ## Access Token Response {#access-token-response}
 
-When redeeming a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. If the server binds an access token or refresh token to a key or certificate in the redemption response, it MUST use the same DPoP key or certificate as the grant.
+When a client redeems a key-bound grant, the resource authorization server SHOULD sender-constrain the access token. For a key-bound grant, if the server binds an access token or refresh token to a key or certificate in the redemption response, it MUST use the same DPoP key or certificate as the grant.
 
 For example, if the client redeems a DPoP-bound grant and authenticates with mutual TLS, the server still uses the DPoP key for any token binding.
 
@@ -302,13 +302,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 To request certificate binding, the client presents the certificate it will use at redemption. It uses the issuer's mutual-TLS token endpoint alias if the issuer publishes one ({{Section 5 of RFC8705}}).
 
-The grant profile or issuer configuration must enable certificate binding for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
+Certificate binding applies only if the grant profile or issuer configuration enables it for the grant. A client might use different certificates to authenticate to the two authorization servers, or might not support this specification. The profile or configuration that enables certificate binding therefore needs to establish that the client can present the same certificate at redemption.
 
-Using a certificate for client authentication alone does not request grant binding. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself request grant binding. This specification defines no additional request parameter or client metadata.
+Using a certificate for client authentication does not by itself enable certificate binding. Where certificate binding is enabled, the selection in {{grant-binding-selection}} does not depend on whether the client also uses the certificate for client authentication. The `tls_client_certificate_bound_access_tokens` client metadata parameter ({{Section 3.4 of RFC8705}}) applies to access tokens and does not by itself enable grant binding. This specification defines no additional request parameter or client metadata.
 
 A DPoP proof affects grant binding selection even if the client sends it to satisfy an input token constraint or a client registration requirement ({{proof-validation-and-grant-binding-selection}}). A client required to send a DPoP proof cannot obtain a certificate-bound grant through this procedure.
 
-For example, suppose binding is optional and DPoP binding is prohibited for the grant. If the client presents a valid DPoP proof, a successful exchange returns an unbound grant. A client that requires binding discards the grant, but the exchange might already have consumed a single-use input ({{grant-issuance-and-error-responses}}, {{token-exchange-response}}).
+For example, suppose binding is optional and DPoP binding is not permitted for the grant. If the client presents a valid DPoP proof, a successful exchange returns an unbound grant. A client that requires binding discards the grant, but the exchange might already have consumed a single-use input ({{grant-issuance-and-error-responses}}, {{token-exchange-response}}).
 
 ## Token Exchange Request Processing {#token-exchange-request-processing}
 
@@ -326,7 +326,7 @@ A request for a particular grant binding does not by itself satisfy an input tok
 
 ### Proof Validation and Grant Binding Selection {#proof-validation-and-grant-binding-selection}
 
-The issuer uses the grant profile, its capabilities, and its policy to determine which bindings it permits or requires.
+The grant profile and the issuer's capabilities and policy determine which bindings the issuer permits or requires.
 
 An issuer that does not support DPoP MUST reject a request containing a DPoP header with `invalid_request`.
 
@@ -342,7 +342,7 @@ For an exchange that passes validation, including any DPoP proof, the issuer MUS
 | Absent | All other cases | None |
 {: #grant-binding-selection title="Grant Binding Selection"}
 
-In {{grant-binding-selection}}, "possession established" means that the client presented a TLS client certificate and proved possession of the corresponding private key in the TLS handshake for this request.
+In {{grant-binding-selection}}, "possession established" means that the client presented a TLS client certificate and proved possession of the corresponding private key on the mutual-TLS connection carrying this request ({{mutual-tls-certificate-binding}}).
 
 ### Grant Issuance and Error Responses {#grant-issuance-and-error-responses}
 
@@ -415,7 +415,7 @@ The `cnf` response parameter reports the issuer's decision. The resource authori
 
 ## Other Issuance Mechanisms {#other-issuance-mechanisms}
 
-To issue a key-bound grant through Token Exchange, the issuer must establish possession in that exchange request ({{token-exchange-request-processing}}).
+A key-bound grant issued through Token Exchange requires proof of possession in that exchange request ({{token-exchange-request-processing}}).
 
 Other mechanisms for issuing key-bound grants MUST establish possession of the private key associated with the grant's `cnf` claim. They can define when previously established possession suffices.
 
@@ -426,7 +426,7 @@ The client needs to know which key or certificate to use at redemption. It can l
 A resource authorization server can use the following metadata parameter to advertise the confirmation methods it enforces for JWT authorization grants {{RFC8414}}.
 
 `jwt_grant_cnf_methods_supported`:
-: A nonempty JSON array listing the confirmation methods the server enforces. This specification uses the values `jkt` and `x5t#S256`.
+: A nonempty JSON array of strings listing the confirmation methods the server enforces. Each string is a Confirmation Method Value from the "JWT Confirmation Methods" registry established by {{Section 6.2 of RFC7800}}. This specification uses the values `jkt` and `x5t#S256`.
 
 The parameter is RECOMMENDED for resource authorization servers that implement this specification. It is REQUIRED if the server advertises `jwt-pop` in `grant_types_supported`.
 
@@ -511,9 +511,9 @@ Counting a failed request as a redemption lets a party without the key exhaust a
 
 ## Key Possession and Client Identity
 
-A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor.
+A valid proof demonstrates control of a private key. The grant profile can define how that key relates to a client, subject, workload, or actor. The resource authorization server relies on the issuer to establish possession of that private key at issuance and to make any association the grant profile defines.
 
-At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity must apply the client authentication requirements of the grant profile and server policy.
+At issuance, a DPoP proof is not cryptographically bound to the accompanying client authentication ({{Section 11.11 of RFC9449}}). At redemption, a server that needs an authenticated client identity relies on the client authentication requirements of the grant profile and server policy ({{authorization-grant-processing}}).
 
 ## Theft of Token Exchange Inputs
 
@@ -560,7 +560,7 @@ Metadata Description:
 : JSON array of the Confirmation Method Values whose binding the authorization server verifies in JWT authorization grants
 
 Change Controller:
-: IESG
+: IETF
 
 Specification Document(s):
 : {{authorization-server-metadata}} of this document
@@ -584,7 +584,7 @@ Feedback is especially welcome on the grant type, binding requests, mandatory co
 # Acknowledgments
 {:numbered="false"}
 
-The author thanks the authors and reviewers of {{TE-CNF}}, {{JWT-DPOP-GRANT}}, and {{ID-JAG}} for their work on grant binding and confirmation signaling.
+The author thanks the authors and reviewers of {{JWT-DPOP-GRANT}} and {{ID-JAG}}, and the reviewers of {{TE-CNF}}, for their work on grant binding and confirmation signaling.
 
 # Document History
 {:numbered="false"}
