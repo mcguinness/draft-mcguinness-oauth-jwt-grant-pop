@@ -136,7 +136,7 @@ Key-bound grant (bound grant):
 : A JWT authorization grant with a `cnf` claim as defined in {{grant-format-and-confirmation-methods}}. The grant is DPoP-bound if the claim has a `jkt` member and certificate-bound if the claim has an `x5t#S256` member. A grant without a `cnf` claim is unbound.
 
 Grant profile:
-: A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, actor, or workload.
+: A specification or deployment agreement that defines a kind of JWT authorization grant. A profile can require grant binding, restrict confirmation methods, or require sender-constrained access tokens. It can also specify additional grant validation and client authentication requirements or define how a key relates to a client, subject, workload, or actor.
 
 # Grant Format and Confirmation Methods {#grant-format-and-confirmation-methods}
 
