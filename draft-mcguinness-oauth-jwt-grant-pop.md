@@ -457,7 +457,7 @@ Validated metadata ({{as-metadata}}), trusted configuration, or a profile requir
 
 The profile or deployment determines whether to narrow the audience and whether the issuer needs evidence of enforcement before issuing the grant.
 
-Before retrieving metadata for a requested audience, the grant issuer checks that its policy permits both the audience and the metadata location. This prevents a client from directing the issuer to arbitrary URLs ({{Section 2.9 of RFC8725}}).
+Before retrieving metadata for a requested audience, the grant issuer checks that its policy permits both the audience and the metadata location. This prevents a client from directing the issuer to arbitrary URLs ({{Sections 2.9 and 3.10 of RFC8725}}).
 
 The signed JWT does not cover the `grant_type` request parameter. A holder can present the same assertion with `jwt-bearer` even if the legitimate client would use `jwt-pop`. The checks in {{processing}} therefore apply under either grant type.
 
