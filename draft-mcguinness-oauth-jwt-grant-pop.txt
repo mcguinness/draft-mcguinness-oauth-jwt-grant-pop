@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        11 December 2026
-Expires: 14 June 2027
+Intended status: Standards Track                        12 December 2026
+Expires: 15 June 2027
 
 
               OAuth 2.0 Key-Bound JWT Authorization Grants
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 14 June 2027.
+   This Internet-Draft will expire on 15 June 2027.
 
 Copyright Notice
 
@@ -371,6 +371,10 @@ Table of Contents
       of OAuth, the grant profile, and server policy independently of
       the grant binding.
 
+   The server compares typ values as specified in Section 4.1.9 of
+   [RFC7515].  For a Nested JWT, it uses the typ value of the inner JWT
+   (Section 3.11 of [RFC8725]).
+
    The cnf checks override the default in Section 3.1 of [RFC7800],
    under which recipients ignore confirmation members they do not
    understand.
@@ -434,6 +438,11 @@ Table of Contents
    access token.  The requirement to use the grant's key or certificate
    applies only to tokens in the redemption response.  Subsequent
    refresh requests follow the applicable OAuth specifications.
+
+   For an unbound grant, a profile can specify how to request a binding
+   for the access token.  For example, Appendix B.3 of [ID-CHAINING]
+   gives the requested_cnf claim as one way to do this.  The claim does
+   not bind the grant itself.
 
 3.3.1.  Refresh Token Binding
 
@@ -502,8 +511,13 @@ Table of Contents
    To request certificate binding, the client presents the certificate
    it will use at redemption.  It uses the issuer's mutual-TLS token
    endpoint alias if the issuer publishes one (Section 5 of [RFC8705]).
+
    The grant profile or issuer configuration must enable certificate
-   binding for the grant.
+   binding for the grant.  A client might use different certificates to
+   authenticate to the two authorization servers, or might not support
+   this specification.  The profile or configuration that enables
+   certificate binding therefore needs to establish that the client can
+   present the same certificate at redemption.
 
    Using a certificate for client authentication alone does not request
    grant binding.  The tls_client_certificate_bound_access_tokens client
@@ -730,6 +744,12 @@ Table of Contents
    [RFC7591]).  The jwt-pop grant type has no corresponding
    response_types value.
 
+   A server can require key binding for a registered client's JWT
+   authorization grants by registering the client for jwt-pop and not
+   jwt-bearer in its grant_types.  The server then rejects that client's
+   jwt-bearer requests with unauthorized_client (Section 5.2 of
+   [RFC6749]).
+
    The following example shows a server that advertises both
    confirmation methods.
 
@@ -788,6 +808,11 @@ Table of Contents
    The profile or deployment determines whether to narrow the audience
    and whether the issuer needs evidence of enforcement before issuing
    the grant.
+
+   Before retrieving metadata for a requested audience, the grant issuer
+   checks that its policy permits both the audience and the metadata
+   location.  This prevents a client from directing the issuer to
+   arbitrary URLs (Sections 2.9 and 3.10 of [RFC8725]).
 
    The signed JWT does not cover the grant_type request parameter.  A
    holder can present the same assertion with jwt-bearer even if the
@@ -950,6 +975,10 @@ Table of Contents
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6749>.
+
+   [RFC7515]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web
+              Signature (JWS)", RFC 7515, DOI 10.17487/RFC7515, May
+              2015, <https://www.rfc-editor.org/rfc/rfc7515>.
 
    [RFC7519]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web Token
               (JWT)", RFC 7519, DOI 10.17487/RFC7519, May 2015,
