@@ -118,7 +118,7 @@ This specification defines only the two confirmation methods in {{grant-format-a
 
 Other specifications and grant profiles define the authorization and proof-of-possession rules for sender-constrained Token Exchange inputs ({{input-token-validation}}). Existing OAuth specifications govern refresh tokens except as described in {{access-token-response}}.
 
-This specification replaces {{JWT-DPOP-GRANT}}. Its `jwt-pop` grant type ({{access-token-request}}) supersedes `jwt-dpop` and supports both DPoP and mutual TLS. For JWT authorization grants, {{token-exchange-response}} replaces {{TE-CNF}}.
+This specification replaces {{JWT-DPOP-GRANT}}. The `jwt-pop` grant type ({{access-token-request}}) supersedes the `jwt-dpop` grant type of {{JWT-DPOP-GRANT}} and supports both DPoP and mutual TLS. For JWT authorization grants, {{token-exchange-response}} replaces {{TE-CNF}}.
 
 ## Conventions and Terminology
 
