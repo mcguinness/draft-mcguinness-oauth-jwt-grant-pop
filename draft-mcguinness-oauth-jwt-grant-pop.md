@@ -405,7 +405,7 @@ Before using the grant, the client MUST verify the following conditions and disc
 4. Any `cnf` response parameter conforms to {{format}} and matches the expected binding.
    * For a request with a DPoP proof, the client expects `jkt` for the proof's public key.
    * For a request without a DPoP proof, the client expects `x5t#S256` for the presented certificate only if the grant profile or the client's own configuration enables certificate binding.
-5. When the client processes the grant as a JWT, the `cnf` claim and response parameter are both present or both absent. If present, the claim conforms to {{format}} and has the same member name and thumbprint as the parameter.
+5. When the client processes the grant as a JWT, the `cnf` claim and response parameter are both present or both absent. If both are present, the claim conforms to {{format}} and has the same member name and thumbprint as the parameter.
 
 Only the last check requires access to the JWT claims. The other checks apply even if the client treats the grant as opaque or the issuer encrypts it for the resource authorization server ({{RFC7516}}).
 
